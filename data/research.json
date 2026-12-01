@@ -1,5 +1,128 @@
 [
   {
+    "category": "Tropical Paradise Tasks",
+    "tasks": [
+      {
+        "description": "捕捉 10 隻水屬性的寶可夢",
+        "rewards": [
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "可達鴨",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm54.icon.png",
+            "isShiny": false,
+            "maxCp": "474",
+            "minCp": "439"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "瑪瑙水母",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm72.icon.png",
+            "isShiny": false,
+            "maxCp": "446",
+            "minCp": "411"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "大舌貝",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm90.icon.png",
+            "isShiny": false,
+            "maxCp": "463",
+            "minCp": "428"
+          }
+        ]
+      },
+      {
+        "description": "捕捉20隻草屬性或水屬性的寶可夢",
+        "rewards": [
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "呆殼獸",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm80.icon.png",
+            "isShiny": false,
+            "maxCp": "1090",
+            "minCp": "1037"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "樂天河童",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm272.icon.png",
+            "isShiny": false,
+            "maxCp": "995",
+            "minCp": "944"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "斗笠菇",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm286.icon.png",
+            "isShiny": false,
+            "maxCp": "1126",
+            "minCp": "1071"
+          }
+        ]
+      },
+      {
+        "description": "強化水屬性的寶可夢10次",
+        "rewards": [
+          {
+            "isFeatured": true,
+            "type": "item",
+            "pokemonIconUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm80.icon.png",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/mega_energy/Slowbro Mega Energy.png",
+            "name": "呆殼獸超級能量 ×25",
+            "quantity": "×25"
+          }
+        ]
+      },
+      {
+        "description": "在團體戰中獲勝1次",
+        "rewards": [
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "大舌貝",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm90.icon.png",
+            "isShiny": false,
+            "maxCp": "463",
+            "minCp": "428"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "刺甲貝",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm91.icon.png",
+            "isShiny": false,
+            "maxCp": "1092",
+            "minCp": "1037"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "海星星",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm120.icon.png",
+            "isShiny": false,
+            "maxCp": "495",
+            "minCp": "459"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "寶石海星",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm121.icon.png",
+            "isShiny": false,
+            "maxCp": "1107",
+            "minCp": "1053"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "category": "Twilight Wishes Tasks",
     "tasks": [
       {
@@ -609,60 +732,6 @@
         "rewards": [
           {
             "isFeatured": true,
-            "type": "encounter",
-            "name": "向日種子",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm191.icon.png",
-            "isShiny": false,
-            "maxCp": "169",
-            "minCp": "148"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "橡實果",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm273.icon.png",
-            "isShiny": false,
-            "maxCp": "256",
-            "minCp": "230"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "蘑蘑菇",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm285.icon.png",
-            "isShiny": false,
-            "maxCp": "347",
-            "minCp": "316"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "百合根娃娃",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm548.icon.png",
-            "isShiny": false,
-            "maxCp": "441",
-            "minCp": "407"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "坐騎小羊",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm672.icon.png",
-            "isShiny": false,
-            "maxCp": "536",
-            "minCp": "498"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "迷你芙",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm928.icon.png",
-            "isShiny": false,
-            "maxCp": "366",
-            "minCp": "335"
-          },
-          {
-            "isFeatured": true,
             "type": "item",
             "pokemonIconUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm254.icon.png",
             "imageUrl": "https://cdn.leekduck.com/assets/img/mega_energy/Sceptile Mega Energy.png",
@@ -708,124 +777,6 @@
             "imageUrl": "https://cdn.leekduck.com/assets/img/items/Stardust.png",
             "name": "星星沙子 ×500",
             "quantity": "×500"
-          }
-        ]
-      },
-      {
-        "description": "捕捉 10 隻幽靈屬性的寶可夢",
-        "rewards": [
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "鬼斯",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm92.icon.png",
-            "isShiny": false,
-            "maxCp": "527",
-            "minCp": "487"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "怨影娃娃",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm353.icon.png",
-            "isShiny": false,
-            "maxCp": "436",
-            "minCp": "401"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "夜巡靈",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm355.icon.png",
-            "isShiny": false,
-            "maxCp": "302",
-            "minCp": "273"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "飄飄球",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm425.icon.png",
-            "isShiny": false,
-            "maxCp": "513",
-            "minCp": "475"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "哭哭面具",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm562.icon.png",
-            "isShiny": false,
-            "maxCp": "420",
-            "minCp": "387"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "泥偶小人",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm622.icon.png",
-            "isShiny": false,
-            "maxCp": "509",
-            "minCp": "472"
-          }
-        ]
-      },
-      {
-        "description": "捕捉 10 隻惡屬性的寶可夢",
-        "rewards": [
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "黑暗鴉",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm198.icon.png",
-            "isShiny": false,
-            "maxCp": "669",
-            "minCp": "626"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "狃拉",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm215.icon.png",
-            "isShiny": false,
-            "maxCp": "879",
-            "minCp": "831"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "土狼犬",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm261.icon.png",
-            "isShiny": false,
-            "maxCp": "290",
-            "minCp": "263"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "扒手貓",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm509.icon.png",
-            "isShiny": false,
-            "maxCp": "330",
-            "minCp": "301"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "好啦魷",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm686.icon.png",
-            "isShiny": false,
-            "maxCp": "397",
-            "minCp": "365"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "偷兒狐",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm827.icon.png",
-            "isShiny": false,
-            "maxCp": "306",
-            "minCp": "278"
           }
         ]
       },
@@ -938,6 +889,69 @@
       {
         "description": "捕捉 10 隻一般屬性的寶可夢",
         "rewards": [
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "喵喵",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm52.icon.png",
+            "isShiny": false,
+            "maxCp": "320",
+            "minCp": "292"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "尾立",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm161.icon.png",
+            "isShiny": false,
+            "maxCp": "264",
+            "minCp": "238"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "熊寶寶",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm216.icon.png",
+            "isShiny": false,
+            "maxCp": "569",
+            "minCp": "530"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "驚角鹿",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm234.icon.png",
+            "isShiny": false,
+            "maxCp": "927",
+            "minCp": "878"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "小約克",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm506.icon.png",
+            "isShiny": false,
+            "maxCp": "392",
+            "minCp": "360"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "泡沫栗鼠",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm572.icon.png",
+            "isShiny": false,
+            "maxCp": "374",
+            "minCp": "342"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "毛辮羊",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm831.icon.png",
+            "isShiny": false,
+            "maxCp": "302",
+            "minCp": "274"
+          },
           {
             "isFeatured": true,
             "type": "item",
@@ -1179,6 +1193,124 @@
             "quantity": "×500"
           }
         ]
+      },
+      {
+        "description": "捕捉 10 隻飛行屬性的寶可夢",
+        "rewards": [
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "波波",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm16.icon.png",
+            "isShiny": false,
+            "maxCp": "291",
+            "minCp": "264"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "嘟嘟",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm84.icon.png",
+            "isShiny": false,
+            "maxCp": "514",
+            "minCp": "477"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "蜻蜻蜓",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm193.icon.png",
+            "isShiny": false,
+            "maxCp": "630",
+            "minCp": "588"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "長翅鷗",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm278.icon.png",
+            "isShiny": false,
+            "maxCp": "328",
+            "minCp": "298"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "豆豆鴿",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm519.icon.png",
+            "isShiny": false,
+            "maxCp": "363",
+            "minCp": "332"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "滾滾蝙蝠",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm527.icon.png",
+            "isShiny": false,
+            "maxCp": "435",
+            "minCp": "401"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "小篤兒",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm731.icon.png",
+            "isShiny": false,
+            "maxCp": "390",
+            "minCp": "357"
+          }
+        ]
+      },
+      {
+        "description": "捕捉 10 隻冰屬性的寶可夢",
+        "rewards": [
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "小山豬",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm220.icon.png",
+            "isShiny": false,
+            "maxCp": "317",
+            "minCp": "288"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "雪童子",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm361.icon.png",
+            "isShiny": false,
+            "maxCp": "380",
+            "minCp": "349"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "海豹球",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm363.icon.png",
+            "isShiny": false,
+            "maxCp": "412",
+            "minCp": "379"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "雪笠怪",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm459.icon.png",
+            "isShiny": false,
+            "maxCp": "497",
+            "minCp": "460"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "迷你冰",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm582.icon.png",
+            "isShiny": false,
+            "maxCp": "443",
+            "minCp": "409"
+          }
+        ]
       }
     ]
   },
@@ -1191,20 +1323,20 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "阿羅拉 小拳石",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm74.fALOLA.icon.png",
-            "isShiny": false,
-            "maxCp": "554",
-            "minCp": "516"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
             "name": "電擊獸",
             "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm125.icon.png",
             "isShiny": false,
             "maxCp": "1000",
             "minCp": "949"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "鴨嘴火獸",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm126.icon.png",
+            "isShiny": false,
+            "maxCp": "1026",
+            "minCp": "973"
           },
           {
             "isFeatured": true,
@@ -1236,11 +1368,11 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "彷徨夜靈",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm356.icon.png",
+            "name": "怨影娃娃",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm353.icon.png",
             "isShiny": false,
-            "maxCp": "682",
-            "minCp": "638"
+            "maxCp": "436",
+            "minCp": "401"
           },
           {
             "isFeatured": true,
@@ -1286,11 +1418,11 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "鴨嘴火獸",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm126.icon.png",
+            "name": "烈雀",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm21.icon.png",
             "isShiny": false,
-            "maxCp": "1026",
-            "minCp": "973"
+            "maxCp": "342",
+            "minCp": "311"
           },
           {
             "isFeatured": true,
@@ -1304,74 +1436,74 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "向日種子",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm191.icon.png",
+            "name": "傲骨燕",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm276.icon.png",
             "isShiny": false,
-            "maxCp": "169",
-            "minCp": "148"
+            "maxCp": "328",
+            "minCp": "298"
           },
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "長鼻葉",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm274.icon.png",
+            "name": "吼吼鯨",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm320.icon.png",
             "isShiny": false,
-            "maxCp": "526",
-            "minCp": "487"
+            "maxCp": "629",
+            "minCp": "584"
           },
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "石丸子",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm524.icon.png",
+            "name": "青綿鳥",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm333.icon.png",
             "isShiny": false,
-            "maxCp": "516",
-            "minCp": "479"
+            "maxCp": "353",
+            "minCp": "322"
           },
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "泥巴魚（伽勒爾的樣子）",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm618.fGALARIAN.icon.png",
+            "name": "大牙狸",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm399.icon.png",
             "isShiny": false,
-            "maxCp": "926",
-            "minCp": "876"
+            "maxCp": "309",
+            "minCp": "280"
           },
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "泥巴魚",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm618.icon.png",
+            "name": "小箭雀",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm661.icon.png",
             "isShiny": false,
-            "maxCp": "926",
-            "minCp": "876"
+            "maxCp": "343",
+            "minCp": "313"
           },
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "喇叭啄鳥",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm732.icon.png",
+            "name": "貓鼬少",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm734.icon.png",
             "isShiny": false,
-            "maxCp": "633",
-            "minCp": "592"
+            "maxCp": "377",
+            "minCp": "344"
           },
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "好壞星",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm747.icon.png",
+            "name": "童偶熊",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm759.icon.png",
             "isShiny": false,
-            "maxCp": "416",
-            "minCp": "383"
+            "maxCp": "579",
+            "minCp": "540"
           },
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "豆蟋蟀",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm919.icon.png",
+            "name": "膽小蟲",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm767.icon.png",
             "isShiny": false,
-            "maxCp": "253",
-            "minCp": "228"
+            "maxCp": "215",
+            "minCp": "191"
           }
         ]
       },
@@ -1381,11 +1513,11 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "迷你龍",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm147.icon.png",
+            "name": "鐵啞鈴",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm374.icon.png",
             "isShiny": false,
-            "maxCp": "430",
-            "minCp": "397"
+            "maxCp": "418",
+            "minCp": "385"
           }
         ]
       },
@@ -1781,8 +1913,8 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "晃晃斑 4 號",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm327.f03.icon.png",
+            "name": "晃晃斑 6 號",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm327.f05.icon.png",
             "isShiny": false,
             "maxCp": "523",
             "minCp": "486"
@@ -1790,8 +1922,8 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "晃晃斑 5 號",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm327.f04.icon.png",
+            "name": "晃晃斑 7 號",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm327.f06.icon.png",
             "isShiny": false,
             "maxCp": "523",
             "minCp": "486"
@@ -1905,21 +2037,17 @@
     "category": "對戰相關任務",
     "tasks": [
       {
-        "description": "參加1場團體戰",
-        "rewards": [
-          {
-            "isFeatured": false,
-            "type": "item",
-            "pokemonIconUrl": null,
-            "imageUrl": "https://cdn.leekduck.com/assets/img/items/Rare Candy.png",
-            "name": "神奇糖果 ×1",
-            "quantity": "×1"
-          }
-        ]
-      },
-      {
         "description": "在團體戰中獲勝1次",
         "rewards": [
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "三合一磁怪",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm82.icon.png",
+            "isShiny": false,
+            "maxCp": "1065",
+            "minCp": "1011"
+          },
           {
             "isFeatured": true,
             "type": "encounter",
@@ -1977,6 +2105,15 @@
           {
             "isFeatured": true,
             "type": "encounter",
+            "name": "超音波幼蟲",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm329.icon.png",
+            "isShiny": false,
+            "maxCp": "525",
+            "minCp": "487"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
             "name": "海魔獅",
             "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm364.icon.png",
             "isShiny": false,
@@ -1995,15 +2132,6 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "勒克貓",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm404.icon.png",
-            "isShiny": false,
-            "maxCp": "636",
-            "minCp": "595"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
             "name": "尖牙陸鯊",
             "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm444.icon.png",
             "isShiny": false,
@@ -2013,25 +2141,24 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "燈火幽靈",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm608.icon.png",
+            "name": "咕咕鴿",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm520.icon.png",
             "isShiny": false,
-            "maxCp": "732",
-            "minCp": "688"
+            "maxCp": "618",
+            "minCp": "577"
           },
           {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "火箭雀",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm662.icon.png",
-            "isShiny": false,
-            "maxCp": "629",
-            "minCp": "589"
+            "isFeatured": false,
+            "type": "item",
+            "pokemonIconUrl": null,
+            "imageUrl": "https://cdn.leekduck.com/assets/img/items/Rare Candy.png",
+            "name": "神奇糖果 ×1",
+            "quantity": "×1"
           }
         ]
       },
       {
-        "description": "參加 3 場團體戰",
+        "description": "在團體戰中獲勝 3 次",
         "rewards": [
           {
             "isFeatured": false,
@@ -2157,47 +2284,56 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "伽勒爾 小火馬",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm77.fGALARIAN.icon.png",
+            "name": "蚊香蝌蚪",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm60.icon.png",
             "isShiny": false,
-            "maxCp": "727",
-            "minCp": "683"
+            "maxCp": "355",
+            "minCp": "324"
           },
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "小火馬",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm77.icon.png",
+            "name": "催眠貘",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm96.icon.png",
             "isShiny": false,
-            "maxCp": "727",
-            "minCp": "683"
+            "maxCp": "446",
+            "minCp": "411"
           },
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "伽勒爾 呆呆獸",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm79.fGALARIAN.icon.png",
+            "name": "洗翠 霹靂電球",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm100.fHISUIAN.icon.png",
             "isShiny": false,
-            "maxCp": "525",
-            "minCp": "487"
+            "maxCp": "432",
+            "minCp": "399"
           },
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "呆呆獸",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm79.icon.png",
+            "name": "霹靂電球",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm100.icon.png",
             "isShiny": false,
-            "maxCp": "525",
-            "minCp": "487"
+            "maxCp": "432",
+            "minCp": "399"
           },
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "拉普拉斯",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm131.icon.png",
+            "name": "大舌頭",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm108.icon.png",
             "isShiny": false,
-            "maxCp": "1131",
-            "minCp": "1076"
+            "maxCp": "604",
+            "minCp": "564"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "天然雀",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm177.icon.png",
+            "isShiny": false,
+            "maxCp": "472",
+            "minCp": "437"
           },
           {
             "isFeatured": true,
@@ -2211,20 +2347,11 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "落雷獸",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm309.icon.png",
+            "name": "泥泥鰍",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm339.icon.png",
             "isShiny": false,
-            "maxCp": "413",
-            "minCp": "380"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "吼吼鯨",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm320.icon.png",
-            "isShiny": false,
-            "maxCp": "629",
-            "minCp": "584"
+            "maxCp": "351",
+            "minCp": "320"
           },
           {
             "isFeatured": true,
@@ -2243,11 +2370,11 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "阿羅拉 嘎啦嘎啦",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm105.fALOLA.icon.png",
+            "name": "阿羅拉 椰蛋樹",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm103.fALOLA.icon.png",
             "isShiny": false,
-            "maxCp": "786",
-            "minCp": "741"
+            "maxCp": "1292",
+            "minCp": "1233"
           },
           {
             "isFeatured": true,
@@ -2261,11 +2388,20 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "貓頭夜鷹",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm164.icon.png",
+            "name": "安瓢蟲",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm166.icon.png",
             "isShiny": false,
-            "maxCp": "867",
-            "minCp": "819"
+            "maxCp": "577",
+            "minCp": "537"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "阿利多斯",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm168.icon.png",
+            "isShiny": false,
+            "maxCp": "759",
+            "minCp": "714"
           },
           {
             "isFeatured": true,
@@ -2288,20 +2424,20 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "觸手百合",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm345.icon.png",
+            "name": "頭蓋龍",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm408.icon.png",
             "isShiny": false,
-            "maxCp": "553",
-            "minCp": "515"
+            "maxCp": "780",
+            "minCp": "730"
           },
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "太古羽蟲",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm347.icon.png",
+            "name": "盾甲龍",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm410.icon.png",
             "isShiny": false,
-            "maxCp": "655",
-            "minCp": "613"
+            "maxCp": "381",
+            "minCp": "348"
           },
           {
             "isFeatured": true,
@@ -2333,29 +2469,11 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "噴嚏熊",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm613.icon.png",
+            "name": "妙喵",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm677.icon.png",
             "isShiny": false,
-            "maxCp": "458",
-            "minCp": "422"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "童偶熊",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm759.icon.png",
-            "isShiny": false,
-            "maxCp": "579",
-            "minCp": "540"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "膽小蟲",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm767.icon.png",
-            "isShiny": false,
-            "maxCp": "215",
-            "minCp": "191"
+            "maxCp": "539",
+            "minCp": "502"
           },
           {
             "isFeatured": true,
@@ -2495,17 +2613,8 @@
         ]
       },
       {
-        "description": "旋轉5個寶可補給站的轉盤",
+        "description": "拜訪 5 個寶可補給站",
         "rewards": [
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "阿羅拉 穿山鼠",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm27.fALOLA.icon.png",
-            "isShiny": false,
-            "maxCp": "554",
-            "minCp": "516"
-          },
           {
             "isFeatured": true,
             "type": "encounter",
@@ -2514,6 +2623,42 @@
             "isShiny": false,
             "maxCp": "540",
             "minCp": "503"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "卡蒂狗",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm58.icon.png",
+            "isShiny": false,
+            "maxCp": "533",
+            "minCp": "495"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "洗翠 卡蒂狗",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm58.fHISUIAN.icon.png",
+            "isShiny": false,
+            "maxCp": "566",
+            "minCp": "527"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "伽勒爾 呆呆獸",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm79.fGALARIAN.icon.png",
+            "isShiny": false,
+            "maxCp": "525",
+            "minCp": "487"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "呆呆獸",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm79.icon.png",
+            "isShiny": false,
+            "maxCp": "525",
+            "minCp": "487"
           },
           {
             "isFeatured": true,
@@ -2538,15 +2683,6 @@
             "type": "encounter",
             "name": "伽勒爾 蛇紋熊",
             "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm263.fGALARIAN.icon.png",
-            "isShiny": false,
-            "maxCp": "218",
-            "minCp": "193"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "蛇紋熊",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm263.icon.png",
             "isShiny": false,
             "maxCp": "218",
             "minCp": "193"
@@ -2626,11 +2762,11 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "刺梭魚",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm846.icon.png",
+            "name": "來電汪",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm835.icon.png",
             "isShiny": false,
-            "maxCp": "387",
-            "minCp": "355"
+            "maxCp": "337",
+            "minCp": "307"
           },
           {
             "isFeatured": true,
@@ -2649,47 +2785,6 @@
             "isShiny": false,
             "maxCp": "414",
             "minCp": "381"
-          }
-        ]
-      },
-      {
-        "description": "拜訪 5 個寶可補給站",
-        "rewards": [
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "卡蒂狗",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm58.icon.png",
-            "isShiny": false,
-            "maxCp": "533",
-            "minCp": "495"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "洗翠 卡蒂狗",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm58.fHISUIAN.icon.png",
-            "isShiny": false,
-            "maxCp": "566",
-            "minCp": "527"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "伽勒爾 呆呆獸",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm79.fGALARIAN.icon.png",
-            "isShiny": false,
-            "maxCp": "525",
-            "minCp": "487"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "呆呆獸",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm79.icon.png",
-            "isShiny": false,
-            "maxCp": "525",
-            "minCp": "487"
           }
         ]
       },
@@ -2736,11 +2831,11 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "海刺龍",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm117.icon.png",
+            "name": "烈焰馬",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm78.icon.png",
             "isShiny": false,
-            "maxCp": "897",
-            "minCp": "848"
+            "maxCp": "1054",
+            "minCp": "1002"
           },
           {
             "isFeatured": true,
@@ -2754,20 +2849,11 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "圈圈熊",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm217.icon.png",
+            "name": "章魚桶",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm224.icon.png",
             "isShiny": false,
-            "maxCp": "1262",
-            "minCp": "1203"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
-            "name": "熔岩蝸牛",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm219.icon.png",
-            "isShiny": false,
-            "maxCp": "729",
-            "minCp": "685"
+            "maxCp": "992",
+            "minCp": "941"
           },
           {
             "isFeatured": true,
@@ -2781,20 +2867,20 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "車輪毬",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm544.icon.png",
+            "name": "夢歌仙人掌",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm332.icon.png",
             "isShiny": false,
-            "maxCp": "490",
-            "minCp": "454"
+            "maxCp": "985",
+            "minCp": "932"
           },
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "麻麻鰻",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm603.icon.png",
+            "name": "雷電斑馬",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm523.icon.png",
             "isShiny": false,
-            "maxCp": "735",
-            "minCp": "691"
+            "maxCp": "1040",
+            "minCp": "987"
           },
           {
             "isFeatured": true,
@@ -3106,38 +3192,38 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "蚊香君",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm61.icon.png",
+            "name": "蓮帽小童",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm271.icon.png",
             "isShiny": false,
-            "maxCp": "608",
-            "minCp": "568"
+            "maxCp": "513",
+            "minCp": "476"
           },
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "勇基拉",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm64.icon.png",
+            "name": "長鼻葉",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm274.icon.png",
             "isShiny": false,
-            "maxCp": "882",
-            "minCp": "832"
+            "maxCp": "526",
+            "minCp": "487"
           },
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "豪力",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm67.icon.png",
+            "name": "勒克貓",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm404.icon.png",
             "isShiny": false,
-            "maxCp": "870",
-            "minCp": "822"
+            "maxCp": "636",
+            "minCp": "595"
           },
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "鬼斯通",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm93.icon.png",
+            "name": "麻麻鰻",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm603.icon.png",
             "isShiny": false,
-            "maxCp": "841",
-            "minCp": "792"
+            "maxCp": "735",
+            "minCp": "691"
           }
         ]
       }
@@ -3152,15 +3238,6 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "阿柏怪",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm24.icon.png",
-            "isShiny": false,
-            "maxCp": "823",
-            "minCp": "777"
-          },
-          {
-            "isFeatured": true,
-            "type": "encounter",
             "name": "喵喵",
             "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm52.icon.png",
             "isShiny": false,
@@ -3170,11 +3247,20 @@
           {
             "isFeatured": true,
             "type": "encounter",
-            "name": "雙彈瓦斯",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm110.icon.png",
+            "name": "輕飄飄",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm592.icon.png",
             "isShiny": false,
-            "maxCp": "982",
-            "minCp": "932"
+            "maxCp": "539",
+            "minCp": "501"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "好啦魷",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm686.icon.png",
+            "isShiny": false,
+            "maxCp": "397",
+            "minCp": "365"
           }
         ]
       }
@@ -3185,27 +3271,6 @@
     "tasks": [
       {
         "description": "捕捉 8 隻寶可夢",
-        "rewards": [
-          {
-            "isFeatured": false,
-            "type": "item",
-            "pokemonIconUrl": null,
-            "imageUrl": "https://cdn.leekduck.com/assets/img/items/Rare Candy.png",
-            "name": "神奇糖果 ×1",
-            "quantity": "×1"
-          },
-          {
-            "isFeatured": false,
-            "type": "item",
-            "pokemonIconUrl": null,
-            "imageUrl": "https://cdn.leekduck.com/assets/img/items/Stardust.png",
-            "name": "星星沙子 ×1000",
-            "quantity": "×1000"
-          }
-        ]
-      },
-      {
-        "description": "傳送 3 個友情禮物",
         "rewards": [
           {
             "isFeatured": false,

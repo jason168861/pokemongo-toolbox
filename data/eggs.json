@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026年12月1日05時",
+  "lastUpdated": "2026年12月1日23時",
   "pokemon": [
     {
       "eggDistance": 1,
@@ -220,22 +220,6 @@
     {
       "eggDistance": 2,
       "source": "regular",
-      "name": "皮丘",
-      "cpRange": "270",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm172.icon.png",
-      "isShiny": true
-    },
-    {
-      "eggDistance": 2,
-      "source": "regular",
-      "name": "波克比",
-      "cpRange": "375",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm175.icon.png",
-      "isShiny": true
-    },
-    {
-      "eggDistance": 2,
-      "source": "regular",
       "name": "電擊怪",
       "cpRange": "689",
       "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm239.icon.png",
@@ -260,9 +244,25 @@
     {
       "eggDistance": 2,
       "source": "regular",
-      "name": "光蚪仔",
-      "cpRange": "520",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm938.icon.png",
+      "name": "來電汪",
+      "cpRange": "450",
+      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm835.icon.png",
+      "isShiny": false
+    },
+    {
+      "eggDistance": 2,
+      "source": "regular",
+      "name": "青綿鳥",
+      "cpRange": "470",
+      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm333.icon.png",
+      "isShiny": true
+    },
+    {
+      "eggDistance": 2,
+      "source": "regular",
+      "name": "六尾",
+      "cpRange": "504",
+      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm37.icon.png",
       "isShiny": true
     },
     {
@@ -271,54 +271,6 @@
       "name": "燃燒蟲",
       "cpRange": "855",
       "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm636.icon.png",
-      "isShiny": true
-    },
-    {
-      "eggDistance": 5,
-      "source": "regular",
-      "name": "雪吞蟲",
-      "cpRange": "302",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm872.icon.png",
-      "isShiny": true
-    },
-    {
-      "eggDistance": 5,
-      "source": "regular",
-      "name": "狗仔包",
-      "cpRange": "563",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm926.icon.png",
-      "isShiny": true
-    },
-    {
-      "eggDistance": 5,
-      "source": "regular",
-      "name": "小卡比獸",
-      "cpRange": "1081",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm446.icon.png",
-      "isShiny": true
-    },
-    {
-      "eggDistance": 5,
-      "source": "regular",
-      "name": "燒火蚣",
-      "cpRange": "599",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm850.icon.png",
-      "isShiny": true
-    },
-    {
-      "eggDistance": 5,
-      "source": "regular",
-      "name": "偶叫獒",
-      "cpRange": "799",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm942.icon.png",
-      "isShiny": false
-    },
-    {
-      "eggDistance": 5,
-      "source": "regular",
-      "name": "Mime Jr",
-      "cpRange": "626",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm439.icon.png",
       "isShiny": true
     },
     {
@@ -340,6 +292,38 @@
     {
       "eggDistance": 5,
       "source": "regular",
+      "name": "雪吞蟲",
+      "cpRange": "302",
+      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm872.icon.png",
+      "isShiny": true
+    },
+    {
+      "eggDistance": 5,
+      "source": "regular",
+      "name": "小卡比獸",
+      "cpRange": "1081",
+      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm446.icon.png",
+      "isShiny": true
+    },
+    {
+      "eggDistance": 5,
+      "source": "regular",
+      "name": "飄飄雛",
+      "cpRange": "401",
+      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm955.icon.png",
+      "isShiny": false
+    },
+    {
+      "eggDistance": 5,
+      "source": "regular",
+      "name": "大舌頭",
+      "cpRange": "806",
+      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm108.icon.png",
+      "isShiny": true
+    },
+    {
+      "eggDistance": 5,
+      "source": "regular",
       "name": "燃燒蟲",
       "cpRange": "855",
       "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm636.icon.png",
@@ -348,9 +332,9 @@
     {
       "eggDistance": 5,
       "source": "adventure_sync",
-      "name": "鈴鐺響",
-      "cpRange": "574",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm433.icon.png",
+      "name": "無畏小子",
+      "cpRange": "281",
+      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm236.icon.png",
       "isShiny": true
     },
     {
@@ -364,26 +348,10 @@
     {
       "eggDistance": 5,
       "source": "adventure_sync",
-      "name": "含羞苞",
-      "cpRange": "489",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm406.icon.png",
-      "isShiny": true
-    },
-    {
-      "eggDistance": 5,
-      "source": "adventure_sync",
-      "name": "勾魂眼",
-      "cpRange": "843",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm302.icon.png",
-      "isShiny": true
-    },
-    {
-      "eggDistance": 5,
-      "source": "adventure_sync",
-      "name": "無畏小子",
-      "cpRange": "281",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm236.icon.png",
-      "isShiny": true
+      "name": "偶叫獒",
+      "cpRange": "799",
+      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm942.icon.png",
+      "isShiny": false
     },
     {
       "eggDistance": 7,
@@ -391,22 +359,6 @@
       "name": "伽勒爾 喵喵",
       "cpRange": "591",
       "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm52.fGALARIAN.icon.png",
-      "isShiny": true
-    },
-    {
-      "eggDistance": 7,
-      "source": "regular",
-      "name": "伽勒爾 火紅不倒翁",
-      "cpRange": "823",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm554.fGALARIAN.icon.png",
-      "isShiny": true
-    },
-    {
-      "eggDistance": 7,
-      "source": "regular",
-      "name": "伽勒爾 太陽珊瑚",
-      "cpRange": "855",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm222.fGALARIAN.icon.png",
       "isShiny": true
     },
     {
@@ -420,9 +372,25 @@
     {
       "eggDistance": 7,
       "source": "regular",
+      "name": "伽勒爾 火紅不倒翁",
+      "cpRange": "823",
+      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm554.fGALARIAN.icon.png",
+      "isShiny": true
+    },
+    {
+      "eggDistance": 7,
+      "source": "regular",
       "name": "伽勒爾 泥巴魚",
       "cpRange": "1235",
       "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm618.fGALARIAN.icon.png",
+      "isShiny": true
+    },
+    {
+      "eggDistance": 7,
+      "source": "regular",
+      "name": "伽勒爾 太陽珊瑚",
+      "cpRange": "855",
+      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm222.fGALARIAN.icon.png",
       "isShiny": true
     },
     {
@@ -444,14 +412,6 @@
     {
       "eggDistance": 7,
       "source": "route_gift",
-      "name": "洗翠 狃拉",
-      "cpRange": "1172",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm215.fHISUIAN.icon.png",
-      "isShiny": true
-    },
-    {
-      "eggDistance": 7,
-      "source": "route_gift",
       "name": "伽勒爾 太陽珊瑚",
       "cpRange": "855",
       "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm222.fGALARIAN.icon.png",
@@ -460,9 +420,17 @@
     {
       "eggDistance": 7,
       "source": "route_gift",
-      "name": "野蠻鱸魚 (白條紋)",
-      "cpRange": "1194",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm550.fWHITE_STRIPED.icon.png",
+      "name": "伽勒爾 呆呆獸",
+      "cpRange": "700",
+      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm79.fGALARIAN.icon.png",
+      "isShiny": true
+    },
+    {
+      "eggDistance": 7,
+      "source": "route_gift",
+      "name": "洗翠 狃拉",
+      "cpRange": "1172",
+      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm215.fHISUIAN.icon.png",
       "isShiny": true
     },
     {
@@ -476,9 +444,9 @@
     {
       "eggDistance": 7,
       "source": "route_gift",
-      "name": "伽勒爾 呆呆獸",
-      "cpRange": "700",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm79.fGALARIAN.icon.png",
+      "name": "野蠻鱸魚 (白條紋)",
+      "cpRange": "1194",
+      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm550.fWHITE_STRIPED.icon.png",
       "isShiny": true
     },
     {
@@ -508,25 +476,17 @@
     {
       "eggDistance": 10,
       "source": "regular",
-      "name": "涼脊龍",
-      "cpRange": "712",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm996.icon.png",
-      "isShiny": true
-    },
-    {
-      "eggDistance": 10,
-      "source": "regular",
-      "name": "搗蛋小妖",
-      "cpRange": "461",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm859.icon.png",
-      "isShiny": true
-    },
-    {
-      "eggDistance": 10,
-      "source": "regular",
       "name": "迷你龍",
       "cpRange": "574",
       "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm147.icon.png",
+      "isShiny": true
+    },
+    {
+      "eggDistance": 10,
+      "source": "regular",
+      "name": "黏黏寶",
+      "cpRange": "557",
+      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm704.icon.png",
       "isShiny": true
     },
     {
@@ -548,33 +508,17 @@
     {
       "eggDistance": 10,
       "source": "adventure_sync",
-      "name": "毒電嬰",
-      "cpRange": "415",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm848.icon.png",
-      "isShiny": true
-    },
-    {
-      "eggDistance": 10,
-      "source": "adventure_sync",
-      "name": "赤面龍",
-      "cpRange": "1561",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm621.icon.png",
-      "isShiny": true
-    },
-    {
-      "eggDistance": 10,
-      "source": "adventure_sync",
-      "name": "寶貝龍",
-      "cpRange": "660",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm371.icon.png",
-      "isShiny": true
-    },
-    {
-      "eggDistance": 10,
-      "source": "adventure_sync",
       "name": "老翁龍",
       "cpRange": "1665",
       "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm780.icon.png",
+      "isShiny": true
+    },
+    {
+      "eggDistance": 10,
+      "source": "adventure_sync",
+      "name": "涼脊龍",
+      "cpRange": "712",
+      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm996.icon.png",
       "isShiny": true
     },
     {
