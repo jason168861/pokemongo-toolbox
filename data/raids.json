@@ -1,5 +1,5 @@
 {
-    "lastUpdated": "2026年12月2日21時",
+    "lastUpdated": "2026年12月4日01時",
     "bosses": [
         {
             "name": "阿羅拉 地鼠",
@@ -179,24 +179,24 @@
             "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm771.icon.png"
         },
         {
-            "name": "Deoxys (Normal)",
-            "englishName": "Deoxys (Normal)",
+            "name": "雷吉鐸拉戈",
+            "englishName": "Regidrago",
             "tier": "5-Star Raids",
             "canBeShiny": true,
             "types": [
                 {
-                    "name": "psychic",
-                    "image": "https://leekduck.com/assets/img/types/psychic.png"
+                    "name": "dragon",
+                    "image": "https://leekduck.com/assets/img/types/dragon.png"
                 }
             ],
             "combatPower": {
                 "normal": {
-                    "min": 1717,
-                    "max": 1806
+                    "min": 1614,
+                    "max": 1699
                 },
                 "boosted": {
-                    "min": 2146,
-                    "max": 2257
+                    "min": 2017,
+                    "max": 2124
                 }
             },
             "boostedWeather": [
@@ -205,104 +205,17 @@
                     "image": "https://leekduck.com/assets/img/weather/windy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm386.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm895.icon.png"
         },
         {
-            "name": "代歐奇希斯 (防禦)",
-            "englishName": "Deoxys (Defense)",
-            "tier": "5-Star Raids",
-            "canBeShiny": true,
-            "types": [
-                {
-                    "name": "psychic",
-                    "image": "https://leekduck.com/assets/img/types/psychic.png"
-                }
-            ],
-            "combatPower": {
-                "normal": {
-                    "min": 1228,
-                    "max": 1299
-                },
-                "boosted": {
-                    "min": 1535,
-                    "max": 1624
-                }
-            },
-            "boostedWeather": [
-                {
-                    "name": "windy",
-                    "image": "https://leekduck.com/assets/img/weather/windy.png"
-                }
-            ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm386.fDEFENSE.icon.png"
-        },
-        {
-            "name": "代歐奇希斯 (攻擊)",
-            "englishName": "Deoxys (Attack)",
-            "tier": "5-Star Raids",
-            "canBeShiny": true,
-            "types": [
-                {
-                    "name": "psychic",
-                    "image": "https://leekduck.com/assets/img/types/psychic.png"
-                }
-            ],
-            "combatPower": {
-                "normal": {
-                    "min": 1372,
-                    "max": 1474
-                },
-                "boosted": {
-                    "min": 1716,
-                    "max": 1842
-                }
-            },
-            "boostedWeather": [
-                {
-                    "name": "windy",
-                    "image": "https://leekduck.com/assets/img/weather/windy.png"
-                }
-            ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm386.fATTACK.icon.png"
-        },
-        {
-            "name": "代歐奇希斯 (速度)",
-            "englishName": "Deoxys (Speed)",
-            "tier": "5-Star Raids",
-            "canBeShiny": true,
-            "types": [
-                {
-                    "name": "psychic",
-                    "image": "https://leekduck.com/assets/img/types/psychic.png"
-                }
-            ],
-            "combatPower": {
-                "normal": {
-                    "min": 1568,
-                    "max": 1645
-                },
-                "boosted": {
-                    "min": 1960,
-                    "max": 2056
-                }
-            },
-            "boostedWeather": [
-                {
-                    "name": "windy",
-                    "image": "https://leekduck.com/assets/img/weather/windy.png"
-                }
-            ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm386.fSPEED.icon.png"
-        },
-        {
-            "name": "超級 巨金怪",
-            "englishName": "Mega Metagross",
+            "name": "超級 呆殼獸",
+            "englishName": "Mega Slowbro",
             "tier": "Mega Raids",
             "canBeShiny": true,
             "types": [
                 {
-                    "name": "steel",
-                    "image": "https://leekduck.com/assets/img/types/steel.png"
+                    "name": "water",
+                    "image": "https://leekduck.com/assets/img/types/water.png"
                 },
                 {
                     "name": "psychic",
@@ -311,25 +224,25 @@
             ],
             "combatPower": {
                 "normal": {
-                    "min": 2078,
-                    "max": 2166
+                    "min": 1382,
+                    "max": 1454
                 },
                 "boosted": {
-                    "min": 2598,
-                    "max": 2708
+                    "min": 1728,
+                    "max": 1817
                 }
             },
             "boostedWeather": [
                 {
-                    "name": "snow",
-                    "image": "https://leekduck.com/assets/img/weather/snowy.png"
+                    "name": "rainy",
+                    "image": "https://leekduck.com/assets/img/weather/rainy.png"
                 },
                 {
                     "name": "windy",
                     "image": "https://leekduck.com/assets/img/weather/windy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm376.fMEGA.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm80.fMEGA.icon.png"
         },
         {
             "name": "暗影 迷你龍",
