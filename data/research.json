@@ -3,6 +3,38 @@
     "category": "Tropical Paradise Tasks",
     "tasks": [
       {
+        "description": "捕捉 10 隻草屬性的寶可夢",
+        "rewards": [
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "蔓藤怪",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm114.icon.png",
+            "isShiny": false,
+            "maxCp": "959",
+            "minCp": "909"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "蘑蘑菇",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm285.icon.png",
+            "isShiny": false,
+            "maxCp": "347",
+            "minCp": "316"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "甜竹竹",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm761.icon.png",
+            "isShiny": false,
+            "maxCp": "201",
+            "minCp": "178"
+          }
+        ]
+      },
+      {
         "description": "捕捉 10 隻水屬性的寶可夢",
         "rewards": [
           {
