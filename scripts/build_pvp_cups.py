@@ -33,24 +33,28 @@ HUB = "cups"
 UA = {"User-Agent": "pogokit.com data build (+https://pogokit.com/about/)"}
 
 # ---- 本季賽程（官方繁中公告）----------------------------------------------------------------
-# 每段都是太平洋時間 13:00 開始與結束；日期照公告原文（11/17→11/18 空一天、11/24～25 重疊都是原文如此）。
+# 每段都是太平洋時間 13:00 開始與結束；日期照公告原文。
 # 項目：great/ultra/master = 一般聯盟頁；其餘是 CUPS 的 slug。x4 = 對戰勝利星星沙子 4 倍。
+# note = 賽程表上方的補充說明（公告日期有特殊之處時寫在這裡）。
+# 上一季：第 28 季「黃昏之旅」（2026/9/8～12/1），go-battle-league-twilight-trails。
 SEASON = {
-    "no": 28, "name": "黃昏之旅",
-    "url": "https://pokemongo.com/zh_Hant/news/go-battle-league-twilight-trails",
+    "no": 29, "name": "夢途漫漫",
+    "url": "https://pokemongo.com/zh_Hant/news/go-battle-league-daydream-destinations",
+    "note": "官方以太平洋時間 13:00 切換，換算成台灣時間是隔天 05:00。",
     "windows": [
-        ("2026-09-08", "2026-09-15", ["great-league-mega", "ultra-league-mega", "master-league-mega"], True),
-        ("2026-09-15", "2026-09-22", ["great", "ultra-league-mega", "willpower-cup"], False),
-        ("2026-09-22", "2026-09-29", ["ultra", "master-league-mega", "retro-cup"], True),
-        ("2026-09-29", "2026-10-06", ["master", "color-cup"], True),
-        ("2026-10-06", "2026-10-13", ["great-league-mega", "ultra-league-mega", "master-league-mega"], True),
-        ("2026-10-13", "2026-10-20", ["great", "ultra-league-mega", "little-cup"], False),
-        ("2026-10-20", "2026-10-27", ["ultra", "master-league-mega", "fantasy-cup"], True),
-        ("2026-10-27", "2026-11-03", ["master", "halloween-cup"], True),
-        ("2026-11-03", "2026-11-10", ["great-league-mega", "ultra-league-mega", "master-league-mega"], True),
-        ("2026-11-10", "2026-11-17", ["great", "ultra-league-mega", "laic-cup"], False),
-        ("2026-11-18", "2026-11-25", ["ultra", "master-league-mega", "laic-cup"], True),
-        ("2026-11-24", "2026-12-01", ["master", "catch-cup"], True),
+        ("2026-12-01", "2026-12-08", ["great-league-mega", "ultra-league-mega", "master-league-mega"], True),
+        ("2026-12-08", "2026-12-15", ["great-league-mega", "mountain-cup"], False),
+        ("2026-12-15", "2026-12-22", ["ultra-league-mega", "holiday-cup"], False),
+        ("2026-12-22", "2026-12-29", ["master-league-mega", "holiday-cup"], True),
+        ("2026-12-29", "2027-01-05", ["great-league-mega", "ultra-league-mega", "master-league-mega"], True),
+        ("2027-01-05", "2027-01-12", ["great-league-mega", "fighting-cup"], False),
+        ("2027-01-12", "2027-01-19", ["ultra-league-mega", "jungle-cup"], False),
+        ("2027-01-19", "2027-01-26", ["master-league-mega", "master"], True),
+        ("2027-01-26", "2027-02-02", ["great-league-mega", "ultra-league-mega", "master-league-mega"], True),
+        ("2027-02-02", "2027-02-09", ["great-league-mega", "master"], False),
+        ("2027-02-09", "2027-02-16", ["ultra-league-mega", "love-cup", "euic-cup"], False),
+        ("2027-02-16", "2027-02-23", ["master-league-mega", "catch-cup", "euic-cup"], True),
+        ("2027-02-23", "2027-03-02", ["great-league-mega", "ultra-league-mega", "master-league-mega", "catch-cup"], True),
     ],
 }
 PLAIN = {"great": ("超級聯盟", "great-league"), "ultra": ("高級聯盟", "ultra-league"), "master": ("大師聯盟", "master-league")}
@@ -69,6 +73,33 @@ CUPS = [
     {"slug": "master-league-mega", "cup": "mega", "cp": 10000, "name": "大師聯盟：超級版", "short": "大師聯盟：超級版",
      "rules": ["沒有 CP 上限。", "可以使用超級進化寶可夢。"],
      "lede": "大師聯盟的超級進化版本：沒有 CP 上限，傳說寶可夢之外，超級進化寶可夢也能上場。"},
+    # ---- 第 29 季的新盃賽：PvPoke 通常開賽前幾天才上架排名，cup 代號沿用 PvPoke 過去同名盃賽的代號；
+    #      還沒上架時頁面先不產生（見 cup_ranks），上架後下一次 CI 就會自動長出來。代號若不同，CI log 會提醒。
+    {"slug": "mountain-cup", "cup": "mountain", "cp": 1500, "name": "泰山盃：超級聯盟版", "short": "泰山盃",
+     "rules": ["寶可夢 CP 必須在 1,500 以下。", TYPE_ONLY.format("岩石、地面、冰和鋼")],
+     "lede": "泰山盃只開放岩石、地面、冰、鋼四種屬性：彼此之間的剋制很多，水、草、格鬥招式在這裡特別好用。"},
+    {"slug": "holiday-cup", "cup": "holiday", "cp": 1500, "name": "假日盃：超級聯盟版", "short": "假日盃",
+     "rules": ["寶可夢 CP 必須在 1,500 以下。", TYPE_ONLY.format("一般、草、電、飛行、冰和幽靈")],
+     "lede": "假日盃只開放一般、草、電、飛行、冰、幽靈六種屬性，冰屬性同時剋草和飛行，是這個盃賽很吃香的屬性。"},
+    {"slug": "fighting-cup", "cup": "fighting", "cp": 1500, "name": "格鬥盃：超級聯盟版", "short": "格鬥盃",
+     "rules": ["寶可夢 CP 必須在 1,500 以下。", TYPE_ONLY.format("格鬥"), "不可使用飛行、超能力和幽靈屬性寶可夢。"],
+     "lede": "格鬥盃只開放格鬥屬性，而且第二屬性不能是飛行、超能力或幽靈，所以剋制格鬥的屬性幾乎都被排除，第二屬性跟招式範圍是勝負關鍵。"},
+    {"slug": "jungle-cup", "cup": "jungle", "cp": 1500, "name": "叢林盃：超級聯盟版", "short": "叢林盃",
+     "rules": ["寶可夢 CP 必須在 1,500 以下。", TYPE_ONLY.format("一般、草、電、蟲、飛行、毒、地面和惡")],
+     "lede": "叢林盃開放一般、草、電、蟲、飛行、毒、地面、惡八種屬性，沒有水、火、格鬥、鋼與妖精，可選的寶可夢很多。"},
+    {"slug": "love-cup", "cup": "love", "cp": 1500, "name": "愛情盃：超級聯盟版", "short": "愛情盃",
+     "rules": ["寶可夢 CP 必須在 1,500 以下。", "僅限粉紅色或紅色的寶可夢參加。"],
+     "lede": "愛情盃只開放粉紅色或紅色的寶可夢，不限屬性，是少數依外觀顏色決定參賽資格的盃賽。"},
+    {"slug": "euic-cup", "cup": "euic2027", "cp": 1500, "name": "2027 GO Championship 歐洲盃", "short": "歐洲盃",
+     "rules": ["寶可夢 CP 必須在 1,500 以下。", "可以使用超級進化寶可夢。", TYPE_ONLY.format("電、岩石、毒、冰和惡"),
+               "不可使用草、地面、格鬥、鋼和妖精屬性寶可夢。",
+               "無法參賽：尼多娜、臭泥、電燈怪、熔岩蝸牛、勾魂眼、超級勾魂眼、帕奇利茲、龍王蠍、岩殿居蟹、烏賊王、超級烏賊王、毒藻龍、蟲電寶、小隕星、大炭車、巨炭山。"],
+     "lede": "歐洲盃是 2027 年歐洲國際錦標賽的同規則盃賽：只開放電、岩石、毒、冰、惡五種屬性，第二屬性不能是草、地面、格鬥、鋼或妖精，另外還有一串禁用名單。"},
+    {"slug": "catch-cup", "cup": "catch", "cp": 1500, "name": "超級速成盃：超級聯盟版", "short": "超級速成盃",
+     "rules": ["寶可夢 CP 必須在 1,500 以下。", "可以使用超級進化寶可夢。", "僅限使用「夢途漫漫」賽季期間（2026/12/2 05:00～2027/3/3 05:00，台灣時間）捕捉到的寶可夢。", "不可使用幻之寶可夢。"],
+     "note": "PvPoke 的這份排名最後更新於 2025 年 5 月，沒辦法判斷捕捉日期，也沒有包含超級進化寶可夢；請以自己本季實際抓到的寶可夢為準。",
+     "lede": "超級速成盃只能派出這一季抓到的寶可夢，考驗的是這季有沒有把握機會抓到好用的寶可夢、並把牠養起來。"},
+    # ---- 往季盃賽：本季沒有開放，頁面保留（之後的賽季常會再開），每次 CI 照樣更新排名 ----
     {"slug": "willpower-cup", "cup": "willpower", "cp": 1500, "name": "意志力盃：超級聯盟版", "short": "意志力盃",
      "rules": ["寶可夢 CP 必須在 1,500 以下。", TYPE_ONLY.format("格鬥、超能力和惡"), "無法參賽：沙奈朵、索羅亞、索羅亞克。"],
      "lede": "意志力盃只開放格鬥、超能力和惡三種屬性，三者彼此剋制，帶惡屬性或能打惡屬性的寶可夢特別吃香。"},
@@ -87,19 +118,28 @@ CUPS = [
     {"slug": "halloween-cup", "cup": "halloweenmega", "cp": 1500, "name": "超級萬聖節盃：超級聯盟版", "short": "超級萬聖節盃",
      "rules": ["寶可夢 CP 必須在 1,500 以下。", "可以使用超級進化寶可夢。", TYPE_ONLY.format("蟲、毒、幽靈、惡和妖精")],
      "lede": "超級萬聖節盃只開放蟲、毒、幽靈、惡、妖精五種屬性，而且可以用超級進化寶可夢。"},
-    {"slug": "laic-cup", "cup": "laic2027", "cp": 1500, "name": "2026 GO Championship 拉丁美洲盃", "short": "拉丁美洲盃",
-     "drop_mega": True,
+    {"slug": "laic-cup", "cup": "laic2027gbl", "cp": 1500, "name": "2026 GO Championship 拉丁美洲盃", "short": "拉丁美洲盃",
      "rules": ["寶可夢 CP 必須在 1,500 以下。", "不可使用火、惡、鋼和妖精屬性寶可夢。", "不可使用傳說的寶可夢、幻之寶可夢和究極異獸。",
                "GO 對戰聯盟版本不可使用超級進化寶可夢（現場賽事可以）。",
                "無法參賽：吉利蛋、卡比獸、大尾立、果然翁、太陽珊瑚（伽勒爾的樣子）、刺龍王、恰雷姆、七夕青鳥、彷徨夜靈、胖嘟嘟、滴蛛霸、智揮猩、棄世猴、土王。"],
-     "note": "PvPoke 的這份排名是依現場賽事規則（可以用超級進化）模擬的；本頁已拿掉超級進化寶可夢，分數仍是在含超級進化的環境下算出來的，僅供參考。",
      "lede": "拉丁美洲盃是 2026 年拉丁美洲國際錦標賽的同規則盃賽：不能用火、惡、鋼、妖精，也不能用傳說、幻之寶可夢和究極異獸，另外還有一串禁用名單。"},
-    {"slug": "catch-cup", "cup": "catch", "cp": 1500, "name": "超級速成盃：超級聯盟版", "short": "超級速成盃",
-     "rules": ["寶可夢 CP 必須在 1,500 以下。", "可以使用超級進化寶可夢。", "僅限使用「黃昏之旅」賽季期間（2026/9/9 04:00～12/2 05:00，台灣時間）捕捉到的寶可夢。", "不可使用幻之寶可夢。"],
-     "note": "PvPoke 沒辦法判斷捕捉日期，這份排名是假設本季能捕捉到的寶可夢都能參賽，而且沒有包含超級進化寶可夢；請以自己本季實際抓到的寶可夢為準。",
-     "lede": "超級速成盃只能派出這一季抓到的寶可夢，考驗的是這季有沒有把握機會抓到好用的寶可夢、並把牠養起來。"},
 ]
 CUP_BY_SLUG = {c["slug"]: c for c in CUPS}
+# 本季賽程有排到的盃賽（切換列、總覽卡片只列這些；往季盃賽在總覽下方另列連結）
+IN_SEASON = {k for w in SEASON["windows"] for k in w[2]}
+
+
+def page_path(slug):
+    return os.path.join(ROOT, "pvp-ranker", slug, "index.html")
+
+
+# 這次執行已產生頁面的盃賽；nav_tabs 會用 has_page() 判斷要不要放進切換列
+BUILT = set()
+
+
+def has_page(slug):
+    """這個盃賽有排名頁（這次剛產生，或之前產生過）。PvPoke 還沒上架排名的新盃賽沒有頁面，不能放連結。"""
+    return slug in BUILT or os.path.exists(page_path(slug))
 # PvPoke 有、但本站刻意不做頁面的格式（線下賽、自訂、非 GBL 的舊格式）；新出現且不在這裡的會提醒
 KNOWN_UNUSED = {"all", "custom", "championshipseries", "spectral", "cauldron", "battlefrontiermaster", "trail", "fable",
                 "gymbreakers", "premier", "classic", "remix"}
@@ -146,6 +186,8 @@ def item_link(key, here=None):
     else:
         c = CUP_BY_SLUG[key]
         name, slug = c["name"], c["slug"]
+        if not has_page(slug):   # PvPoke 還沒有排名：先列名字，不放連結
+            return f'<span class="soon" title="排名準備中">{e(name)}</span>'
     cls = ' class="cur"' if key == here else ''
     return f'<a{cls} href="../{slug}/">{e(name)}</a>'
 
@@ -240,6 +282,10 @@ HUB_CSS = r"""
 .cc[data-st=on]{box-shadow:0 0 0 2px #bbf7d0,0 6px 18px -14px rgba(20,17,31,.25)}
 .cc .st2{padding:0 8px;border-radius:999px;font-size:.74rem;font-weight:800;background:#f1f0f5;color:var(--muted)}
 .cc[data-st=on] .st2{background:#16a34a;color:#fff}.cc[data-st=next] .st2{background:#e0276c;color:#fff}
+.pills .soon{padding:5px 12px;border-radius:999px;background:#f1f0f5;color:var(--muted);font-weight:750;font-size:.88rem}
+.cc.soon:hover{box-shadow:0 1px 2px rgba(20,17,31,.06),0 6px 18px -14px rgba(20,17,31,.25)}
+.cc .pend{margin:0;padding:10px 12px;border-radius:12px;background:#f6f4fa;color:var(--muted);font-size:.84rem;line-height:1.6}
+.pasth{margin:22px 0 2px;font-size:1.08rem}
 .nw{display:inline-block}
 @media(max-width:760px){.sched li{grid-template-columns:1fr}.grid{grid-template-columns:1fr}}
 """
@@ -351,8 +397,18 @@ def build_hub(data, dates, ws, dex, imgs, leagues):
     plain = [{"slug": PLAIN[k][1], "key": k, "name": PLAIN[k][0], "cp": cp, "rules": [rule]}
              for k, cp, rule in (("great", 1500, "寶可夢 CP 必須在 1,500 以下。"), ("ultra", 2500, "寶可夢 CP 必須在 2,500 以下。"),
                                  ("master", 10000, "沒有 CP 上限。"))]
-    for c in plain + CUPS:
+    season_cups = [c for c in CUPS if c["slug"] in IN_SEASON]
+    for c in plain + season_cups:
         ranks = leagues.get(c["slug"]) if "key" in c else data.get(c["slug"])
+        cap = "無上限" if c["cp"] == 10000 else f"CP {c['cp']}"
+        rl = "；".join(x.rstrip("。") for x in c["rules"][1:3]) or c["rules"][0].rstrip("。")
+        if not ranks and "key" not in c and not has_page(c["slug"]):
+            # 本季有排到、但 PvPoke 還沒有排名的盃賽：先列規則與開放時間，沒有連結
+            cards.append(f'<div class="cc soon" data-wins="{wins_attr(ws, c["slug"])}">'
+                         f'<span class="hd"><h3>{e(c["name"])}</h3><span class="cap">{cap}</span></span>'
+                         f'<p class="rl">{e(rl)}</p><p class="pend">PvPoke 還沒有公布這個盃賽的排名，公布後這裡會自動加上推薦排名。</p>'
+                         f'<span class="ft"><span class="st2">本季</span><span>排名準備中</span></span></div>')
+            continue
         if not ranks:
             continue
         t3 = []
@@ -360,12 +416,18 @@ def build_hub(data, dates, ws, dex, imgs, leagues):
             disp, pid, shadow = L.resolve(r, dex)
             img = L.local_img(imgs.get(pid, "") if pid else "", r["dex"], r.get("sid", ""))
             t3.append(f'<span><img src="{e(img)}" alt="" width="56" height="56" loading="lazy" decoding="async">{e(disp)}{"（暗影）" if shadow else ""}</span>')
-        cap = "無上限" if c["cp"] == 10000 else f"CP {c['cp']}"
-        rl = "；".join(x.rstrip("。") for x in c["rules"][1:3]) or c["rules"][0].rstrip("。")
         cards.append(f'<a class="cc" href="../{c["slug"]}/" data-wins="{wins_attr(ws, c.get("key", c["slug"]))}">'
                      f'<span class="hd"><h3>{e(c["name"])}</h3><span class="cap">{cap}</span></span>'
                      f'<p class="rl">{e(rl)}</p><span class="t3">{"".join(t3)}</span>'
                      f'<span class="ft"><span class="st2">本季</span><span>看排名 Top {min(TOP, len(ranks))} <b>→</b></span></span></a>')
+    # 往季盃賽：本季沒開放、但頁面還在（排名照樣更新），在卡片下方列連結，免得變成沒有站內連結的孤兒頁
+    past = [c for c in CUPS if c["slug"] not in IN_SEASON and has_page(c["slug"])]
+    past_html = ""
+    if past:
+        links = "".join('<a href="../%s/">%s</a>' % (c["slug"], e(c["name"])) for c in past)
+        past_html = ('\n    <h3 class="pasth">往季盃賽</h3><p class="sub">本季沒有開放，排名仍會持續更新，之後的賽季再開放時可以參考。</p>'
+                     f'\n    <p class="pills">{links}</p>')
+    cup_names = "、".join(c["short"] for c in season_cups if c["cup"] != "mega")
     faq = [
         ("盃賽和一般聯盟有什麼不同？", "一般的超級、高級、大師聯盟只限制 CP；盃賽另外限制屬性、禁用特定寶可夢，或只開放某些條件的寶可夢（例如小小盃只能用未進化的寶可夢）。"
                           "每個盃賽的強勢寶可夢都不一樣，所以要另外看排名。"),
@@ -385,7 +447,7 @@ def build_hub(data, dates, ws, dex, imgs, leagues):
     ]
     title = f"GO 對戰聯盟賽程與盃賽排名｜第 {SEASON['no']} 季「{SEASON['name']}」每週盃賽推薦寶可夢"
     desc = (f"Pokémon GO 對戰聯盟第 {SEASON['no']} 季「{SEASON['name']}」完整賽程（台灣時間）與 {len(cards)} 個聯盟／盃賽的推薦排名："
-            "意志力盃、復古盃、小小盃、奇幻盃、拉丁美洲盃、超級速成盃與各聯盟超級版，附參賽規則與推薦招式。")
+            f"{cup_names}與各聯盟超級版，附參賽規則與推薦招式。")
     faq_html = "\n".join(f'<details class="qa"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in faq)
     tabs = L.nav_tabs(HUB)
     page = f'''<!doctype html>
@@ -431,14 +493,14 @@ def build_hub(data, dates, ws, dex, imgs, leagues):
 
   <section class="sec">
     <h2>本季賽程（台灣時間）</h2>
-    <p class="sub">官方以太平洋時間 13:00 切換；11/17→11/18 中間空一天、11/24～11/25 重疊，都是官方公告原文的日期。</p>
+    <p class="sub">{e(SEASON["note"])}</p>
     <ol class="sched">{sched}</ol>
   </section>
 
   <section class="sec">
     <h2>各聯盟與盃賽推薦排名</h2>
     <p class="sub">一般的超級、高級、大師聯盟，以及本季每個盃賽；點進去看參賽規則、開放時間與 Top 100 推薦寶可夢。</p>
-    <div class="grid">{"".join(cards)}</div>
+    <div class="grid">{"".join(cards)}</div>{past_html}
   </section>
 
   <section class="faq">
@@ -507,19 +569,24 @@ def build():
     imgs = json.loads(img_src[img_src.index("{"):img_src.rindex("}") + 1])
     ws = windows()
     state, today = load_state(), L.today_tw()
-    data, dates, failed = {}, {}, []
+    data, dates, failed, pending = {}, {}, [], []
     for c in CUPS:
+        why = None
         try:
             ranks = cup_ranks(c, gm)
+            if not ranks:
+                why = "排名是空的"
         except (requests.RequestException, ValueError) as ex:
-            print(f"  ⚠ {c['slug']} 排名抓不到（{ex}），這頁維持上一版")
-            failed.append(c["slug"])
-            if c["slug"] in state:
-                dates[c["slug"]] = state[c["slug"]]["date"]
-            continue
-        if not ranks:
-            print(f"  ⚠ {c['slug']} 排名是空的，這頁維持上一版")
-            failed.append(c["slug"])
+            ranks, why = None, f"排名抓不到（{ex}）"
+        if why:
+            if not has_page(c["slug"]):
+                # 新盃賽：PvPoke 通常開賽前幾天才上架，還沒有就先不產生頁面，不算失敗
+                print(f"  ℹ {c['slug']}（PvPoke {c['cup']}）還沒有排名，先不產生頁面")
+                pending.append(c["slug"])
+                continue
+            print(f"  ⚠ {c['slug']} {why}，這頁維持上一版")
+            if c["slug"] in IN_SEASON:   # 往季盃賽抓不到（PvPoke 下架舊盃賽）不影響總覽
+                failed.append(c["slug"])
             if c["slug"] in state:
                 dates[c["slug"]] = state[c["slug"]]["date"]
             continue
@@ -529,12 +596,18 @@ def build():
             st = state[c["slug"]] = {"hash": fp, "date": today}
         data[c["slug"]] = ranks
         dates[c["slug"]] = st["date"]
-        build_cup(c, ranks, st["date"], ws, dex, imgs)
-    if data and not failed:   # 有盃賽抓不到時總覽維持上一版，免得卡片少一張
+        BUILT.add(c["slug"])
+    # 先抓完全部再產生頁面，切換列（nav_tabs）才會包含這次新上架的盃賽
+    for c in CUPS:
+        if c["slug"] in data:
+            build_cup(c, data[c["slug"]], dates[c["slug"]], ws, dex, imgs)
+    if data and not failed:   # 本季盃賽抓不到時總覽維持上一版，免得卡片少一張
         leagues = {lg["slug"]: L.js_array(src, f"POKEMON_RANKINGS_{lg['cp']}") for lg in L.LEAGUES}
         build_hub(data, dates, ws, dex, imgs, leagues)
         save_state(state)
         write_sitemap(dates)
+    if pending:
+        print("ℹ 本季還在等 PvPoke 排名的盃賽：", pending)
     used = {c["cup"] for c in CUPS} | KNOWN_UNUSED
     new = sorted({f["cup"] for f in gm.get("formats", []) if f.get("showFormat") and f.get("cup") not in used})
     if new:
