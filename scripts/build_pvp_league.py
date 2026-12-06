@@ -324,9 +324,11 @@ def render_page(o):
 
 
 def nav_tabs(current):
-    """聯盟頁、盃賽頁、賽程總覽共用的切換列：本季賽程、三個聯盟、所有盃賽（目前這頁標 aria-current）。"""
-    from build_pvp_cups import CUPS, HUB   # 盃賽清單在 build_pvp_cups.py（它也 import 本檔，所以放函式裡）
-    items = [(HUB, "本季賽程")] + [(o["slug"], o["name"]) for o in LEAGUES] + [(c["slug"], c["short"]) for c in CUPS]
+    """聯盟頁、盃賽頁、賽程總覽共用的切換列：本季賽程、三個聯盟、本季已有排名頁的盃賽（目前這頁標 aria-current）。
+    往季盃賽不放（總覽頁下方另有連結），但往季盃賽頁自己的切換列會把自己放在最後，讓使用者知道目前在哪。"""
+    from build_pvp_cups import CUPS, HUB, IN_SEASON, has_page   # 盃賽清單在 build_pvp_cups.py（它也 import 本檔，所以放函式裡）
+    cups = [c for c in CUPS if (c["slug"] in IN_SEASON and has_page(c["slug"])) or c["slug"] == current]
+    items = [(HUB, "本季賽程")] + [(o["slug"], o["name"]) for o in LEAGUES] + [(c["slug"], c["short"]) for c in cups]
     return "".join(f'<a href="../{s}/" aria-current="page">{e(n)}</a>' if s == current else f'<a href="../{s}/">{e(n)}</a>'
                    for s, n in items)
 
@@ -364,8 +366,7 @@ def build_league(lg, src, dex, imgs, date):
         "tabs": tabs, "crumb": f"<span>{e(name)}排名</span>",
         "ranks": ranks, "top": top, "faq": faq, "faq_h": f"{name}常見問題", "ld": ld,
         "more": (f'完整排名（{len(ranks)} 隻）與自己的 IV 名次，請用 <a href="../">PvP IV 排名查詢工具</a>。'
-                 f'也可以看{others}，或本季的<a href="../cups/">盃賽排名</a>。'
-                 f'想知道兩隻寶可夢對上誰會贏，可以用 <a href="../../pvp-sim/?l={lg["cp"]}">PvP 對戰模擬器</a>。'),
+                 f'也可以看{others}，或本季的<a href="../cups/">盃賽排名</a>。'),
         "next_p": f"用 PvP IV 排名工具查你手上那隻的 IV 在{e(name)}排第幾，以及要升到幾級、CP 多少。",
     })
 
