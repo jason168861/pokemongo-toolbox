@@ -280,7 +280,7 @@
   <!-- 社群日：由 scripts/build_event_pages.py 自動產生，勿手改此區塊 -->
   <url>
     <loc>https://pogokit.com/events/</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-12-06</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -289,24 +289,54 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://pogokit.com/events/26-12-winter-holiday/</loc>
+    <lastmod>2026-12-06</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://pogokit.com/events/26-12-clone-raid-day/</loc>
+    <lastmod>2026-12-06</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://pogokit.com/events/26-12-communityday/</loc>
+    <lastmod>2026-12-06</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://pogokit.com/events/26-12-champions/</loc>
+    <lastmod>2026-12-06</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://pogokit.com/events/26-12-go-pass/</loc>
+    <lastmod>2026-12-06</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://pogokit.com/events/26-12-calendar/</loc>
+    <lastmod>2026-12-06</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://pogokit.com/events/26-11-clefable-raid-day/</loc>
     <lastmod>2026-11-07</lastmod>
-    <priority>0.7</priority>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://pogokit.com/events/26-11-twilight-wishes/</loc>
     <lastmod>2026-11-07</lastmod>
-    <priority>0.7</priority>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://pogokit.com/events/26-11-communityday/</loc>
     <lastmod>2026-11-07</lastmod>
-    <priority>0.7</priority>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://pogokit.com/events/26-11-dynamax-trails/</loc>
     <lastmod>2026-11-07</lastmod>
-    <priority>0.7</priority>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://pogokit.com/events/26-11-minior-showers/</loc>
@@ -316,12 +346,12 @@
   <url>
     <loc>https://pogokit.com/events/26-11-gowild-skm-taipei/</loc>
     <lastmod>2026-11-07</lastmod>
-    <priority>0.7</priority>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://pogokit.com/events/26-11-gowildarea-global/</loc>
     <lastmod>2026-11-07</lastmod>
-    <priority>0.7</priority>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://pogokit.com/events/26-11-hk-festival-walk/</loc>
@@ -331,17 +361,17 @@
   <url>
     <loc>https://pogokit.com/events/26-11-wild-week/</loc>
     <lastmod>2026-11-07</lastmod>
-    <priority>0.7</priority>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://pogokit.com/events/26-11-go-pass/</loc>
     <lastmod>2026-11-07</lastmod>
-    <priority>0.7</priority>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://pogokit.com/events/26-11-calendar/</loc>
     <lastmod>2026-11-07</lastmod>
-    <priority>0.7</priority>
+    <priority>0.5</priority>
   </url>
   <url>
     <loc>https://pogokit.com/events/26-09-communityday/</loc>
