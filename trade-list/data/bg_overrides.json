@@ -1166,7 +1166,7 @@
   {"card":"GO Los Angeles background.png","op":"setCard","fields":{"name":"GO Tour 2024 Los Angeles","date":"2024-02-16"}},
   {"card":"GO Mexico City background.png","op":"setCard","fields":{"name":"City Safari 2023 Mexico City","date":"2023-11-04"}},
   {"card":"GO Barcelona background.png","op":"setCard","fields":{"name":"City Safari 2023 Barcelona","date":"2023-10-13"}},
-  {"card":"GO Seoul background.png","op":"setCard","fields":{"name":"City Safari 2023 ,Seoul, South Korea","date":"2023-10-07"}},
+  {"card":"GO Seoul background.png","op":"setCard","fields":{"name":"City Safari 2023, South Korea","date":"2023-10-07"}},
   {"card":"GO NYC background.png","op":"setCard","fields":{"name":"GO Fest 2023 New York","date":"2023-08-18"}},
   {"card":"GO London background.png","op":"setCard","fields":{"name":"GO Fest 2023 London","date":"2023-08-04"}},
   {"card":"GO Osaka background.png","op":"setCard","fields":{"name":"GO Fest 2023 Osaka","date":"2023-08-04"}},

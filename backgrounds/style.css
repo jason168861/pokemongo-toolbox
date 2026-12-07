@@ -272,7 +272,7 @@ main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 72px; }
 .bgbody { display: flex; flex-direction: column; flex: 1; padding: 14px 16px 16px; }
 .bgbody h3 {
     margin: 0; font-size: 1.02rem; line-height: 1.4; font-weight: 800; letter-spacing: -.01em;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    overflow-wrap: anywhere;   /* 卡名一律完整顯示（長的換行），不截斷：使用者要看得出是哪一張 */
 }
 .en { margin: 2px 0 0; color: var(--muted); font-size: .78rem; line-height: 1.4; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .meta { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; font-size: .76rem; font-weight: 700; line-height: 1.5; }
@@ -467,7 +467,7 @@ html.sheet-lock { overflow: hidden; }
 
 [data-bgsize="s"] .ygrid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
 [data-bgsize="s"] .bgbody { padding: 8px 10px 10px; }
-[data-bgsize="s"] .bgbody h3 { font-size: .84rem; -webkit-line-clamp: 1; }
+[data-bgsize="s"] .bgbody h3 { font-size: .82rem; line-height: 1.3; }
 [data-bgsize="s"] .en, [data-bgsize="s"] .who, [data-bgsize="s"] .meta { display: none; }
 [data-bgsize="s"] .kind { top: 6px; left: 6px; padding: 1px 7px; font-size: .62rem; }
 [data-bgsize="s"] .plus { right: 6px; bottom: 6px; min-width: 0; padding: 1px 7px; font-size: .7rem; }
@@ -488,7 +488,6 @@ html.sheet-lock { overflow: hidden; }
 [data-bgsize="list"] .cast.c3 img, [data-bgsize="list"] .cast.c4 img { height: 80%; max-width: 54%; margin: 0; order: 0; }
 [data-bgsize="list"] .cast.c3 img + img, [data-bgsize="list"] .cast.c4 img + img { margin-left: -8%; }
 [data-bgsize="list"] .bgbody { padding: 10px 16px 10px 6px; min-width: 0; }
-[data-bgsize="list"] .bgbody h3 { -webkit-line-clamp: 1; }
 [data-bgsize="list"] .meta { margin-top: 6px; }
 [data-bgsize="list"] .who { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 [data-bgsize="list"] .bgbody::before {   /* 清單模式把類型改成文字標在名稱上方 */
