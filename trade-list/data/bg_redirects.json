@@ -1,0 +1,12 @@
+{
+ "note": "交易清單用：被刪掉／合併的背卡 → 轉到哪張卡（舊圖檔名 → 卡片 image_name）。由 bg_ops.py 產生，勿手改。",
+ "redirects": {
+  "GO_2026_Worlds_background.png": "Special Background Worlds Special Blue.png",
+  "GO_Festival_of_Lights_background.png": "Special Background Festival of Lights 2026.png",
+  "Location_Background_Pyeongchang_Winter_Festival_old.png": "Location Background Pyeongchang Winter Festival.png",
+  "Special_Background_Arraia_2026.png": "GO Arraia background.png",
+  "Special_Background_Community_2026.png": "GO 2026 Community Day background.png",
+  "Special_Background_Festival_of_Colors_2026.png": "GO Festival of Colors background.png",
+  "lc_NFL_cardinals_2026.png": "Location Background NFL Arizona Cardinals 2026.png"
+ }
+}

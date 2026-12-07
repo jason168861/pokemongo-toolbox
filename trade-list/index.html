@@ -2054,8 +2054,9 @@ async function boot(){
   NAMES=await loadNames(LANG);
   await Promise.all([loadAllNames(),loadAliases()]);
   // trim.json 沒有 .local 版本,直接抓;抓不到就讓 trimBBox 退回即時掃描(功能一樣,只是比較慢)
-  [POKE,BG,TRIM]=await Promise.all([loadData('pokemon'),loadData('backgrounds'),
-    fetch('data/trim.json').then(r=>r.ok?r.json():{}).catch(()=>({}))]);
+  [POKE,BG,TRIM,BGREDIR]=await Promise.all([loadData('pokemon'),loadData('backgrounds'),
+    fetch('data/trim.json').then(r=>r.ok?r.json():{}).catch(()=>({})),
+    fetch('data/bg_redirects.json').then(r=>r.ok?r.json():{}).then(j=>(j&&j.redirects)||{}).catch(()=>({}))]);
   await loadSpecialForms();   // 要在 buildThumbs / 第一次畫清單之前:格子與卡片畫的時候就要知道換哪張圖
   buildThumbs();
   $('#q').oninput=()=>{ $('#qClear').style.display=$('#q').value?'':'none'; render(); };
@@ -4530,8 +4531,18 @@ let SETS=[], activeSetId=null, setDragId=null;
 const suid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function newSetData(){ return {want:[],have:[],canfly:false,trainer:'',trainerLabel:'',gstyle:'',gdir:'lr',gnotes:{}}; }
 // 舊資料可能還有 qr 欄位(推廣 QR 已改成固定的品牌頁尾),正規化時直接丟掉
+/* 背卡轉址：重複的背卡被刪掉／合併後（bg-editor 設定，產生 data/bg_redirects.json），
+   清單裡還存著舊圖的卡片換成另一張卡的圖 —— 不然舊清單會一直指著已經下架的那張。
+   本機、雲端、分享連結、匯入檔都會經過 normSetData，所以在這裡換一次就全部涵蓋。
+   bgFile() 與 fetch_assets.bg_local()、bg_ops.bg_file() 同一套規則（遠端網址與本機路徑都對得到）。 */
+let BGREDIR={};
+function bgFile(u){ const s=String(u||''), m=s.match(/\/images\/[0-9a-f/]+\/([^/]+\.(?:png|jpe?g|webp))\/revision/i);
+  return (m?m[1]:s.split('?')[0].split('/').pop()).replace(/[^A-Za-z0-9._-]/g,'_'); }
+function redirBg(u){ if(!u) return u; const t=BGREDIR[bgFile(u)]; if(!t) return u;
+  const b=BG.find(x=>x.image_name===t); return (b&&b.image_url)||u; }
+function redirItems(a){ if(Array.isArray(a)) for(const c of a) if(c&&c.bg) c.bg=redirBg(c.bg); return a; }
 function normSetData(d){ return {
-  want:Array.isArray(d&&d.want)?d.want:[], have:Array.isArray(d&&d.have)?d.have:[],
+  want:Array.isArray(d&&d.want)?redirItems(d.want):[], have:Array.isArray(d&&d.have)?redirItems(d.have):[],
   canfly:!!(d&&d.canfly),
   trainer:(d&&typeof d.trainer==='string')?d.trainer:'', trainerLabel:(d&&typeof d.trainerLabel==='string')?d.trainerLabel:'',
   gstyle:(d&&d.gstyle==='pair')?'pair':'', gdir:(d&&d.gdir==='tb')?'tb':'lr', gnotes:normGNotes(d&&d.gnotes) }; }

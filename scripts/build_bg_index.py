@@ -5,6 +5,12 @@
 所以背卡編輯器（bg-editor.html）改過的東西，重跑這支就會反映到這一頁。
 
     python scripts/build_bg_index.py
+    （或 python trade-list/apply_bg.py：先快速套用修正，再呼叫這支）
+
+排列：依背卡的日期（bg-editor 設定的 date）分年份區塊，新的年份在前；
+同一年裡照 bg_overrides.json 的 order（編輯器拖曳排出來的順序）。
+沒填日期的卡放在最後的「其他背卡」；全部都沒填日期時就不分區。
+卡名：有中文名（zh）就以中文為主、英文放在下面。
 
 順便把首頁 index.html 裡 <span data-bg-count> 標記的背卡張數同步成同一個數字。
 
@@ -53,7 +59,35 @@ def load():
                     continue
                 for t in ent.get("targets", []):
                     alias[t] = alias.get(t, "") + " " + " ".join(ent.get("terms", []))
-    return bgs, mons, labels, alias
+    # 編輯器排出來的顯示順序（bg_overrides.json 的 order）
+    order = []
+    op = os.path.join(TL, "data", "bg_overrides.json")
+    if os.path.exists(op):
+        with open(op, encoding="utf-8") as f:
+            order = json.load(f).get("order") or []
+    return bgs, mons, labels, alias, order
+
+
+_DATE_RE = re.compile(r"^(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?$")
+
+
+def parse_date(bg):
+    """date 欄位（YYYY、YYYY-MM 或 YYYY-MM-DD）→ (年, 月, 日)；沒填或格式不對 → None。"""
+    m = _DATE_RE.match(str(bg.get("date") or "").strip())
+    if not m:
+        return None
+    return tuple(int(x) if x else 0 for x in m.groups())
+
+
+def date_label(d):
+    if not d:
+        return ""
+    y, mo, da = d
+    return f"{y} 年" + (f" {mo} 月" if mo else "") + (f" {da} 日" if da else "")
+
+
+def zh_name(bg):
+    return (bg.get("zh") or "").strip()
 
 
 def sprite(mons, p):
@@ -206,18 +240,22 @@ def card_html(bg, mons, labels, alias):
 
     n = len(rows)
     kind = "特殊背卡" if bg["type"] == "special" else "地區背卡"
-    title = display_name(bg)
+    en = display_name(bg)
+    title = zh_name(bg) or en
+    sub = en if zh_name(bg) and zh_name(bg) != en else ""
+    d = parse_date(bg)
     noshiny = n - shiny_n
     c = min(len(cast), CAST)
     plus = (f'<span class="plus" data-d="+{n - CAST}" data-m="+{n - 3}"></span>' if n > CAST else
             f'<span class="plus m-only" data-m="+{n - 3}"></span>' if n > 3 else "")
     # 搜尋用的字串:名稱 + 全部寶可夢中文名,一次比對就好
-    hay = " ".join([title, kind, alias.get(bg["image_name"], "")] + names)
-    return f'''      <article class="bgcard" data-kind="{bg['type']}" data-noshiny="{1 if noshiny else 0}" data-q="{e(hay.lower())}">
+    hay = " ".join([title, sub, kind, str(d[0]) if d else "", alias.get(bg["image_name"], "")] + names)
+    dl = date_label(d)
+    return f'''      <article class="bgcard" data-kind="{bg['type']}" data-noshiny="{1 if noshiny else 0}" data-q="{e(hay.lower())}"{f' data-date="{e(dl)}"' if dl else ''}>
         <div class="stage">{scene(bg, title, "(max-width: 600px) 48vw, 280px")}<div class="cast c{c}" aria-hidden="true">{"".join(cast)}</div><span class="kind kind-{bg['type']}">{kind}</span>{plus}</div>
-        <div class="bgbody">
-          <h3>{e(title)}</h3>
-          <p class="meta"><span>{n} 隻寶可夢</span>{f'<span class="ns">{noshiny} 隻尚無異色</span>' if noshiny else ''}</p>
+        <div class="bgbody" data-kind-label="{kind}">
+          <h3>{e(title)}</h3>{f'<p class="en" lang="en">{e(sub)}</p>' if sub else ''}
+          <p class="meta">{f'<span class="dt">{e(dl)}</span>' if dl else ''}<span>{n} 隻寶可夢</span>{f'<span class="ns">{noshiny} 隻尚無異色</span>' if noshiny else ''}</p>
           <p class="who">{e("、".join(names))}</p>
           <details class="more"><summary>全部 {n} 隻</summary><ul class="mons">{"".join(rows)}</ul></details>
         </div>
@@ -269,9 +307,43 @@ PROSE_NOTES = """
 """
 
 
+def arrange(bgs, order):
+    """分成年份區塊：[(區塊 id, 標題, [背卡…]), …]，新的年份在前、沒日期的在最後。
+    同一區塊內：order 有列到的照 order；沒列到的依日期新→舊、再依來源順序新→舊
+    （來源資料大致是舊的在前，新卡接在後面）。"""
+    pos = {n: i for i, n in enumerate(order)}
+    src = {b["image_name"]: i for i, b in enumerate(bgs)}
+    def key(b):
+        d = parse_date(b) or (0, 0, 0)
+        return (pos.get(b["image_name"], len(pos)), tuple(-x for x in d), -src[b["image_name"]])
+    by_year = collections.defaultdict(list)
+    for b in bgs:
+        d = parse_date(b)
+        by_year[d[0] if d else None].append(b)
+    years = sorted((y for y in by_year if y is not None), reverse=True)
+    if not years:   # 還沒有任何卡填日期 → 不分區
+        return [("y-all", "", sorted(bgs, key=key))]
+    out = [(f"y{y}", f"{y} 年", sorted(by_year[y], key=key)) for y in years]
+    if by_year.get(None):
+        out.append(("y-other", "其他背卡", sorted(by_year[None], key=key)))
+    return out
+
+
+def group_html(g, mons, labels, alias, titled):
+    gid, label, items = g
+    head = (f'<h2 class="yh">{e(label)}<span>{len(items)} 張</span></h2>' if titled else "")
+    body = "\n".join(card_html(b, mons, labels, alias) for b in items)
+    return f'''      <section class="ygroup" id="{gid}">{head}
+        <div class="ygrid">
+{body}
+        </div>
+      </section>'''
+
+
 def build():
-    bgs, mons, labels, alias = load()
-    bgs = sorted(bgs, key=lambda b: (b["type"] != "special", display_name(b).lower()))
+    bgs, mons, labels, alias, order = load()
+    groups = arrange(bgs, order)
+    bgs = [b for _, _, items in groups for b in items]
     n_loc = sum(1 for b in bgs if b["type"] == "location")
     n_spe = len(bgs) - n_loc
     n_combo = sum(len(b["pokemon"]) for b in bgs)
@@ -279,7 +351,9 @@ def build():
     # 所以「有異色」沒有資訊量,「還沒有異色」的例外才是使用者真正想知道的。
     n_noshiny = sum(1 for b in bgs for p in b["pokemon"] if not p.get("shiny"))
 
-    cards = "\n".join(card_html(b, mons, labels, alias) for b in bgs)
+    cards = "\n".join(group_html(g, mons, labels, alias, len(groups) > 1) for g in groups)
+    year_nav = ("".join(f'<a href="#{gid}">{e(lab)}</a>' for gid, lab, _ in groups)
+                if len(groups) > 1 else "")
     # 主視覺：三張背卡疊成一手牌，最前面那張站著牠的寶可夢（寶可夢最多的特殊背卡，畫面最豐富）
     # 每張挑不同的領頭寶可夢，避免三張都是同一隻（隊伍背卡的第一隻都是妙蛙種子）
     pick, seen = [], set()
@@ -300,7 +374,7 @@ def build():
             if src and len(ims) < (3 if i == 0 else 1):
                 ims.append(f'<img src="{e(ASSET_PREFIX + src)}" alt="" width="{w}" height="{h}" decoding="async">')
         fan.append(f'<div class="fan f{i}"><img class="scene" src="{e(ASSET_PREFIX + bg_img(b))}" alt="" width="384" height="384" decoding="async">'
-                   f'<div class="cast c{len(ims)}">{"".join(ims)}</div><span class="fan-t">{e(display_name(b))}</span></div>')
+                   f'<div class="cast c{len(ims)}">{"".join(ims)}</div><span class="fan-t">{e(zh_name(b) or display_name(b))}</span></div>')
     showcase = "".join(reversed(fan))   # 最前面那張最後畫，疊在最上面
     n_mon = len(set(re.findall(r'<li data-k="([^"]*)"', cards)))   # 跟 filter.js 一樣以 data-k 計算（同造型不同圖也分開）
     desc =(f"Pokémon GO 活動背卡完整一覽:{len(bgs)} 張背卡（{n_loc} 張地區、{n_spe} 張特殊），"
@@ -315,6 +389,8 @@ def build():
         "mainEntityOfPage": "https://pogokit.com/backgrounds/",
     }, ensure_ascii=False)
 
+    years_html = (f'''
+        <nav class="years" id="years" aria-label="依年份跳轉">{year_nav}</nav>''' if year_nav else "")
     page = f'''<!doctype html>
 <html lang="zh-Hant">
 <head>
@@ -336,7 +412,7 @@ def build():
 <meta property="og:url" content="https://pogokit.com/backgrounds/">
 <script type="application/ld+json">{ld}</script>
 <link rel="stylesheet" href="style.css">
-<script>document.documentElement.classList.add("js")</script>
+<script>document.documentElement.classList.add("js");try{{var s=localStorage.getItem("bgSize");if(/^(l|s|list)$/.test(s))document.documentElement.setAttribute("data-bgsize",s)}}catch(e){{}}</script>
 </head>
 <body>
 <header class="topbar">
@@ -380,9 +456,17 @@ def build():
           <button class="f" data-f="special" aria-pressed="false">特殊</button>
           <button class="f" data-f="location" aria-pressed="false">地區</button>
           <button class="f" data-f="noshiny" aria-pressed="false">尚無異色</button>
+        </div>{years_html}
+      </div>
+      <div class="bar">
+        <p class="count" id="count" aria-live="polite"></p>
+        <div class="sizes" role="group" aria-label="顯示方式">
+          <button class="sz" type="button" data-s="l" aria-pressed="false" title="大圖示"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="3"/></svg><span>大圖示</span></button>
+          <button class="sz on" type="button" data-s="m" aria-pressed="true" title="中圖示"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="2"/><rect x="11" y="2" width="7" height="7" rx="2"/><rect x="2" y="11" width="7" height="7" rx="2"/><rect x="11" y="11" width="7" height="7" rx="2"/></svg><span>中圖示</span></button>
+          <button class="sz" type="button" data-s="s" aria-pressed="false" title="小圖示"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="4" height="4" rx="1"/><rect x="8" y="2" width="4" height="4" rx="1"/><rect x="14" y="2" width="4" height="4" rx="1"/><rect x="2" y="8" width="4" height="4" rx="1"/><rect x="8" y="8" width="4" height="4" rx="1"/><rect x="14" y="8" width="4" height="4" rx="1"/><rect x="2" y="14" width="4" height="4" rx="1"/><rect x="8" y="14" width="4" height="4" rx="1"/><rect x="14" y="14" width="4" height="4" rx="1"/></svg><span>小圖示</span></button>
+          <button class="sz" type="button" data-s="list" aria-pressed="false" title="清單"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="4" height="4" rx="1"/><rect x="8" y="4" width="10" height="2" rx="1"/><rect x="2" y="9" width="4" height="4" rx="1"/><rect x="8" y="10" width="10" height="2" rx="1"/><rect x="2" y="15" width="4" height="3" rx="1"/><rect x="8" y="15.5" width="10" height="2" rx="1"/></svg><span>清單</span></button>
         </div>
       </div>
-      <p class="count" id="count" aria-live="polite"></p>
       <div class="grid" id="grid">
 {cards}
       </div>

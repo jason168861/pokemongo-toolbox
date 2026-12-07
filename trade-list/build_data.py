@@ -324,30 +324,8 @@ def ckey_of(text):
     合併同名卡時才不會出現兩隻威洛博士皮卡丘;而 Willow 與 Red 仍是不同 key,不會被併掉。"""
     return "-".join(sorted(_toks(text))) or None
 
-def dedup_mons(entries):
-    """同一張卡去重。key 必須含 form/costume/ckey,否則三隻造型皮卡丘會被併成一隻普通皮卡丘。"""
-    agg = {}
-    for e in entries:
-        k = (e["dex"], e.get("form"), e.get("costume"), e.get("ckey"), e["gmax"], e["dynamax"], e["shadow"])
-        a = agg.get(k)
-        if a is None:
-            agg[k] = dict(e); continue
-        a["shiny"] = a["shiny"] or e["shiny"]
-        for f in ("wiki", "sprite", "sprite_shiny"):     # 兩來源互補:誰有圖就用誰的(Fandom 才有獨立異色圖)
-            if not a.get(f) and e.get(f): a[f] = e[f]
-    return list(agg.values())
-
-def tidy_mons(entries, final=False):
-    """去重 + 排序 + 拿掉空欄位(JSON 保持精簡)。final=True 時連中間欄位 wiki/ckey 一起拿掉。"""
-    out = sorted(dedup_mons(entries),
-                 key=lambda x: (x["dex"], str(x.get("form")), str(x.get("costume")), str(x.get("ckey")),
-                                x["gmax"], x["dynamax"], x["shadow"]))
-    for o in out:
-        for k in ("form", "costume", "wiki", "ckey", "sprite", "sprite_shiny"):
-            if o.get(k) is None: o.pop(k, None)
-        if final:
-            o.pop("wiki", None); o.pop("ckey", None)
-    return out
+# dedup_mons / tidy_mons 搬到 bg_ops.py（apply_bg.py 的快速重建也要用）
+from bg_ops import dedup_mons, tidy_mons
 
 def clean_cell(s):
     """把 wiki 表格欄位轉成純文字。卡名不一定是純文字 —— 例如
@@ -698,119 +676,21 @@ json.dump([r for r in rows if r["pokemon"]],
 # 這支程式每次都把 backgrounds.json 整份重寫,所以直接改產出檔會被下一次 update.py 蓋掉。
 # 人工修正一律寫在獨立的疊加檔裡(跟 aliases.json 一樣不會被重建碰到),在最後套上去。
 # 放在最後 = 人工的判斷最大:連「不可交換」的標記都已經跑完了,你說要留就留。
-# 用 bg-editor.html 編輯這個檔。
-def _spr_key(s):
-    """sprite 欄位正規化成「同一個名字」。
-    ⚠ 這裡的兩端看到的值不一樣:build_data 手上的 rows 存的是遠端網址
-    (…/GO0133Explorer.png),但 bg-editor 讀的是 backgrounds.local.json,
-    fetch_assets 已經把它換成本機檔名(assets/img/wiki_GO0133Explorer.png)。
-    不統一的話 key 對不起來,人工修正會全部靜靜失效(實測 178 筆有 137 筆對不到)。
-    → 去路徑、去 wiki_ 前綴,再套 fetch_assets.wiki_sprite_local 的同一套字元替換。"""
-    if not s: return ""
-    # Fandom 的網址是 .../images/3/37/Eevee_explorer.png/revision/latest?cb=… ——
-    # 直接取最後一段會拿到「latest?cb=…」,而且 cb 每次都不一樣。
-    # 這段抽檔名的規則與 fetch_assets.wiki_sprite_local() 相同,兩邊才會得到同一個名字。
-    m = re.search(r"/images/[0-9a-f/]+/([^/]+\.(?:png|jpg|jpeg|webp))/revision", s, re.I)
-    n = m.group(1) if m else s.split("?")[0].rsplit("/", 1)[-1]
-    if n.startswith("wiki_"): n = n[5:]
-    return re.sub(r"[^A-Za-z0-9._-]", "_", n)
-
-def bg_key(m):
-    """條目在一張卡裡的識別碼。要能跨重建保持一致 → 只用會被寫進 JSON 的欄位。"""
-    return "|".join([str(m["dex"]), m.get("form") or "", m.get("costume") or "",
-                     *("1" if m.get(k) else "" for k in ("gmax", "dynamax", "shadow")),
-                     _spr_key(m.get("sprite"))])
-
-def norm_op_key(k):
-    """舊的 op 可能存了本機檔名版本的 key,比對前一起正規化(不必改既有的 overrides 檔)。"""
-    p = str(k or "").split("|")
-    if len(p) == 7: p[6] = _spr_key(p[6])
-    return "|".join(p)
-
+# 用 bg-editor.html 編輯這個檔;套用邏輯在 bg_ops.py(apply_bg.py 的快速重建也用同一份)。
+import bg_ops
 ov_removed = ov_set = ov_added = ov_miss = ov_card = ov_new = 0
 ov_missed = []      # 對不到目標的 op,健檢時列出來 —— 不然只有一個數字,不知道要去改哪筆
 _ovp = os.path.join(HERE, "data", "bg_overrides.json")
 if os.path.exists(_ovp):
     _ov = json.load(open(_ovp, encoding="utf-8"))
-    by_name = {r["image_name"]: r for r in rows}
-    _drop = set()
-
-    # ---- 先處理 addCard:來源還沒收錄的卡 ----
-    # Fandom 上寶可夢欄還寫 TBA 的新卡,fandom_rows() 會因為 entries 是空的而整列跳過,
-    # 於是這張卡連 raw 都進不去 —— 想先手動建起來就得靠這個 op。
-    # 必須跑在其他 op「之前」:後面的 add/set 才找得到這張卡,
-    # bg_overrides.json 裡的順序也就不用講究。
-    _new = [op for op in _ov.get("ops", []) if op.get("op") == "addCard" and op.get("card")]
-    if _new:
-        # 有自己填 image_url 的就不用問 Fandom —— 可以是網址,也可以是
-        # assets/bg/xxx.png(自己把圖複製進來的)。後者 fetch_assets 會用
-        # 同一套 is_local 判斷跳過下載。
-        _is_local = lambda u: isinstance(u, str) and u.startswith("assets/")
-        _want = {op["card"] for op in _new if not op.get("image_url")}
-        try:
-            _urls = fandom_image_urls(_want) if _want else {}
-        except Exception as ex:                      # 沒網路/API 變動時不要讓整包重建掛掉
-            print(f"⚠ addCard 取圖網址失敗:{ex}", file=sys.stderr); _urls = {}
-        for op in _new:
-            nm = op["card"]
-            if nm in by_name:
-                # 來源後來自己收錄了 → 不要再建一張同名的,否則變成兩張重複卡
-                ov_miss += 1; ov_missed.append((nm, "來源已收錄,addCard 略過", "")); continue
-            url = op.get("image_url") or _urls.get(nm)
-            if not url:
-                ov_miss += 1; ov_missed.append((nm, "addCard 找不到圖片網址", "")); continue
-            if _is_local(url) and not os.path.exists(os.path.join(HERE, url)):
-                # 指到本機但檔案不在 → 現在講清楚,不要等到網站上才發現是破圖
-                ov_miss += 1; ov_missed.append((nm, f"addCard 的圖不存在:{url}", "")); continue
-            r = {"type": op.get("type") or "location", "source": "manual",
-                 "image_name": nm, "name": op.get("name") or "", "image_url": url, "pokemon": []}
-            rows.append(r); by_name[nm] = r; ov_new += 1
-
-    for op in _ov.get("ops", []):
-        if op.get("op") == "addCard": continue        # 上面那輪處理過了
-        r = by_name.get(op.get("card"))
-        if not r:                                 # 卡不見了(來源改名/移除)→ 記一筆,不要靜靜吞掉
-            ov_miss += 1; ov_missed.append((op.get("card"), "整張卡不在了", op.get("key") or "")); continue
-        # ---- 卡片層級:同一張卡被 Bulbapedia 與 Fandom 各收一次 ----
-        # 兩份的寶可夢清單常互有對方沒有的(春櫻:3 筆 vs 2 筆,只重疊 1),
-        # 所以預設是「合併」不是「刪掉」—— 先把條目搬過去,再把這張整個丟掉。
-        if op.get("op") in ("mergeCard", "hideCard"):
-            if op["op"] == "mergeCard":
-                dst = by_name.get(op.get("into"))
-                if not dst: ov_miss += 1; continue
-                dst["pokemon"] = tidy_mons(dst["pokemon"] + r["pokemon"], final=True)
-            _drop.add(op["card"]); ov_card += 1
-            continue
-        # ---- 卡片層級:改卡片自己的欄位(目前只用來修卡名) ----
-        # 來源偶爾用內部縮寫當名稱(例如地平線那張叫「HZ」),那個字串會直接
-        # 顯示給使用者,所以要能改。值給 null 代表刪掉該欄位。
-        if op.get("op") == "setCard":
-            for k, v in (op.get("fields") or {}).items():
-                if v is None: r.pop(k, None)
-                else: r[k] = v
-            ov_card += 1
-            continue
-        if op.get("op") == "add":
-            mon = {"dex": 0, "shiny": False, "dynamax": False, "shadow": False, "gmax": False}
-            mon.update(op.get("mon") or {})
-            r["pokemon"].append(mon); ov_added += 1
-            continue
-        want = norm_op_key(op.get("key"))
-        hit = [m for m in r["pokemon"] if bg_key(m) == want]
-        if not hit:                                # 條目不見了(來源已修好?)→ 同上
-            ov_miss += 1; ov_missed.append((op.get("card"), "找不到這個條目", want)); continue
-        for m in hit:
-            if op.get("op") == "remove":
-                r["pokemon"].remove(m); ov_removed += 1
-            else:
-                for k, v in (op.get("fields") or {}).items():
-                    if v is None: m.pop(k, None)
-                    else: m[k] = v
-                ov_set += 1
-    rows = [r for r in rows if r["image_name"] not in _drop]
-    for r in rows:
-        r["pokemon"].sort(key=lambda x: (x["dex"], str(x.get("form")), str(x.get("costume")),
-                                         x["gmax"], x["dynamax"], x["shadow"]))
+    rows, _st = bg_ops.apply(rows, _ov, image_urls=fandom_image_urls,
+                             warn=lambda m: print(m, file=sys.stderr),
+                             local_exists=lambda u: os.path.exists(os.path.join(HERE, u)))
+    ov_removed, ov_set, ov_added = _st["removed"], _st["set"], _st["added"]
+    ov_miss, ov_card, ov_new, ov_missed = _st["miss"], _st["card"], _st["new"], _st["missed"]
+    # 交易清單的轉址表要用「沒寶可夢的卡已經濾掉」的結果判斷目標還在不在
+    bg_ops.write_redirects(os.path.join(HERE, "data", "bg_redirects.json"), _st["redirects"],
+                           [r for r in rows if r["pokemon"]])
 
 json.dump({str(k): v for k, v in sorted(pokemon.items())}, open(os.path.join(HERE, "data", "pokemon.json"), "w", encoding="utf-8"), ensure_ascii=False)
 rows = [r for r in rows if r["pokemon"]]   # 只留還有可交換寶可夢的卡(Mega 專屬卡會在此自然清空)

@@ -13,8 +13,10 @@
   * 多一個 POST /__save 讓 alias-editor.html 直接寫回 data/aliases.json
     (只接受本機來的請求、只准寫白名單裡的檔、覆蓋前先備份)
   * POST /__upload 讓 bg-editor.html 的「新增卡片」把背卡圖存進 assets/bg/
+  * POST /__rebuild 讓 bg-editor.html 的「更新網站頁面」跑 apply_bg.py（不上網）
+  * /backgrounds/ 也能直接看（http://127.0.0.1:8797/backgrounds/），預覽重產後的背卡一覽
 """
-import argparse, http.server, json, os, re, shutil, socket, socketserver, sys, threading, urllib.parse, webbrowser
+import argparse, http.server, json, os, re, shutil, socket, socketserver, subprocess, sys, threading, urllib.parse, webbrowser
 
 try:
     sys.stdout.reconfigure(encoding="utf-8"); sys.stderr.reconfigure(encoding="utf-8")
@@ -43,11 +45,15 @@ class Handler(http.server.SimpleHTTPRequestHandler):
     # 會變成 /js/zh-search.js 這種根路徑，而這個伺服器的根是 trade-list/ → 404。
     # zh-search.js 尤其致命：boot() 一開始就呼叫 zhLower()，載不到整頁就沒資料。
     # 這裡只對固定幾個路徑往上一層找，其餘維持原本的行為。
-    _PARENT = ("/js/", "/img/", "/css/", "/data/names/")
+    # /backgrounds/：背卡一覽（bg-editor 的「網站預覽」）；它的圖寫成 ../trade-list/assets/…，
+    # 也就是 /trade-list/…，對到這個目錄本身。
+    _PARENT = ("/js/", "/img/", "/css/", "/data/names/", "/backgrounds/")
     _PARENT_FILES = ("/config.js",)
 
     def translate_path(self, path):
         p = path.split("?", 1)[0].split("#", 1)[0]
+        if p.startswith("/trade-list/"):
+            return super().translate_path(path[len("/trade-list"):])
         if p.startswith(self._PARENT) or p in self._PARENT_FILES:
             rel = p.lstrip("/").replace("/", os.sep)
             cand = os.path.join(os.path.dirname(HERE), rel)
@@ -93,11 +99,30 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         print(C(f"  ✔ 已存入 {rel}({n:,} bytes)", "32"))
         return self._json(200, {"ok": True, "path": rel})
 
+    def _rebuild(self):
+        """POST /__rebuild —— bg-editor 的「更新網站頁面」：跑 apply_bg.py（套用修正 → 重產 /backgrounds/）。
+        不上網，只用上次 build_data.py 存下的原始資料，幾秒就好。"""
+        if self.client_address[0] not in ("127.0.0.1", "::1"):
+            return self._json(403, {"ok": False, "error": "只接受本機的請求"})
+        n = int(self.headers.get("Content-Length") or 0)
+        if n: self.rfile.read(n)
+        try:
+            r = subprocess.run([sys.executable, os.path.join(HERE, "apply_bg.py")], cwd=HERE,
+                               capture_output=True, timeout=300,
+                               env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+        except subprocess.TimeoutExpired:
+            return self._json(500, {"ok": False, "log": "超過 5 分鐘沒跑完，已中止"})
+        log = (r.stdout + r.stderr).decode("utf-8", "replace")
+        print(C(f"  {'✔' if r.returncode == 0 else '✗'} apply_bg.py（結束碼 {r.returncode}）", "32" if r.returncode == 0 else "31"))
+        return self._json(200 if r.returncode == 0 else 500, {"ok": r.returncode == 0, "log": log})
+
     def do_POST(self):
         """POST /__save?f=data/aliases.json  —— body 就是要寫進去的檔案內容。"""
         path, _, qs = self.path.partition("?")
         if path == "/__upload":
             return self._upload(qs)
+        if path == "/__rebuild":
+            return self._rebuild()
         if path != "/__save":
             return self._json(404, {"ok": False, "error": "not found"})
         # --lan 會綁 0.0.0.0,同網段的手機也連得到 → 寫檔只允許本機發動
@@ -198,7 +223,8 @@ def main():
     if a.lan and (ip := lan_ip()):
         print(f"    區網(手機):http://{ip}:{port}/index.html")
     print(f"    別名建檔:http://127.0.0.1:{port}/alias-editor.html(可直接存回 data/aliases.json)")
-    print(f"    背卡修正:http://127.0.0.1:{port}/bg-editor.html(可直接存回 data/bg_overrides.json)")
+    print(f"    背卡編輯:http://127.0.0.1:{port}/bg-editor.html(可直接存回 data/bg_overrides.json)")
+    print(f"    背卡一覽:http://127.0.0.1:{port}/backgrounds/(編輯器按「更新網站頁面」後的樣子)")
     print(f"    查價搜尋字:http://127.0.0.1:{port}/price-editor.html(可直接存回 data/price_search.json)")
     print("  改完 index.html 或 data/*.json → 直接重新整理(已關快取)")
     print(f"  {C('Ctrl+C 結束', '90')}")

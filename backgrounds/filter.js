@@ -1,4 +1,4 @@
-/* 背卡一覽：搜尋、篩選、兩種檢視（背卡／寶可夢）與詳細對話框。
+/* 背卡一覽：搜尋、篩選、兩種檢視（背卡／寶可夢）、四種顯示大小、年份跳轉與詳細對話框。
    所有背卡與寶可夢名單都已經在 HTML 裡（給 Google 看得到）；
    「寶可夢」檢視是第一次切過去時，從同一份 DOM 整理出來的，不另外載資料。 */
 (function () {
@@ -10,6 +10,9 @@
     if (!grid) return;
 
     var cards = [].slice.call(grid.querySelectorAll('.bgcard'));
+    var groups = [].slice.call(grid.querySelectorAll('.ygroup'));
+    var yearNav = document.getElementById('years');
+    var listing = document.getElementById('all');
     var total = cards.length;
     var mode = 'all';
     var view = 'bg';
@@ -22,6 +25,7 @@
         c._who = c.querySelector('.who');
         c._whoText = c._who ? c._who.textContent : '';
         c._title = c.querySelector('h3').textContent;
+        c._en = (c.querySelector('.en') || {}).textContent || '';
         c._nt = norm(c._title);
         c._names = null;
     });
@@ -129,6 +133,15 @@
                 if (show) { shown++; showWho(c, term); }
             });
             countEl.textContent = shown === total ? '共 ' + total + ' 張背卡' : '符合 ' + shown + ' 張・全部 ' + total + ' 張背卡';
+            // 年份區塊：整區都沒有符合的就藏起來，標題上的張數改成符合的張數
+            groups.forEach(function (g) {
+                var n = g.querySelectorAll('.bgcard:not([hidden])').length;
+                g.hidden = !n;
+                var sp = g.querySelector('.yh span');
+                if (sp) sp.textContent = n + ' 張';
+                var a = yearNav && yearNav.querySelector('a[href="#' + g.id + '"]');
+                if (a) a.hidden = !n;
+            });
         } else {
             mons.forEach(function (m) {
                 var hit = 0;
@@ -170,6 +183,7 @@
         vbtns.forEach(function (x) { var on = x.dataset.v === v; x.classList.toggle('on', on); x.setAttribute('aria-selected', on ? 'true' : 'false'); });
         grid.hidden = v !== 'bg';
         mgrid.hidden = v !== 'mon';
+        listing.classList.toggle('mode-mon', v === 'mon');
         q.placeholder = v === 'bg' ? '搜尋背卡或寶可夢（簡體也可以）' : '搜尋寶可夢，看牠有哪些背卡';
         apply();
         if (!fromHash) {
@@ -183,6 +197,40 @@
 
     apply();
     if (location.hash === '#pokemon') setView('mon', true);
+
+    // ---- 顯示大小：大圖示／中圖示／小圖示／清單（記在 localStorage） ----
+    var root = document.documentElement;
+    var sbtns = [].slice.call(document.querySelectorAll('.sz'));
+    function setSize(sz, quiet) {
+        if (sz === 'm') root.removeAttribute('data-bgsize'); else root.setAttribute('data-bgsize', sz);
+        sbtns.forEach(function (x) { var on = x.dataset.s === sz; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+        if (quiet) return;
+        try { localStorage.setItem('bgSize', sz); } catch (e) {}
+        if (window.track) window.track('bgindex_size', { size: sz });
+    }
+    setSize(root.getAttribute('data-bgsize') || 'm', true);
+    sbtns.forEach(function (b) { b.addEventListener('click', function () { setSize(b.dataset.s); }); });
+
+    // ---- 年份跳轉：捲到哪一年就把那顆標起來 ----
+    if (yearNav && groups.length > 1 && 'IntersectionObserver' in window) {
+        var links = {};
+        [].forEach.call(yearNav.querySelectorAll('a'), function (a) { links[a.getAttribute('href').slice(1)] = a; });
+        var cur = null;
+        var io = new IntersectionObserver(function (ents) {
+            ents.forEach(function (en) {
+                if (!en.isIntersecting) return;
+                if (cur) cur.classList.remove('cur');
+                cur = links[en.target.id];
+                if (cur) {
+                    cur.classList.add('cur');
+                    // 只捲年份那一列，不要動到整頁
+                    var l = cur.offsetLeft - yearNav.offsetLeft - 12;
+                    if (l < yearNav.scrollLeft || l > yearNav.scrollLeft + yearNav.clientWidth - cur.offsetWidth) yearNav.scrollLeft = l;
+                }
+            });
+        }, { rootMargin: '-35% 0px -60% 0px' });
+        groups.forEach(function (g) { io.observe(g); });
+    }
 
     // ================= 詳細對話框 =================
     var sheet = document.getElementById('sheet');
@@ -222,9 +270,10 @@
         lis.slice(0, 4).forEach(function (li) { var im = li.querySelector('img'); if (im) { var c = cloneImg(im, ''); c.alt = ''; cast.appendChild(c); } });
         cast.className = 'cast c' + Math.min(cast.children.length, 4);
         sStage.appendChild(cast);
-        sKind.textContent = (card.querySelector('.kind') || {}).textContent || '';
+        sKind.textContent = ((card.querySelector('.kind') || {}).textContent || '') + (card.dataset.date ? '・' + card.dataset.date : '');
         sTitle.textContent = card._title;
-        sMeta.textContent = card.querySelector('.meta').textContent.replace(/隻寶可夢(?=\S)/, '隻寶可夢・');
+        var meta = [].map.call(card.querySelectorAll('.meta span:not(.dt)'), function (x) { return x.textContent; }).join('・');
+        sMeta.textContent = (card._en ? card._en + '・' : '') + meta;
         sList.textContent = '';
         var ul = card.querySelector('.more .mons').cloneNode(true);
         [].forEach.call(ul.querySelectorAll('img'), function (im) { im.loading = 'lazy'; });

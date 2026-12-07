@@ -4,1072 +4,1535 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>背卡修正 — 交易清單</title>
+<title>背卡編輯器</title>
+<script>try{var t=(JSON.parse(localStorage.getItem('bgEdPref')||'{}').theme)||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t}catch(e){}</script>
 <!--
-  背卡資料的人工修正工具。產出 data/bg_overrides.json,由 build_data.py 在最後套用。
+  背卡資料的人工修正工具（v2）。產出 data/bg_overrides.json，由 bg_ops.py 套用。
 
-  ⚠ 為什麼是「疊加檔」而不是直接改 backgrounds.json:
-     build_data.py 每次都把 backgrounds.json 整份重寫,直接改產出檔的話,
+  搭配 preview.py 用：
+      python preview.py   → http://127.0.0.1:8797/bg-editor.html
+  「儲存」寫回 data/bg_overrides.json（舊檔留成 .bak）；
+  「更新網站頁面」= 儲存 + 跑 apply_bg.py（不上網，幾秒）→ 重產 /backgrounds/。
+
+  ⚠ 為什麼是「疊加檔」而不是直接改 backgrounds.json：
+     build_data.py 每次都把 backgrounds.json 整份重寫，直接改產出檔的話，
      下一次 python update.py 就沒了。修正寫在獨立的檔案裡才留得住。
 
-  搭配 preview.py 用:
-      python preview.py   → http://127.0.0.1:8797/bg-editor.html
-  按「儲存」會 POST 回 preview.py 覆寫 data/bg_overrides.json(舊檔留成 .bak)。
-  存完要看到效果,得重跑 python build_data.py && python fetch_assets.py。
+  ⚠ 編輯器的模型一律是「原始資料（backgrounds.raw.*）＋ ops」。
+     不能讀 backgrounds.local.json —— 那已經是套用後的結果，再疊一次 ops 會對不到目標。
 
-  三種操作:
-    刪除  來源列錯的寶可夢
-    改    欄位(異色/極巨化/淨化、型態、造型、指定圖片網址)
-    新增  來源漏掉的組合(用下方「自由搭配」挑,可多選、可從其他背卡整批帶入)
-  「新增卡片」可以直接拖曳 / 貼上圖片,經 preview.py 的 /__upload 存進 assets/bg/。
-  卡名旁的「✎ 改名」寫成 setCard 的 fields.name(來源用內部縮寫當卡名時用,例如「HZ」)。
+  能做的事：
+    背卡：新增（拖圖／貼圖／Wiki 檔名）、刪除（hideCard）與復原、改中文名／英文名／日期／類型、換圖、
+          合併重複卡、拖曳排序（同一年裡的順序 → bg_overrides.json 的 order）
+    寶可夢：加入（可多選、可從別張卡整批帶入）、刪除、改旗標／型態／造型／指定圖片、
+          多選後一次改、拖曳排序（setCard 的 mon_order）
 -->
 <style>
 :root{
-  --bg:#0f1220; --card:#1a1f36; --line:#2b3153; --fg:#eef0fb; --mut:#9aa3c7;
-  --acc:#7b5cff; --acc2:#e0276c; --warn:#f0c850; --cell:#0d1024; --ok:#2f9e57;
+  --ink:#14111f; --ink2:#3b3650; --mut:#6b6680; --mut2:#9a94b0; --line:#e7e4ef; --line2:#f0eef5;
+  --bg:#f6f4fa; --card:#fff; --panel:#fff; --hover:var(--hover); --hover2:var(--hover2); --on-bg:var(--on-bg); --on-line:var(--on-line); --hl:var(--hl);
+  --solid:#14111f; --onsolid:#fff; --brand:#e0276c; --brand2:#7b5cff; --grad:linear-gradient(135deg,#e0276c,#7b5cff);
+  --ok:#16a34a; --warn:#d97706; --bad:#dc2626; --sel:#7b5cff;
+  --shadow:0 1px 2px rgba(20,17,31,.06),0 8px 24px -12px rgba(20,17,31,.22);
 }
 *{box-sizing:border-box}
-body{margin:0;background:linear-gradient(160deg,#0f1220,#191540);color:var(--fg);
-  font:14px/1.5 system-ui,"Segoe UI","Noto Sans TC",sans-serif;min-height:100vh}
-h1{font-size:17px;margin:0}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--fg);
-  border-radius:8px;padding:6px 12px}
-button:hover{border-color:var(--acc)}
-button.pri{background:var(--acc);border-color:var(--acc)}
-button.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
-button.danger:hover{border-color:var(--acc2);color:#ff9dbb}
-button:disabled{opacity:.45;cursor:default}
-input,select{font:inherit;background:var(--cell);color:var(--fg);border:1px solid var(--line);
-  border-radius:8px;padding:6px 10px;outline:none}
-input:focus,select:focus{border-color:var(--acc)}
-a{color:#a99bff}
-
-header{position:sticky;top:0;z-index:20;display:flex;gap:10px;align-items:center;flex-wrap:wrap;
-  padding:10px 14px;background:rgba(15,18,32,.94);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-header .sp{flex:1}
-#state{font-size:12px;color:var(--mut)}
-#state.dirty{color:var(--warn)}
-#state.saved{color:#7fe0a5}
-.banner{margin:10px 14px 0;padding:9px 12px;border:1px solid var(--line);border-left:3px solid var(--warn);
-  border-radius:8px;background:rgba(240,200,80,.07);font-size:13px}
-.banner.hide{display:none}
-.banner code{background:#0007;padding:1px 5px;border-radius:4px}
-
-main{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;padding:14px;align-items:start}
-@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
-.side{position:sticky;top:62px;max-height:calc(100vh - 76px);display:flex;flex-direction:column}
-.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-.row>.sp{flex:1}
-.sub{color:var(--mut);font-size:12px}
-.hr{height:1px;background:var(--line);margin:10px 0}
-
-/* 卡片清單 */
-#cardList{overflow:auto;margin-top:8px;flex:1}
-.cardItem{display:flex;gap:8px;align-items:center;padding:6px;border-radius:8px;cursor:pointer;border:1px solid transparent}
-.cardItem:hover{background:rgba(123,92,255,.08)}
-.cardItem.on{border-color:var(--acc);background:rgba(123,92,255,.14)}
-.cardItem img{width:52px;height:30px;object-fit:cover;border-radius:5px;flex:0 0 auto;background:var(--cell)}
-.cardItem .t{min-width:0;font-size:12px}
-.cardItem .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.cardItem .n{margin-left:auto;font-size:11px;color:var(--mut);white-space:nowrap}
-.cardItem .edited{color:var(--warn);font-weight:700}
-
-/* 條目網格 */
-/* --w/--h 由右上角的尺寸鈕切換(存 localStorage)。預設「中」—— 小尺寸看造型細節太吃力 */
-.mons{--w:190px;--h:118px;display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--w),1fr));gap:10px;margin-top:10px}
-.mon{position:relative;background:var(--cell);border:1px solid var(--line);border-radius:10px;padding:7px;text-align:center}
-.mon.removed{opacity:.35;border-style:dashed}
-.mon.patched{border-color:var(--warn)}
-.mon.added{border-color:var(--ok)}
-/* 一筆 shiny=true 的條目 = 前端的「一般 + 異色」兩格 → 這裡就並排畫兩張,
-   不然只畫異色圖會讓人以為一般版不存在。並排也讓「兩張長一樣」一眼看得出來。 */
-.mon .pic{height:var(--h);display:flex;gap:4px}
-.mon .pic .slot{position:relative;flex:1;min-width:0}
-.mon .pic .bgimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:7px;opacity:.75}
-/* max 128px = 縮圖的原始尺寸,再放大只會糊 */
-.mon .pic .m{position:absolute;inset:0;margin:auto;width:86%;height:86%;max-width:128px;max-height:128px;object-fit:contain;z-index:2}
-.mon .pic .lbl{position:absolute;left:4px;top:2px;font-size:10px;z-index:3;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
-.mon .nm{font-size:13px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mon .meta{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:15px}
-.mon .flags{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;margin-top:5px}
-.mon .flags span{font-size:10px;padding:1px 6px;border-radius:20px;border:1px solid var(--line);color:var(--mut)}
-.mon .flags span.on{color:#fff;border-color:var(--acc);background:rgba(123,92,255,.25)}
-.mon .acts{display:flex;gap:5px;justify-content:center;margin-top:6px}
-.mon .acts button{padding:3px 11px;font-size:12px;border-radius:6px}
-.mon .tag{position:absolute;top:3px;left:3px;font-size:9px;padding:1px 5px;border-radius:20px;z-index:3}
-.mon .tag.w{background:var(--warn);color:#000}
-.mon .tag.g{background:var(--ok);color:#fff}
-.mon .tag.r{background:var(--acc2);color:#fff}
-
-/* 編輯面板 */
-/* 編輯面板黏在視窗頂端(標題列下方):條目一多就要往下捲,不該為了按「套用」再捲回最上面。
-   底色要不透明,否則下面的格子會透出來。 */
-#edit{position:sticky;top:56px;z-index:12;margin-top:10px;border:1px solid var(--acc);border-radius:10px;
-      padding:10px;background:#1b2039;box-shadow:0 6px 20px rgba(0,0,0,.45)}
-#edit.hide{display:none}
-.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;margin-top:8px}
-.fgrid label{font-size:11px;color:var(--mut);display:block;margin-bottom:2px}
-.fgrid input,.fgrid select{width:100%}
-/* 即時預覽:改下拉/路徑就重算,不必按「套用」才看得到結果 */
-/* 預覽格放大到 160×124:縮圖原始就是 128px,這個尺寸剛好讓寶可夢接近原尺寸、不會糊 */
-#edPrev{display:flex;gap:12px;align-items:flex-start;margin-top:10px;flex-wrap:wrap}
-#edPrev .pv{position:relative;width:160px;height:124px;flex:0 0 auto;border-radius:8px;overflow:hidden;
-            background:var(--cell);border:1px solid var(--line)}
-#edPrev .pv .bgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.7}
-#edPrev .pv .mm{position:absolute;inset:0;margin:auto;width:88%;height:88%;max-width:128px;max-height:128px;object-fit:contain;z-index:2}
-#edPrev .pv .cap{position:absolute;left:5px;top:2px;font-size:11px;z-index:3;color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000}
-#edPrev .info{font-size:12px;color:var(--mut);line-height:1.8;min-width:0;flex:1}
-#edPrev .info b{color:var(--fg);font-weight:600}
-#edPrev .info .warn{color:var(--warn)}
-/* 型態/造型的縮圖列。原生 <select> 塞不了圖,又不想自己重寫一個下拉(鍵盤、定位都要顧),
-   所以下拉留著、底下再補一排可捲的縮圖。皮卡丘有 89 個造型,橫捲剛好。 */
-.optstrip{display:flex;gap:7px;overflow-x:auto;padding:7px 2px 4px;margin-top:5px}
-.optstrip .oc{flex:0 0 auto;width:100px;text-align:center;background:var(--cell);border:1px solid var(--line);
-  border-radius:8px;padding:4px;cursor:pointer}
-.optstrip .oc:hover{border-color:var(--acc)}
-.optstrip .oc.on{border-color:var(--acc2);box-shadow:0 0 0 1px var(--acc2) inset}
-/* max 128px:縮圖原始尺寸,再放大只會糊 */
-.optstrip .oc img{width:100%;height:76px;max-height:128px;object-fit:contain;display:block}
-.optstrip .oc .c{font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.optstrip .oc .c.w{color:var(--warn)}
-.optstrip .lb{flex:0 0 auto;align-self:center;font-size:11px;color:var(--mut);padding-right:2px}
-/* 圖片路徑:前綴固定寫死在框裡,只要貼檔名 */
-.pathin{display:flex;align-items:center;background:var(--cell);border:1px solid var(--line);border-radius:8px}
-.pathin:focus-within{border-color:var(--acc)}
-.pathin>span{font-size:11px;color:var(--mut);padding-left:8px;white-space:nowrap;user-select:none}
-.pathin>input{border:0;background:transparent;flex:1;min-width:0;padding-left:2px}
-
-/* 自由搭配 */
-#mixMask{position:fixed;inset:0;background:#000b;z-index:40;display:none;align-items:center;justify-content:center;padding:14px}
-#mixMask.on{display:flex}
-.mixBox{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;width:min(880px,96vw);max-height:92vh;display:flex;flex-direction:column}
-.mixGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:7px;overflow:auto;max-height:42vh;margin-top:8px}
-.mixCell{background:var(--cell);border:1px solid var(--line);border-radius:8px;padding:4px;cursor:pointer;text-align:center}
-.mixCell:hover{border-color:var(--acc)}
-.mixCell.on{border-color:var(--acc2);box-shadow:0 0 0 1px var(--acc2) inset}
-.mixCell img{width:100%;height:52px;object-fit:contain}
-.mixCell .l{font-size:9px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.mixCell{position:relative}
-.mixCell .ck{position:absolute;top:2px;right:3px;font-size:11px;color:#fff;background:var(--acc2);border-radius:20px;
-  width:16px;height:16px;line-height:16px;display:none}
-.mixCell.on .ck{display:block}
-/* 已選清單:每隻可以各自切旗標(例如同一張卡上只有某幾隻是極巨化) */
-#mixTray{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:6px;overflow:auto;max-height:24vh;margin-top:6px}
-#mixTray:empty::before{content:'點上面的格子加進來(可以連點好幾隻);也可以用「從其他背卡帶入」一次帶一整張卡的寶可夢';
-  color:var(--mut);font-size:12px;grid-column:1/-1}
-.ti{position:relative;background:var(--cell);border:1px solid var(--line);border-radius:8px;padding:4px;text-align:center}
-.ti.dup{opacity:.45;border-style:dashed}
-.ti img{width:100%;height:48px;object-fit:contain}
-.ti .l{font-size:10px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ti .l b{color:var(--fg);font-weight:600}
-.ti .fl{display:flex;gap:3px;justify-content:center;margin-top:3px}
-.ti .fl button{font-size:10px;padding:0 5px;border-radius:20px;line-height:17px}
-.ti .x{position:absolute;top:1px;right:2px;padding:0 6px;font-size:11px;border:0;background:transparent;color:var(--mut)}
-#mixFrom{max-width:210px}
-/* 新增卡片 */
-#ncMask{position:fixed;inset:0;background:#000b;z-index:45;display:none;align-items:center;justify-content:center;padding:14px}
-#ncMask.on{display:flex}
-#ncDrop{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;margin-top:10px;min-height:170px;
-  border:2px dashed var(--line);border-radius:12px;cursor:pointer;text-align:center;padding:10px;overflow:hidden}
-#ncDrop:hover,#ncDrop.over{border-color:var(--acc);background:rgba(123,92,255,.08)}
-#ncDrop img{max-width:100%;max-height:220px;border-radius:8px;display:none}
-#ncDrop.has img{display:block}
-#ncDrop.has #ncHint{display:none}
-.ncT.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
-
-#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#000c;color:#fff;
-  padding:9px 16px;border-radius:20px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:60;
-  border:1px solid var(--line);max-width:90vw;text-align:center}
-#toast.on{opacity:1}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);overflow:hidden;color-scheme:light;
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Noto Sans TC","Microsoft JhengHei",sans-serif}
+button{font:inherit;cursor:pointer;color:inherit}
+input,select{font:inherit;color:var(--ink)}
 .hidden{display:none!important}
-kbd{background:var(--cell);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 5px;font-size:11px}
+kbd{display:inline-block;padding:0 5px;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;background:var(--panel);font-size:11px;line-height:17px;color:var(--ink2)}
+
+/* ---------- 按鈕 ---------- */
+.btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel);font-weight:650;font-size:13px;white-space:nowrap;transition:background .12s,border-color .12s}
+.btn:hover{border-color:var(--hl);background:var(--hover2)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.pri{background:var(--grad);border-color:transparent;color:#fff;box-shadow:0 6px 16px -8px rgba(224,39,108,.8)}
+.btn.pri:hover{filter:brightness(1.06)}
+.btn.dark{background:var(--solid);border-color:var(--solid);color:var(--onsolid)}
+.btn.danger{color:var(--bad)}
+.btn.danger:hover{border-color:#fca5a5;background:#fef2f2}
+.btn.sm{height:28px;padding:0 10px;font-size:12px;border-radius:8px}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:rgba(20,17,31,.05)}
+.seg{display:inline-flex;padding:3px;gap:2px;border-radius:10px;background:var(--line2);border:1px solid var(--line)}
+.seg button{border:0;background:transparent;padding:4px 11px;border-radius:7px;font-size:12px;font-weight:700;color:var(--mut)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:0 1px 3px rgba(20,17,31,.12)}
+.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;background:var(--panel);
+  font-size:12px;font-weight:650;color:var(--ink2);white-space:nowrap}
+.chip:hover{border-color:var(--hl)}
+.chip.on{background:var(--solid);border-color:var(--solid);color:var(--onsolid)}
+.chip .n{font-size:11px;opacity:.7;font-variant-numeric:tabular-nums}
+
+/* ---------- 版面：頂欄 + 三欄，各欄自己捲 ---------- */
+.app{display:grid;grid-template-rows:56px minmax(0,1fr);height:100vh}
+header{display:flex;align-items:center;gap:10px;padding:0 16px;background:var(--panel);border-bottom:1px solid var(--line);min-width:0}
+header h1{margin:0;font-size:16px;font-weight:850;display:flex;align-items:center;gap:8px;white-space:nowrap}
+header h1 i{display:grid;place-items:center;width:30px;height:30px;border-radius:9px;background:var(--grad);font-style:normal;font-size:15px}
+#state{font-size:12px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#state.dirty{color:var(--warn);font-weight:700}
+#state.saved{color:var(--ok)}
+header .sp{flex:1}
+.cols{display:grid;grid-template-columns:300px minmax(0,1fr) 340px;min-height:0}
+.cols>*{min-height:0;min-width:0}
+.pane{display:flex;flex-direction:column;min-height:0;background:var(--panel)}
+.pane.l{border-right:1px solid var(--line)}
+.pane.r{border-left:1px solid var(--line)}
+.pane.c{background:var(--bg)}
+.scroll{overflow:auto;min-height:0;flex:1}
+@media (max-width:1250px){.cols{grid-template-columns:270px minmax(0,1fr) 300px}}
+
+.banner{margin:10px 16px 0;padding:9px 12px;border-radius:10px;background:#fffbeb;border:1px solid #fde68a;color:#92400e;font-size:13px;display:flex;gap:10px;align-items:center}
+.banner .sp{flex:1}
+
+/* ---------- 左欄：背卡清單 ---------- */
+.navtop{padding:12px 12px 8px;border-bottom:1px solid var(--line2);display:flex;flex-direction:column;gap:8px}
+.search{position:relative}
+.search input{width:100%;height:36px;padding:0 10px 0 32px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.search input:focus{outline:none;border-color:#b4a6ff;background:var(--panel);box-shadow:0 0 0 3px rgba(123,92,255,.14)}
+.search svg{position:absolute;left:10px;top:10px;color:var(--mut2)}
+.filters{display:flex;flex-wrap:wrap;gap:5px}
+.navhint{font-size:11.5px;color:var(--mut)}
+.ygroup{border-bottom:1px solid var(--line2)}
+.yhead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 12px;background:var(--panel);
+  backdrop-filter:blur(6px);font-weight:850;font-size:13px;cursor:pointer;user-select:none}
+.yhead .n{color:var(--mut);font-weight:650;font-size:12px}
+.yhead .tw{color:var(--mut2);font-size:10px;transition:transform .15s}
+.ygroup.closed .tw{transform:rotate(-90deg)}
+.ygroup.closed .yitems{display:none}
+.yitems{padding:2px 6px 8px}
+.ci{display:flex;align-items:center;gap:9px;padding:5px 6px;border-radius:10px;cursor:pointer;border:1px solid transparent;position:relative}
+.ci:hover{background:var(--hover)}
+.ci.on{background:var(--on-bg);border-color:var(--on-line)}
+.ci.dragging,.bc.dragging,.mt.dragging{opacity:.35}
+.ci img{width:46px;height:46px;border-radius:8px;object-fit:cover;flex:none;background:var(--line2)}
+.ci .t{min-width:0;flex:1}
+.ci .t b{display:block;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci .t span{display:block;font-size:11px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ci .side{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:11px;color:var(--mut);font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--warn)}
+.ci .grip,.bc .grip{color:var(--mut2);cursor:grab;font-size:12px;line-height:1;padding:2px}
+.nodrag .grip{display:none}
+.mini{font-size:10px;font-weight:800;padding:0 6px;border-radius:999px;line-height:16px}
+.mini.sp{background:#ede9fe;color:#6d28d9}
+.mini.lo{background:#e0f2fe;color:#0e6aa8}
+.mini.w{background:#fef3c7;color:#92400e}
+.mini.r{background:#fee2e2;color:#b91c1c}
+.mini.g{background:#dcfce7;color:#15803d}
+
+/* ---------- 中欄 ---------- */
+.ctabs{display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+.ctabs .sp{flex:1}
+.cbody{padding:16px;display:flex;flex-direction:column;gap:14px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.empty{padding:60px 20px;text-align:center;color:var(--mut)}
+.empty b{display:block;font-size:16px;color:var(--ink);margin-bottom:6px}
+
+/* 卡片資料 */
+.chead{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:16px}
+.cimg{position:relative;width:150px;height:150px;border-radius:14px;overflow:hidden;background:var(--line2)}
+.cimg img{width:100%;height:100%;object-fit:cover;display:block}
+.cimg button{position:absolute;left:6px;bottom:6px;right:6px;height:28px;border:0;border-radius:8px;background:rgba(20,17,31,.7);color:#fff;font-size:12px;font-weight:700;opacity:0;transition:opacity .15s}
+.cimg:hover button{opacity:1}
+.cimg.drop{outline:3px dashed var(--brand2);outline-offset:-3px}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 14px}
+.fld label{display:block;font-size:11.5px;font-weight:700;color:var(--mut);margin-bottom:3px}
+.fld input{width:100%;height:36px;padding:0 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel)}
+.fld input:focus{outline:none;border-color:#b4a6ff;box-shadow:0 0 0 3px rgba(123,92,255,.14)}
+.fld input.bad{border-color:#fca5a5;background:#fef2f2}
+.fld input.chg{border-color:#fcd34d;background:#fffdf3}
+.fld .hint{font-size:11px;color:var(--mut2);margin-top:2px;min-height:16px}
+.cacts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.cacts .sp{flex:1}
+.ctitle{display:flex;align-items:center;gap:8px;margin-bottom:10px;min-width:0}
+.ctitle h2{margin:0;font-size:19px;font-weight:850;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ctitle .code{font-size:11.5px;color:var(--mut2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.note{padding:9px 12px;border-radius:10px;font-size:12.5px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.note.w{background:#fffbeb;color:#92400e;border:1px solid #fde68a}
+.note.i{background:#f5f3ff;color:#4c1d95;border:1px solid #ddd6fe}
+.note.r{background:#fef2f2;color:#991b1b;border:1px solid #fecaca}
+
+/* 寶可夢區 */
+.mbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line2)}
+.mbar h3{margin:0;font-size:14px;font-weight:850}
+.mbar .sp{flex:1}
+.selbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:9px 14px;background:#f5f3ff;border-bottom:1px solid #ddd6fe}
+.selbar b{font-size:13px;color:#4c1d95}
+.mgrid{--w:128px;display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--w),1fr));gap:10px;padding:14px}
+.mt{position:relative;border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:5px 5px 7px;cursor:pointer;user-select:none;transition:border-color .12s,box-shadow .12s}
+.mt:hover{border-color:var(--hl)}
+.mt.sel{border-color:var(--sel);box-shadow:0 0 0 2px var(--sel)}
+.mt.ins{box-shadow:0 0 0 2px var(--sel),0 8px 20px -8px rgba(123,92,255,.6)}
+.mt.removed{opacity:.45;border-style:dashed}
+.mt .pic{position:relative;aspect-ratio:1.15;border-radius:8px;overflow:hidden;background:var(--line2)}
+.mt .pic .bgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.8}
+.mt .pic .mi{position:absolute;inset:6%;width:88%;height:88%;object-fit:contain;z-index:1}
+.mt .badge{position:absolute;top:4px;left:4px;z-index:2}
+.mt .ck{position:absolute;top:4px;right:4px;z-index:2;width:18px;height:18px;border-radius:50%;border:2px solid #fff;background:rgba(20,17,31,.25);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.mt.sel .ck{background:var(--sel)}
+.mt.sel .ck::after{content:"✓";display:block;color:#fff;font-size:11px;line-height:14px;text-align:center;font-weight:900}
+.mt .nm{margin-top:5px;font-size:12.5px;font-weight:750;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.mt .vl{font-size:10.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center;min-height:15px}
+.flags{display:flex;justify-content:center;gap:3px;margin-top:4px}
+.flags button{border:1px solid var(--line);background:var(--panel);border-radius:999px;font-size:10.5px;line-height:18px;padding:0 6px;color:var(--mut2);font-weight:700}
+.flags button:hover{border-color:#b4a6ff}
+.flags button.on{background:#ede9fe;border-color:#c4b5fd;color:#5b21b6}
+.flags button.on.sh{background:#fef3c7;border-color:#fcd34d;color:#92400e}
+.mgrid.s{--w:100px}.mgrid.l{--w:170px}
+.mgrid.s .flags,.mgrid.s .vl{display:none}
+
+/* 排列總覽 */
+.board{display:flex;flex-direction:column;gap:18px}
+.bsec h3{display:flex;align-items:baseline;gap:8px;margin:0 0 10px;font-size:18px;font-weight:900}
+.bsec h3 span{font-size:12px;color:var(--mut);font-weight:650}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.bc{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer;user-select:none}
+.bc:hover{border-color:#b4a6ff}
+.bc.on{box-shadow:0 0 0 2px var(--sel)}
+.bc img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--line2)}
+.bc .t{padding:6px 8px 8px}
+.bc .t b{display:block;font-size:12px;font-weight:750;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc .t span{display:block;font-size:10.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bc .grip{position:absolute;top:6px;right:6px;background:var(--panel);border-radius:6px;padding:2px 5px}
+.bc .k{position:absolute;top:6px;left:34px}
+/* 多選：圖片左上角的圓圈 */
+.bc .bck{position:absolute;top:5px;left:6px;z-index:2;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:rgba(20,17,31,.35);box-shadow:0 1px 3px rgba(0,0,0,.4);cursor:pointer}
+.bc .bck:hover{background:rgba(123,92,255,.6)}
+.bc.sel{border-color:var(--sel);box-shadow:0 0 0 2px var(--sel)}
+.bc.sel .bck{background:var(--sel)}
+.bc.sel .bck::after{content:"✓";display:block;color:#fff;font-size:12px;line-height:18px;text-align:center;font-weight:900}
+.bsec h3 .gall{margin-left:6px;font-size:11.5px;font-weight:700;color:var(--brand2);cursor:pointer;border:0;background:none;padding:0}
+.bsec h3 .gall:hover{text-decoration:underline}
+.bulk{position:sticky;top:0;z-index:5;display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;
+  background:var(--panel);border:1px solid var(--sel);box-shadow:0 10px 24px -12px rgba(123,92,255,.6)}
+.bulk b{font-size:13px}
+.bulk .dsel{flex:1 1 200px;max-width:300px}
+.bulk .sp{flex:1}
+.btop{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:10px}
+.btop .search{flex:0 1 320px}
+.btop .bqn{font-size:12px;color:var(--mut)}
+
+/* ---------- 右欄：檢視器 ---------- */
+.insp{padding:16px;display:flex;flex-direction:column;gap:14px}
+.insp h3{margin:0;font-size:17px;font-weight:850}
+.insp .sub{font-size:12px;color:var(--mut)}
+.pv2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pv{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--line2)}
+.pv .bgi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.8}
+.pv .mi{position:absolute;inset:8%;width:84%;height:84%;object-fit:contain}
+.pv .cap{position:absolute;left:6px;top:5px;font-size:11px;font-weight:800;color:#fff;text-shadow:0 1px 3px #000}
+.sect{display:flex;flex-direction:column;gap:6px}
+.sect>label{font-size:11.5px;font-weight:800;color:var(--mut)}
+.opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-height:260px;overflow:auto;padding:2px}
+.oc{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:4px;text-align:center;cursor:pointer}
+.oc:hover{border-color:#b4a6ff}
+.oc.on{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset;background:#fff5f9}
+.oc img{width:100%;height:58px;object-fit:contain;display:block}
+.oc span{display:block;font-size:10.5px;line-height:1.25;color:var(--ink2);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:26px}
+.oc.w span{color:var(--warn)}
+.optq{height:30px;padding:0 9px;border:1px solid var(--line);border-radius:8px;font-size:12px;width:100%}
+.fl2{display:flex;flex-wrap:wrap;gap:6px}
+.fl2 button{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:4px 12px;font-size:12px;font-weight:700;color:var(--mut)}
+.fl2 button.on{background:var(--solid);border-color:var(--solid);color:var(--onsolid)}
+.info{font-size:12px;color:var(--mut);line-height:1.7}
+.info b{color:var(--ink);font-weight:650}
+.info .warn{color:var(--warn);font-weight:700}
+details.adv summary{cursor:pointer;font-size:12px;font-weight:700;color:var(--mut)}
+.pathin{display:flex;align-items:center;border:1px solid var(--line);border-radius:9px;margin-top:6px;background:var(--panel)}
+.pathin span{font-size:11px;color:var(--mut2);padding-left:8px;white-space:nowrap}
+.pathin input{border:0;flex:1;min-width:0;height:32px;padding:0 8px 0 2px;background:transparent;font-size:12px}
+.pathin input:focus{outline:none}
+.tips{font-size:12.5px;color:var(--ink2);line-height:1.9}
+.tips h4{margin:0 0 4px;font-size:13px}
+.stat{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:12.5px}
+.stat span:nth-child(even){font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+
+/* ---------- 對話框 ---------- */
+.mask{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(13,10,26,.55);backdrop-filter:blur(4px)}
+.mask.on{display:flex}
+.dlg{background:var(--panel);border-radius:20px;box-shadow:0 30px 70px -20px rgba(20,17,31,.5);width:min(920px,96vw);max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.dhead{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line2)}
+.dhead b{font-size:16px}
+.dhead .sp{flex:1}
+.dbody{padding:14px 18px;overflow:auto;min-height:0}
+.dfoot{display:flex;align-items:center;gap:10px;padding:12px 18px;border-top:1px solid var(--line2)}
+.dfoot .sp{flex:1}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:7px;max-height:40vh;overflow:auto;padding:2px}
+.pc{position:relative;border:1px solid var(--line);border-radius:10px;padding:4px;text-align:center;cursor:pointer;background:var(--panel)}
+.pc:hover{border-color:#b4a6ff}
+.pc.on{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand) inset;background:#fff5f9}
+.pc img{width:100%;height:54px;object-fit:contain}
+.pc .l{font-size:10.5px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pc .l2{font-size:9.5px;color:var(--mut)}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:6px;max-height:22vh;overflow:auto;margin-top:8px}
+.tray:empty::before{content:"點上面的格子加進來（可以連點好幾隻）；也可以用「從其他背卡帶入」一次帶一整張卡的寶可夢";grid-column:1/-1;color:var(--mut);font-size:12px}
+.ti{position:relative;border:1px solid var(--line);border-radius:10px;padding:4px;text-align:center}
+.ti.dup{opacity:.45;border-style:dashed}
+.ti img{width:100%;height:44px;object-fit:contain}
+.ti .l{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ti .x{position:absolute;top:0;right:2px;border:0;background:transparent;color:var(--mut);font-size:12px}
+.ti .flags button{padding:0 4px;font-size:10px;line-height:16px}
+.drop{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:170px;border:2px dashed var(--line);border-radius:14px;cursor:pointer;text-align:center;padding:10px;color:var(--mut)}
+.drop:hover,.drop.over{border-color:var(--brand2);background:#faf8ff}
+.drop img{max-width:100%;max-height:220px;border-radius:10px;display:none}
+.drop.has img{display:block}
+.drop.has .hint{display:none}
+pre.log{margin:0;padding:12px;border-radius:12px;background:#14111f;color:#e9e6f5;font:12px/1.6 ui-monospace,Consolas,monospace;white-space:pre-wrap;max-height:50vh;overflow:auto}
+
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(10px);z-index:80;padding:9px 16px;border-radius:999px;
+  background:var(--solid);color:var(--onsolid);font-size:13px;opacity:0;pointer-events:none;transition:.2s;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+
+/* ---------- 右欄收合、排列總覽的直接編輯 ---------- */
+.cols.noinsp{grid-template-columns:300px minmax(0,1fr) 0}
+.cols.noinsp .pane.r{display:none}
+@media (max-width:1250px){.cols.noinsp{grid-template-columns:270px minmax(0,1fr) 0}}
+.bsec h3{cursor:pointer;user-select:none}
+.bsec h3 .tw{font-size:11px;color:var(--mut2);transition:transform .15s}
+.bsec.closed h3 .tw{transform:rotate(-90deg)}
+.bsec.closed .bgrid{display:none}
+.bgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+.bc .t input{display:block;width:100%;height:28px;margin-top:4px;padding:0 7px;border:1px solid var(--line);border-radius:7px;background:var(--bg);font-size:12px;color:var(--ink)}
+.bc .t input:focus{outline:none;border-color:#b4a6ff;background:var(--panel);box-shadow:0 0 0 2px rgba(123,92,255,.18)}
+.bc .t input.bad{border-color:#f87171}
+.bc .t input::placeholder{color:var(--mut2)}
+.bc .grip{cursor:grab;font-size:13px}
+.bc .t input.chg{border-color:#fcd34d}   /* 英文名跟來源不一樣（改過名） */
+.bc .t input[data-f=name]{font-weight:700}
+/* 日期下拉：年／月／日三格 */
+.dsel{display:flex;gap:4px}
+.dsel select{flex:1;min-width:0;height:36px;padding:0 4px;border:1px solid var(--line);border-radius:9px;background:var(--panel);color:var(--ink);font-size:13px}
+.dsel select:focus{outline:none;border-color:#b4a6ff;box-shadow:0 0 0 3px rgba(123,92,255,.14)}
+.dsel select:disabled{opacity:.45}
+.dsel select[data-part=y]{flex:1.25}
+.bc .dsel{margin-top:4px}
+.bc .dsel{gap:3px}
+.bc .dsel select{height:28px;font-size:11.5px;border-radius:7px;background:var(--bg);padding:0 0 0 3px}
+.bc .dsel select[data-part=y]{flex:1.2}
+.bc .dact{display:none;gap:4px;margin-top:5px}
+.bc .dact .btn{height:26px;flex:1;justify-content:center}
+.bc .dact .btn:last-child{flex:0 0 34px}
+.bc.pend{border-color:#f59e0b;box-shadow:0 0 0 2px rgba(245,158,11,.35)}
+.bc.pend .dact{display:flex}
+.board.nodrag .grip{display:none}
+
+/* ---------- 刪除背卡／轉址 ---------- */
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px;max-height:46vh;overflow:auto;padding:2px;margin-top:10px}
+.tc{border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;background:var(--panel)}
+.tc:hover{border-color:#b4a6ff}
+.tc.on{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
+.tc img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:var(--line2)}
+.tc div{padding:5px 7px 7px;font-size:11.5px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc small{display:block;font-weight:600;color:var(--mut);font-size:10.5px}
+.tc .mini{margin-right:4px}
+.dsrc{display:flex;gap:12px;align-items:center}
+.dsrc img{width:64px;height:64px;border-radius:10px;object-fit:cover;flex:none}
+.radio{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+.radio label{display:flex;gap:8px;align-items:flex-start;padding:9px 11px;border:1px solid var(--line);border-radius:10px;cursor:pointer;font-size:13px}
+.radio label:has(input:checked){border-color:var(--brand2);background:var(--on-bg)}
+.radio small{display:block;color:var(--mut);font-size:11.5px}
+
+/* ---------- 暗色 ---------- */
+[data-theme=dark]{
+  --ink:#ece9f6; --ink2:#c8c3da; --mut:#a09ab6; --mut2:#736d8b; --line:#2f2a42; --line2:#221e30; --bg:#0e0c15;
+  --panel:#17141f; --hover:#1f1b2c; --hover2:#1f1b2c; --on-bg:#2a2245; --on-line:#5b4aa8; --hl:#4a4463;
+  --solid:#ece9f6; --onsolid:#14111f; --shadow:0 1px 2px rgba(0,0,0,.4),0 8px 24px -12px rgba(0,0,0,.7);
+}
+[data-theme=dark] body{color-scheme:dark}
+[data-theme=dark] .mini.sp{background:#3b2a6b;color:#d8c9ff}
+[data-theme=dark] .mini.lo{background:#12384f;color:#9fd4f5}
+[data-theme=dark] .mini.w{background:#4a3510;color:#fcd38a}
+[data-theme=dark] .mini.r{background:#4c1d1d;color:#fca5a5}
+[data-theme=dark] .mini.g{background:#123d22;color:#86efac}
+[data-theme=dark] .note.w,[data-theme=dark] .banner{background:#2e2410;color:#fcd38a;border-color:#5c4615}
+[data-theme=dark] .note.i{background:#221b3d;color:#cbbdff;border-color:#3f3470}
+[data-theme=dark] .note.r{background:#3a1717;color:#fca5a5;border-color:#6b2525}
+[data-theme=dark] .selbar{background:#221b3d;border-color:#3f3470}
+[data-theme=dark] .selbar b{color:#cbbdff}
+[data-theme=dark] .flags button.on{background:#2f2652;border-color:#5b4aa8;color:#d8c9ff}
+[data-theme=dark] .flags button.on.sh{background:#4a3510;border-color:#8a6418;color:#fcd38a}
+[data-theme=dark] .oc.on,[data-theme=dark] .pc.on{background:#3a1830}
+[data-theme=dark] .fld input.bad{background:#3a1717;border-color:#7f2a2a}
+[data-theme=dark] .fld input.chg{background:#2e2410;border-color:#7a5a14}
+[data-theme=dark] .btn.danger:hover{background:#3a1717;border-color:#7f2a2a}
+[data-theme=dark] .drop:hover,[data-theme=dark] .drop.over{background:#1f1b2c}
+[data-theme=dark] .mt .pic,[data-theme=dark] .pv,[data-theme=dark] .cimg,[data-theme=dark] .bc img,[data-theme=dark] .ci img{background:#221e30}
+[data-theme=dark] .mask{background:rgba(0,0,0,.65)}
+[data-theme=dark] .seg button.on{background:#2f2a42}
 </style>
 </head>
 <body>
-
+<div class="app">
 <header>
-  <h1>🗂 背卡修正</h1>
-  <span class="sub">→ data/bg_overrides.json</span>
+  <h1><i>🗂</i>背卡編輯器</h1>
   <span id="state">載入中…</span>
   <span class="sp"></span>
-  <button id="btnUndo" title="復原(Ctrl+Z)" disabled>↺ 復原</button>
-  <button id="btnExport">⤓ 下載</button>
-  <button class="pri" id="btnSave">💾 儲存</button>
+  <button class="btn ghost" id="btnUndo" title="復原（Ctrl+Z）" disabled>↺ 復原</button>
+  <button class="btn ghost" id="btnRedo" title="重做（Ctrl+Shift+Z）" disabled>↻ 重做</button>
+  <button class="btn ghost" id="btnTheme" title="切換亮色／暗色">🌙</button>
+  <button class="btn ghost" id="btnInsp" title="收合／展開右邊的面板">⇥ 右欄</button>
+  <button class="btn" id="btnExport" title="下載 bg_overrides.json">⤓ 下載</button>
+  <a class="btn" id="btnPreview" href="/backgrounds/" target="_blank" rel="noopener" title="開啟本機的 /backgrounds/（要先按「更新網站頁面」才會是最新的）">↗ 網站預覽</a>
+  <button class="btn dark" id="btnRebuild" title="儲存並重產 /backgrounds/（不上網，幾秒）">⟳ 更新網站頁面</button>
+  <button class="btn pri" id="btnSave" title="Ctrl+S">💾 儲存</button>
 </header>
 
-<div class="banner hide" id="warnBar"><span id="warnMsg"></span></div>
-<div class="banner" id="infoBar">
-  改的是<b>疊加檔</b>,不是 <code>backgrounds.json</code> —— 後者每次 <code>update.py</code> 都會整份重寫。
-  存檔後要跑 <code>python build_data.py</code> 再 <code>python fetch_assets.py</code> 才會反映到網站上。
+<div class="cols" id="cols">
+  <!-- 左：背卡清單 -->
+  <aside class="pane l">
+    <div class="navtop">
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="cq" placeholder="搜尋背卡（中英文、別名、寶可夢）" autocomplete="off">
+      </div>
+      <div class="filters" id="filters"></div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <button class="btn sm pri" id="btnNewCard">＋ 新增背卡</button>
+        <span class="sp" style="flex:1"></span>
+        <button class="btn sm ghost" id="btnFold" title="全部收合／展開">⇕</button>
+      </div>
+      <div class="navhint" id="navhint"></div>
+    </div>
+    <div class="scroll" id="nav"></div>
+  </aside>
+
+  <!-- 中：這張卡／排列總覽 -->
+  <main class="pane c">
+    <div class="ctabs">
+      <div class="seg" id="viewSeg"><button data-v="card" class="on">這張背卡</button><button data-v="board">排列總覽（拖曳排序）</button></div>
+      <span class="sp"></span>
+      <span class="navhint" id="ctabHint"></span>
+    </div>
+    <div id="draftBar" class="hidden"></div>
+    <div class="scroll"><div class="cbody" id="center"></div></div>
+  </main>
+
+  <!-- 右：檢視器 -->
+  <aside class="pane r"><div class="scroll"><div class="insp" id="insp"></div></div></aside>
+</div>
 </div>
 
-<main>
-  <div class="panel side">
-    <div class="row">
-      <input id="cq" placeholder="搜尋背卡…" style="flex:1;min-width:120px">
+<!-- 加入寶可夢 -->
+<div class="mask" id="pickMask"><div class="dlg">
+  <div class="dhead"><b>加入寶可夢</b><span class="navhint">點格子多選 · 搜尋框按 <kbd>Enter</kbd> = 選第一個並清空</span><span class="sp"></span><button class="btn sm ghost" data-close>✕</button></div>
+  <div class="dbody">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <div class="search" style="flex:1;min-width:200px">
+        <svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="pq" placeholder="名稱、編號、型態／造型（任何語言）" autocomplete="off">
+      </div>
+      <select id="pFrom" class="optq" style="width:240px;height:36px"></select>
     </div>
-    <div class="row" style="margin-top:6px">
-      <button id="fEdited" data-on="0" style="font-size:12px;padding:4px 9px">只看已修改</button>
-      <button id="fSame" data-on="0" style="font-size:12px;padding:4px 9px" title="異色圖跟一般圖是同一張(造型對不到本機 sprite)">只看有同圖</button>
-      <button id="fDup" data-on="0" style="font-size:12px;padding:4px 9px" title="圖幾乎一樣的卡,多半是兩個來源各收一次">只看重複</button>
-      <span class="sub" id="ccount"></span>
+    <div class="navhint" id="pCount" style="margin:8px 0 6px"></div>
+    <div class="pgrid" id="pGrid"></div>
+    <div style="display:flex;align-items:center;gap:8px;margin-top:12px">
+      <b style="font-size:13px">已選 <span id="pN">0</span> 隻</b><span class="navhint" id="pDup"></span>
       <span class="sp" style="flex:1"></span>
-      <button id="btnNewCard" style="font-size:12px;padding:4px 9px"
-              title="來源還沒收錄的卡(例如 Fandom 上寶可夢還寫 TBA 的新卡)">＋ 新增卡片</button>
+      <span class="navhint">全部套用：</span>
+      <span class="flags" id="pFlags" style="margin:0"></span>
+      <button class="btn sm ghost" id="pClear">清空</button>
     </div>
-    <div id="cardList"></div>
+    <div class="tray" id="pTray"></div>
   </div>
+  <div class="dfoot"><span class="navhint">已經在卡上的一樣組合會自動略過</span><span class="sp"></span><button class="btn" data-close>取消</button><button class="btn pri" id="pAdd" disabled>加入</button></div>
+</div></div>
 
-  <div class="panel">
-    <div class="row">
-      <b id="cardName">選一張背卡</b>
-      <input id="cardNameIn" class="hidden" style="min-width:240px;flex:0 1 360px"
-             title="Enter 套用 · Esc 取消 · 清空 = 還原成來源的卡名">
-      <button id="btnRename" disabled style="font-size:12px;padding:3px 9px" title="改這張卡在網站上顯示的名稱">✎ 改名</button>
-      <span class="sp"></span>
-      <span class="sub">大小</span>
-      <span id="sizes"><button data-s="s">小</button><button data-s="m">中</button><button data-s="l">大</button></span>
-      <button id="btnAdd" disabled>＋ 自由搭配加入</button>
-      <button id="btnResetCard" class="danger" disabled>↺ 還原這張卡</button>
-    </div>
-    <div class="row" id="dupBar" style="margin-top:8px;display:none"></div>
-    <div class="sub" id="cardMeta" style="margin-top:4px"></div>
-    <div id="edit" class="hide"></div>
-    <div class="mons" id="mons"></div>
-  </div>
-</main>
-
-<div id="mixMask">
-  <div class="mixBox">
-    <div class="row"><b>自由搭配 — 挑寶可夢加進這張卡</b>
-      <span class="sub">點格子多選,再點一次取消 · 搜尋框按 <kbd>Enter</kbd> = 選第一個並清空</span>
-      <span class="sp"></span><button id="mixClose">✕</button></div>
-    <div class="row" style="margin-top:8px">
-      <input id="mixQ" placeholder="搜尋…名稱、編號、型態代碼" style="flex:1;min-width:160px">
-      <select id="mixFrom" title="把另一張卡上的寶可夢全部帶進已選清單,再把不要的取消"></select>
-      <span class="sub" id="mixCount"></span>
-    </div>
-    <div class="mixGrid" id="mixGrid"></div>
-    <div class="hr"></div>
-    <div class="row">
-      <span class="sub">已選 <b id="mixN" style="color:var(--fg)">0</b> 隻</span>
-      <span class="sub" id="mixDupN"></span>
-      <span class="sp"></span>
-      <button id="mixClear" style="font-size:12px;padding:3px 10px">清空</button>
-    </div>
-    <div id="mixTray"></div>
-    <div class="row" style="margin-top:8px">
-      <span class="sub" title="按下去會套用到全部已選,之後新選的也沿用(會記住)">旗標(全部):</span>
-      <button class="mixF" data-f="shiny">✨ 異色</button>
-      <button class="mixF" data-f="dynamax">極巨化</button>
-      <button class="mixF" data-f="gmax">超極巨化</button>
-      <button class="mixF" data-f="shadow">淨化</button>
-      <span class="sp"></span>
-      <button class="pri" id="mixAdd" disabled>加入</button>
-    </div>
-  </div>
-</div>
-
-<div id="ncMask">
-  <div class="mixBox" style="width:min(560px,96vw)">
-    <div class="row"><b>新增卡片</b><span class="sub">來源還沒收錄的卡</span><span class="sp"></span><button id="ncClose">✕</button></div>
-    <label id="ncDrop">
+<!-- 新增背卡 -->
+<div class="mask" id="ncMask"><div class="dlg" style="width:min(600px,96vw)">
+  <div class="dhead"><b>新增背卡</b><span class="navhint">來源還沒收錄的卡</span><span class="sp"></span><button class="btn sm ghost" data-close>✕</button></div>
+  <div class="dbody">
+    <label class="drop" id="ncDrop">
       <input type="file" id="ncFile" accept="image/png,image/jpeg,image/webp" hidden>
       <img id="ncImg" alt="">
-      <span id="ncHint">把背卡圖片拖到這裡,或點一下選檔<br><span class="sub">也可以直接 <kbd>Ctrl</kbd>+<kbd>V</kbd> 貼上 · 會存進 assets/bg/</span></span>
+      <span class="hint">把背卡圖片拖到這裡，或點一下選檔<br><span class="navhint">也可以直接 <kbd>Ctrl</kbd>+<kbd>V</kbd> 貼上 · 會存進 assets/bg/</span></span>
     </label>
-    <details style="margin-top:8px"><summary class="sub" style="cursor:pointer">沒有圖檔?改填 Wiki 檔名(重建時去 Fandom 抓圖)</summary>
-      <input id="ncWiki" placeholder="Location Background San Francisco.png" style="width:100%;margin-top:6px"></details>
-    <div class="fgrid">
-      <div><label>顯示名稱(網站上看到的卡名)</label><input id="ncName" placeholder="例:GO Wild Area 2026"></div>
-      <div><label>類型</label><div class="row">
-        <button class="ncT" data-t="special">特殊背卡</button><button class="ncT" data-t="location">地區背卡</button></div></div>
+    <details style="margin-top:8px"><summary class="navhint" style="cursor:pointer">沒有圖檔？改填 Wiki 檔名（下次完整重建時去 Fandom 抓圖）</summary>
+      <div class="fld" style="margin-top:6px"><input id="ncWiki" placeholder="Location Background San Francisco.png"></div></details>
+    <div class="fgrid" style="margin-top:12px">
+      <div class="fld"><label>中文名稱</label><input id="ncZh" placeholder="例：GO 狂野地帶 2026"></div>
+      <div class="fld"><label>英文名稱</label><input id="ncName" placeholder="例：GO Wild Area 2026"></div>
+      <div class="fld"><label>日期</label><div id="ncDateW"></div><div class="hint" id="ncDateHint"></div></div>
+      <div class="fld"><label>類型</label><div class="seg" id="ncType"><button data-t="special" class="on">特殊背卡</button><button data-t="location">地區背卡</button></div></div>
     </div>
-    <div class="row" style="margin-top:10px"><span class="sub" id="ncMsg"></span><span class="sp"></span>
-      <button class="pri" id="ncOk" disabled>建立,接著挑寶可夢 →</button></div>
   </div>
-</div>
+  <div class="dfoot"><span class="navhint" id="ncMsg"></span><span class="sp"></span><button class="btn" data-close>取消</button><button class="btn pri" id="ncOk" disabled>建立，接著挑寶可夢 →</button></div>
+</div></div>
 
+<!-- 刪除背卡（可設定轉址） -->
+<div class="mask" id="delMask"><div class="dlg" style="width:min(820px,96vw)">
+  <div class="dhead"><b id="delTitle">刪除背卡</b><span class="sp"></span><button class="btn sm ghost" data-close>✕</button></div>
+  <div class="dbody">
+    <div class="dsrc" id="delSrc"></div>
+    <div class="radio">
+      <label><input type="radio" name="dmode" value="redirect" checked><span><b>刪除，選過這張的人轉到另一張</b><small>交易清單裡已經選了這張背卡的人，下次打開會自動換成下面選的那張（寶可夢不動）。重複的卡用這個。</small></span></label>
+      <label><input type="radio" name="dmode" value="merge"><span><b>合併到另一張</b><small>同上，而且這張卡上的寶可夢也會一起搬過去（另一張缺的會補上）。</small></span></label>
+      <label><input type="radio" name="dmode" value="hide"><span><b>只刪除</b><small>不轉址。已經選過這張的人，清單裡會留著舊圖。</small></span></label>
+    </div>
+    <div id="delPick">
+      <div class="search" style="margin-top:12px"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="delQ" placeholder="找要轉過去的那張卡（中英文、別名）" autocomplete="off"></div>
+      <div class="tgrid" id="delGrid"></div>
+    </div>
+  </div>
+  <div class="dfoot"><span class="navhint" id="delMsg"></span><span class="sp"></span><button class="btn" data-close>取消</button><button class="btn pri" id="delOk">刪除</button></div>
+</div></div>
+
+<!-- 重建結果 -->
+<div class="mask" id="rbMask"><div class="dlg" style="width:min(760px,96vw)">
+  <div class="dhead"><b id="rbTitle">更新網站頁面</b><span class="sp"></span><button class="btn sm ghost" data-close>✕</button></div>
+  <div class="dbody"><pre class="log" id="rbLog"></pre></div>
+  <div class="dfoot"><span class="navhint">網站預覽會開本機的 /backgrounds/；確認沒問題再 commit。</span><span class="sp"></span><a class="btn pri" href="/backgrounds/" target="_blank" rel="noopener">↗ 開啟網站預覽</a></div>
+</div></div>
+
+<input type="file" id="swapFile" accept="image/png,image/jpeg,image/webp" hidden>
 <div id="toast"></div>
 
 <script>
+'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const FILE='data/bg_overrides.json';
-let BG=[], POKE={}, NAMES={}, ALLNAMES={}, BGALIAS={};   // BGALIAS:沿用 aliases.json,這裡也能用「首爾」搜
-let DUPES={};   // image_name → 同一張卡的其他檔名(由 fetch_assets.py 比對圖片產生)
-let OPS=[], META={version:1,note:''}, DIRTY=false, HIST=[], CUR=null, EDIT=null;
-let MIX={sel:[], hit:[], flags:{shiny:true,dynamax:false,gmax:false,shadow:false}};
-try{ Object.assign(MIX.flags, JSON.parse(localStorage.getItem('bgMixFlags')||'{}')); }catch(e){}
 const LANGS=['zh','en','ja','ko','fr','de','es'];
-
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const toast=(m,ms=2200)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');
-  clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),ms);};
-const nameOf=d=>NAMES[d]||('#'+d);
-/* 圖片路徑:輸入框只收檔名,前綴由這裡補。含 / 或 http 開頭的照原樣用(要指到別的目錄時) */
+const FLAGS=['shiny','dynamax','gmax','shadow'];
+const FLAG_LBL={shiny:'✨',dynamax:'極',gmax:'超',shadow:'淨'};
+const FLAG_NAME={shiny:'異色',dynamax:'極巨化',gmax:'超極巨化',shadow:'淨化'};
 const IMGDIR='assets/img/';
-const shortPath=p=> (p||'').startsWith(IMGDIR) ? p.slice(IMGDIR.length) : (p||'');
-const fullPath=v=>{ v=(v||'').trim(); if(!v) return null;
-  return (/^(https?:|data:)/.test(v)||v.includes('/')) ? v : IMGDIR+v; };
-function thumb(u){ if(!u)return '';
-  if(u.startsWith('assets/img/'))return 'assets/thumb/'+u.slice(11).replace(/\.png$/i,'.webp');
-  if(u.startsWith('assets/bg/'))return 'assets/bgthumb/'+u.slice(10).replace(/\.(png|jpe?g|webp)$/i,'.webp');
-  return u; }
-// 背卡圖:先用縮圖,縮圖還沒產生(剛上傳、還沒跑 fetch_assets)就退回原圖
-const bgSrc=u=>`src="${esc(thumb(u))}" onerror="this.onerror=null;this.src='${esc(u)}'"`;
 
-/* ===== 條目識別碼:必須與 build_data.py 的 bg_key() 完全一致 =====
-   ⚠ sprite 一定要正規化:這一頁讀的是 backgrounds.local.json(本機檔名 wiki_GO0133Explorer.png),
-   build_data.py 手上卻是遠端網址(…/GO0133Explorer.png)。不統一的話寫出去的 key 對不到,
-   人工修正會全部靜靜失效。 */
+// ---------- 狀態 ----------
+let BG=[], POKE={}, NAMES={}, ALLN={}, ALIAS={}, DUPES={};
+let OPS=[], ORDER=[], META={version:1,note:''};
+let CUR=null;              // 目前的卡（image_name）
+let SEL=new Set();         // 選取的寶可夢（_id）
+let INS=null;              // 右欄在看哪一隻（_id）
+let LAST=null;             // shift 多選的起點
+let VIEW='card', FILTER='all', COLLAPSED=new Set();
+let DIRTY=false, HIST=[], REDO=[];
+let PREF={size:'m', shinyImg:false};
+try{ Object.assign(PREF, JSON.parse(localStorage.getItem('bgEdPref')||'{}')); }catch(e){}
+const savePref=()=>{ try{ localStorage.setItem('bgEdPref',JSON.stringify(PREF)); }catch(e){} };
+
+// ---------- 小工具 ----------
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const toast=(m,ms=2400)=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove('on'),ms);};
+const nameOf=d=>NAMES[d]||('#'+d);
+const shortPath=p=>(p||'').startsWith(IMGDIR)?p.slice(IMGDIR.length):(p||'');
+const fullPath=v=>{ v=(v||'').trim(); if(!v) return null; return (/^(https?:|data:)/.test(v)||v.includes('/'))?v:IMGDIR+v; };
+function thumb(u){ if(!u) return '';
+  if(u.startsWith('assets/img/')) return 'assets/thumb/'+u.slice(11).replace(/\.png$/i,'.webp');
+  if(u.startsWith('assets/bg/')) return 'assets/bgthumb/'+u.slice(10).replace(/\.(png|jpe?g|webp)$/i,'.webp');
+  return u; }
+// 背卡圖：先用縮圖，縮圖還沒產生（剛上傳）就退回原圖
+const bgSrc=u=>`src="${esc(thumb(u))}" onerror="this.onerror=null;this.src='${esc(u)}'"`;
+const cmpS=(a,b)=>a<b?-1:a>b?1:0;
+const pyStr=v=>v==null?'None':String(v);
+
+/* ===== 條目識別碼：必須與 bg_ops.py 的 bg_key() 完全一致 ===== */
 const sprKey=s=>{ if(!s) return '';
-  // Fandom 網址是 .../images/3/37/Eevee_explorer.png/revision/latest?cb=… ,
-  // 直接取最後一段會拿到會變動的 latest?cb=… → 與 fetch_assets 用同一條規則抽檔名
   s=String(s);
   const m=s.match(/\/images\/[0-9a-f/]+\/([^/]+\.(?:png|jpe?g|webp))\/revision/i);
   let n=m?m[1]:s.split('?')[0].split('/').pop();
   if(n.startsWith('wiki_')) n=n.slice(5);
   return n.replace(/[^A-Za-z0-9._-]/g,'_'); };
-function bgKey(m){
-  return [String(m.dex), m.form||'', m.costume||'',
-          m.gmax?'1':'', m.dynamax?'1':'', m.shadow?'1':'',
-          sprKey(m.sprite)].join('|');
-}
-// 既有 overrides 檔裡的舊 key(存了本機檔名版)一起正規化,不必手動改檔
-const normKey=k=>{ const p=String(k||'').split('|');
-  if(p.length===7) p[6]=sprKey(p[6]);
-  return p.join('|'); };
-/* ===== 圖片解析:與 index.html 的 monUrl() 同一套規則 ===== */
-function baseVar(p,shiny){return p.variants.find(v=>!!v.shiny===shiny&&!v.form&&!v.costume&&!v.gender)||p.variants.find(v=>!!v.shiny===shiny)||null;}
-function formVar(p,f,shiny){return p.variants.find(v=>v.form===f&&!!v.shiny===shiny&&!v.costume&&!v.gender)||p.variants.find(v=>v.form===f&&!!v.shiny===shiny)||baseVar(p,shiny);}
-function costVar(p,c,shiny){return p.variants.find(v=>v.costume===c&&!!v.shiny===shiny&&!v.gender)||p.variants.find(v=>v.costume===c&&!!v.shiny===shiny)||baseVar(p,shiny);}
-function monUrl(m,shiny){
-  if(m.sprite) return (shiny&&m.sprite_shiny)||m.sprite;
+const bgKey=m=>[String(m.dex),m.form||'',m.costume||'',m.gmax?'1':'',m.dynamax?'1':'',m.shadow?'1':'',sprKey(m.sprite)].join('|');
+const normKey=k=>{ const p=String(k||'').split('|'); if(p.length===7) p[6]=sprKey(p[6]); return p.join('|'); };
+
+/* ===== 圖片解析：與交易清單 index.html 的 monUrl() 同一套規則 ===== */
+function baseVar(p,sh){return p.variants.find(v=>!!v.shiny===sh&&!v.form&&!v.costume&&!v.gender)||p.variants.find(v=>!!v.shiny===sh)||null;}
+function formVar(p,f,sh){return p.variants.find(v=>v.form===f&&!!v.shiny===sh&&!v.costume&&!v.gender)||p.variants.find(v=>v.form===f&&!!v.shiny===sh)||baseVar(p,sh);}
+function costVar(p,c,sh){return p.variants.find(v=>v.costume===c&&!!v.shiny===sh&&!v.gender)||p.variants.find(v=>v.costume===c&&!!v.shiny===sh)||baseVar(p,sh);}
+function monUrl(m,sh){
+  if(m.sprite) return (sh&&m.sprite_shiny)||m.sprite;
   const p=POKE[m.dex]; if(!p) return '';
-  const v=m.costume?costVar(p,m.costume,shiny):(m.form?formVar(p,m.form,shiny):baseVar(p,shiny));
+  const v=m.costume?costVar(p,m.costume,sh):(m.form?formVar(p,m.form,sh):baseVar(p,sh));
   return v&&v.url;
 }
 
+/* ===== 型態／造型的顯示：一律用原始代碼（MAY_2023、ALOLA…），跟來源資料一致 ===== */
+function variantLabel(dex,m){ return m.costume||m.form||(m.sprite?'Wiki 原圖':''); }
+
 /* ===== 載入 ===== */
-async function jget(p,f){ try{const r=await fetch(p,{cache:'no-store'}); if(r.ok)return await r.json(); }catch(e){} return f; }
-const loadData=async n=> (await jget('data/'+n+'.local.json',null)) || await jget('data/'+n+'.json',null);
+async function jget(p,f){ try{const r=await fetch(p,{cache:'no-store'}); if(r.ok) return await r.json();}catch(e){} return f; }
+const loadData=async n=>(await jget('data/'+n+'.local.json',null))||await jget('data/'+n+'.json',null);
 async function boot(){
-  /* ⚠ 一定要讀「套用人工修正之前」那份(backgrounds.raw.*)。
-     backgrounds.local.json 已經是套用後的結果,拿它再疊一次 ops 會對不到目標 ——
-     條目的 key 早就被自己的修正改掉了(133||||||GO0133Explorer.png → 133||MAY_2023||||),
-     畫面上會看起來像「我的修正都不見了」。 */
+  // ⚠ 一定要讀「套用人工修正之前」那份（backgrounds.raw.*），見檔頭說明
   const [bg,poke,...ns]=await Promise.all([
-    jget('data/backgrounds.raw.local.json',null).then(r=>r||jget('data/backgrounds.raw.json',null))
-      .then(r=>r||loadData('backgrounds')),
+    jget('data/backgrounds.raw.local.json',null).then(r=>r||jget('data/backgrounds.raw.json',null)).then(r=>r||loadData('backgrounds')),
     loadData('pokemon'), ...LANGS.map(l=>jget('data/names/'+l+'.json',{}))]);
-  if(!bg||!poke){ $('#state').textContent='✗ 讀不到 data/,請用 python preview.py 開這一頁'; return; }
-  // 手動新增的卡(_new)還沒有圖片網址 —— 那要等下次 build_data 去 Fandom 解析,
-  // 所以這裡只濾來源資料,不能把它們一起濾掉。
+  if(!bg||!poke){ $('#state').textContent='✗ 讀不到 data/，請用 python preview.py 開這一頁'; return; }
   BG=bg.filter(b=>b.image_url); POKE=poke; NAMES=ns[0]||{};
-  ALLNAMES={}; for(const m of ns) for(const d in m) ALLNAMES[d]=((ALLNAMES[d]||'')+'|'+m[d]);
-  for(const d in ALLNAMES) ALLNAMES[d]=ALLNAMES[d].toLowerCase();
+  for(const m of ns) for(const d in m) ALLN[d]=((ALLN[d]||'')+'|'+m[d]);
+  for(const d in ALLN) ALLN[d]=ALLN[d].toLowerCase();
   const f=await jget(FILE,null);
   if(f){ META={version:f.version||1,note:f.note||''};
-    OPS=(f.ops||[]).filter(o=>o&&o.card).map(o=>o.key?{...o,key:normKey(o.key)}:o); }
+    OPS=(f.ops||[]).filter(o=>o&&o.card).map(o=>o.key?{...o,key:normKey(o.key)}:o);
+    ORDER=(f.order||[]).filter(Boolean); }
   syncNewCards();
-  // 重複卡提示(圖幾乎一樣 = 兩個來源各收一次)
   const dp=await jget('data/bg_dupes.json',null);
   for(const g of ((dp&&dp.groups)||[])) for(const n of g) DUPES[n]=g.filter(x=>x!==n);
-  // 沿用別名表:在這裡也能用「首爾」「台南」找卡,不必記英文卡名
   const al=await jget('data/aliases.json',null);
-  for(const e of ((al&&al.entries)||[])){
-    if(e.kind!=='bg')continue;
+  for(const e of ((al&&al.entries)||[])){ if(e.kind!=='bg') continue;
     const t=(e.terms||[]).map(s=>String(s).toLowerCase()).join('|');
-    for(const k of (e.targets||[])) BGALIAS[k]=(BGALIAS[k]?BGALIAS[k]+'|':'')+t;
-  }
-  if(!/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)){
-    $('#warnMsg').innerHTML='這一頁不是由 <code>preview.py</code> 提供的,「儲存」只能下載檔案。';
-    $('#warnBar').classList.remove('hide');
-  }
-  bindUI(); drawCards(); mark(false);
+    for(const k of (e.targets||[])) ALIAS[k]=(ALIAS[k]?ALIAS[k]+'|':'')+t; }
+  if(!/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)) showBanner('這一頁不是由 <code>preview.py</code> 提供的，「儲存」只能下載檔案。');
+  checkDraft();
+  bindUI();
+  CUR=(visibleCards()[0]||{}).image_name||null;
+  mark(false); renderAll();
+}
+// 手動新增的卡（addCard）不在原始資料裡，要從 ops 補回 BG
+function syncNewCards(){
+  for(const o of OPS){ if(o.op!=='addCard'||!o.card) continue;
+    if(BG.some(b=>b.image_name===o.card)) continue;
+    BG.push({type:o.type||'location',source:'manual',image_name:o.card,name:o.name||'',image_url:o.image_url||'',pokemon:[],_new:true}); }
 }
 
 /* ===== 疊加檔的運算 ===== */
-const opsOf=card=>OPS.filter(o=>o.card===card);
-const editedCards=()=>new Set(OPS.map(o=>o.card));
-/* ===== 卡名(setCard 的 fields.name) =====
-   BG 是「套用修正之前」的原始資料,所以卡名也要在這裡自己疊上 setCard,
-   不然改過名的卡(例如 HZ → Pokémon Horizons)在編輯器裡還是顯示舊名。
-   與 build_data.py 一致:同一張卡的 setCard 依序套用,值為 null = 刪掉該欄位。 */
-function cardTitle(b){
-  if(!b) return '';
-  let name=b.name||'';
-  for(const o of OPS) if(o.op==='setCard'&&o.card===b.image_name&&o.fields&&('name' in o.fields))
-    name=o.fields.name==null?'':String(o.fields.name);
-  return name;
+const cardOf=n=>BG.find(b=>b.image_name===n);
+const opsOf=n=>OPS.filter(o=>o.card===n);
+const editedCards=()=>new Set(OPS.map(o=>o.card).concat(OPS.filter(o=>o.op==='mergeCard').map(o=>o.into)));
+const hideOp=n=>OPS.find(o=>(o.op==='hideCard'||o.op==='mergeCard')&&o.card===n);
+const isNewCard=n=>OPS.some(o=>o.op==='addCard'&&o.card===n);
+// 卡片欄位：原始資料再疊上 setCard（與 bg_ops.apply 一致：同一張卡的 setCard 依序套用，null = 刪掉）
+function cardFields(n){
+  const b=cardOf(n)||{}; const f={name:b.name||'',type:b.type,image_url:b.image_url,zh:b.zh||'',date:b.date||''};
+  for(const o of OPS) if(o.op==='setCard'&&o.card===n) for(const [k,v] of Object.entries(o.fields||{})){ if(v===null) delete f[k]; else f[k]=v; }
+  return f;
 }
-// 改名:同一張卡只留一筆 setCard,其他欄位(若有)原樣保留;
-// 清空或改回原名 = 拿掉 name 欄位,fields 空了就整筆拿掉
-function renameCard(card, v){
-  const b=BG.find(x=>x.image_name===card); if(!b) return;
-  v=String(v||'').trim();
-  if(v===cardTitle(b)) return;                     // 沒變就不要多一筆復原紀錄
-  snapshot();
-  const base=b.name||'', mine=OPS.filter(o=>o.op==='setCard'&&o.card===card);
-  const fields={};
-  for(const o of mine) Object.assign(fields, o.fields||{});
-  if(!v||v===base) delete fields.name; else fields.name=v;
+const titleOf=n=>{ const f=cardFields(n); return f.zh||f.name||n; };
+const DATE_RE=/^(\d{4})(?:-(\d{1,2})(?:-(\d{1,2}))?)?$/;
+function parseDate(s){ const m=DATE_RE.exec(String(s||'').trim()); if(!m) return null;
+  const d=[+m[1],+(m[2]||0),+(m[3]||0)]; if(d[1]>12||d[2]>31) return null; return d; }
+const yearOf=n=>{ const d=parseDate(cardFields(n).date); return d?d[0]:null; };
+/* 日期下拉選單：年（新→舊）／月／日。只選年 = 2026、選到月 = 2026-05、選到日 = 2026-05-17。
+   沒選年時月、日停用；資料裡已有範圍外的年份也照樣列出來。 */
+const YEARS=(()=>{ const a=[]; for(let y=new Date().getFullYear()+1;y>=2016;y--) a.push(y); return a; })();
+function dateSelHtml(v,short){
+  const d=parseDate(v)||[0,0,0], ys=(!d[0]||YEARS.includes(d[0]))?YEARS:[d[0],...YEARS];
+  const days=d[1]?new Date(d[0],d[1],0).getDate():31;
+  const sp=short?'':' ';
+  const opt=(n0,n1,cur,lab,ph,arr)=>{ arr=arr||Array.from({length:n1-n0+1},(_,i)=>n0+i);
+    return `<option value="">${ph}</option>`+arr.map(x=>`<option value="${x}"${x===cur?' selected':''}>${x}${lab}</option>`).join(''); };
+  return `<span class="dsel${short?' short':''}" data-f="date"><select data-part="y" data-f="date-y" title="年">${opt(0,0,d[0],short?'':' 年','年',ys)}</select>`
+    +`<select data-part="m" data-f="date-m" title="月"${d[0]?'':' disabled'}>${opt(1,12,d[1],sp+'月','月')}</select>`
+    +`<select data-part="d" data-f="date-d" title="日"${d[1]?'':' disabled'}>${opt(1,days,d[2],sp+'日','日')}</select></span>`;
+}
+// 依目前選的值調整月／日的可用狀態（不用重畫整塊）
+function dateSelSync(w){
+  const y=w.querySelector('[data-part=y]'), m=w.querySelector('[data-part=m]'), d=w.querySelector('[data-part=d]');
+  if(!y.value) m.value=''; m.disabled=!y.value;
+  if(!m.value) d.value=''; d.disabled=!m.value;
+  if(m.value){ const n=new Date(+y.value,+m.value,0).getDate(), cur=d.value;
+    const sp=w.classList.contains('short')?'':' ';
+    d.innerHTML='<option value="">日</option>'+Array.from({length:n},(_,i)=>`<option value="${i+1}">${i+1}${sp}日</option>`).join('');
+    d.value=(+cur<=n)?cur:''; }
+}
+function dateSelValue(w){
+  const y=w.querySelector('[data-part=y]').value, m=w.querySelector('[data-part=m]').value, d=w.querySelector('[data-part=d]').value;
+  if(!y) return ''; if(!m) return y;
+  return y+'-'+String(m).padStart(2,'0')+(d?'-'+String(d).padStart(2,'0'):'');
+}
+function dateText(s){ const d=parseDate(s); if(!d) return ''; return d[0]+' 年'+(d[1]?' '+d[1]+' 月':'')+(d[2]?' '+d[2]+' 日':''); }
+
+// 某張卡最後會長什麼樣（與 bg_ops.apply 的套用順序、排序一致）
+function sourceMons(n){
+  const src=((cardOf(n)||{}).pokemon||[]).slice();
+  for(const o of OPS) if(o.op==='mergeCard'&&o.into===n){ const f=cardOf(o.card);
+    if(f) for(const m of f.pokemon) if(!src.some(x=>bgKey(x)===bgKey(m))) src.push(m); }
+  return src;
+}
+// 加入的條目用 add op 物件本身當識別（它的 key 會隨修改變動；ops 陣列位置也會變）
+const OID=new WeakMap(); let oidN=0;
+const oid=o=>{ if(!OID.has(o)) OID.set(o,++oidN); return OID.get(o); };
+function resolved(n){
+  const out=sourceMons(n).map((m,i)=>({...m,_key:bgKey(m),_st:'',_id:'s'+i}));
+  OPS.forEach((o,oi)=>{
+    if(o.card!==n) return;
+    if(o.op==='add'){ const m={dex:0,shiny:false,dynamax:false,shadow:false,gmax:false,...(o.mon||{})};
+      out.push({...m,_key:bgKey(m),_st:'added',_op:o,_id:'a'+oid(o)}); return; }
+    if(o.op!=='remove'&&o.op!=='set') return;
+    for(const m of out){ if(m._key!==o.key||m._st==='added') continue;
+      if(o.op==='remove'){ m._st='removed'; m._rm=o; }
+      else{ for(const [k,v] of Object.entries(o.fields||{})){ if(v===null) delete m[k]; else m[k]=v; }
+        m._set=o; if(m._st!=='removed') m._st='patched'; } }
+  });
+  for(const m of out) m._fk=bgKey(m);
+  const live=out.filter(m=>m._st!=='removed').sort((a,b)=>a.dex-b.dex||cmpS(pyStr(a.form),pyStr(b.form))||cmpS(pyStr(a.costume),pyStr(b.costume))
+    ||(!!a.gmax-!!b.gmax)||(!!a.dynamax-!!b.dynamax)||(!!a.shadow-!!b.shadow));
+  const mo=cardFields(n).mon_order;
+  if(mo&&mo.length){ const pos=new Map(mo.map((k,i)=>[k,i])); const p=m=>pos.has(m._fk)?pos.get(m._fk):1e9; live.sort((a,b)=>p(a)-p(b)); }
+  return live.concat(out.filter(m=>m._st==='removed'));
+}
+const liveCount=n=>resolved(n).filter(m=>m._st!=='removed').length;
+const sameImgCount=n=>resolved(n).filter(m=>m._st!=='removed'&&m.shiny&&monUrl(m,true)===monUrl(m,false)).length;
+
+/* ===== 復原／重做 ===== */
+const snapState=()=>JSON.stringify({o:OPS,r:ORDER});
+function snapshot(){ HIST.push(snapState()); if(HIST.length>100) HIST.shift(); REDO=[]; updHist(); }
+function restoreState(s){ const x=JSON.parse(s); OPS=x.o; ORDER=x.r;
+  BG=BG.filter(b=>!b._new); syncNewCards(); if(CUR&&!cardOf(CUR)) CUR=null; }
+function undo(){ if(!HIST.length) return; REDO.push(snapState()); restoreState(HIST.pop()); after(); toast('已復原'); }
+function redo(){ if(!REDO.length) return; HIST.push(snapState()); restoreState(REDO.pop()); after(); toast('已重做'); }
+function updHist(){ $('#btnUndo').disabled=!HIST.length; $('#btnRedo').disabled=!REDO.length; }
+function mark(d){ DIRTY=d; const s=$('#state'); s.className=d?'dirty':'saved';
+  const vis=BG.filter(b=>!hideOp(b.image_name)), dated=vis.filter(b=>parseDate(cardFields(b.image_name).date)).length,
+        zh=vis.filter(b=>cardFields(b.image_name).zh).length;
+  s.textContent=(d?'● 有未儲存的變更':'✓ 已儲存')+` · ${vis.length} 張背卡 · 已填日期 ${dated} · 中文名 ${zh} · ${OPS.length} 筆修正`;
+  if(d) try{ localStorage.setItem('bgEdDraft',JSON.stringify({o:OPS,r:ORDER,t:Date.now()})); }catch(e){}
+  updHist(); }
+function after(){ mark(true); renderAll(); }
+
+/* ===== 卡片層級的修改 ===== */
+// 同一張卡只留一筆 setCard；跟來源一樣或清空 = 拿掉那個欄位
+function setCardField(n,k,v,noSnap){
+  const b=cardOf(n); if(!b) return;
+  const base=k==='mon_order'?undefined:b[k];
+  const mine=OPS.filter(o=>o.op==='setCard'&&o.card===n);
+  const fields={}; for(const o of mine) Object.assign(fields,o.fields||{});
+  const empty=v==null||v===''||(Array.isArray(v)&&!v.length);
+  if(empty||JSON.stringify(v)===JSON.stringify(base)) delete fields[k]; else fields[k]=v;
+  if(JSON.stringify(fields)===JSON.stringify(Object.assign({},...mine.map(o=>o.fields||{})))) return false;
+  if(!noSnap) snapshot();
   const at=OPS.indexOf(mine[0]);
   OPS=OPS.filter(o=>!mine.includes(o));
-  if(Object.keys(fields).length){
-    const op={card, op:'setCard', fields};
-    if(at>=0) OPS.splice(at,0,op); else OPS.push(op);   // 盡量留在原本的位置,diff 比較好讀
-  }
-  after();
-  toast(!v||v===base ? '已還原成來源的卡名(記得儲存)' : '已改名(記得儲存)');
+  if(Object.keys(fields).length){ const op={card:n,op:'setCard',fields}; if(at>=0) OPS.splice(at,0,op); else OPS.push(op); }
+  return true;
 }
-function startRename(){
-  const b=BG.find(x=>x.image_name===CUR); if(!b) return;
-  const inp=$('#cardNameIn');
-  inp.value=cardTitle(b); inp.placeholder=b.name||'(來源沒有卡名)';
-  $('#cardName').classList.add('hidden'); $('#btnRename').classList.add('hidden');
-  inp.classList.remove('hidden'); inp.focus(); inp.select();
+/* 刪除背卡：可以順便設定「轉址」——交易清單裡選過這張的人會被轉到另一張（bg_redirects.json）。
+   也用來修改已刪除卡的轉址（再開一次這個對話框）。 */
+const DEL={card:null,target:null};
+const redirOf=n=>{ const o=hideOp(n); return o?(o.op==='mergeCard'?o.into:o.redirect)||null:null; };
+function deleteCard(n){
+  DEL.card=n; const cur=hideOp(n);
+  DEL.target=redirOf(n)||((DUPES[n]||[]).find(x=>!hideOp(x)&&cardOf(x))||null);
+  const f=cardFields(n);
+  $('#delTitle').textContent=cur?'修改刪除方式':'刪除背卡';
+  $('#delSrc').innerHTML=`<img ${bgSrc(f.image_url)} alt=""><div><b>${esc(titleOf(n))}</b><div class="navhint">${esc(n)} · ${liveCount(n)} 隻寶可夢</div></div>`;
+  const mode=cur?(cur.op==='mergeCard'?'merge':cur.redirect?'redirect':'hide'):'redirect';
+  $$('input[name=dmode]').forEach(r=>r.checked=r.value===mode);
+  $('#delQ').value=''; drawDelPick(); $('#delMask').classList.add('on');
 }
-function endRename(apply){
-  const inp=$('#cardNameIn');
-  if(inp.classList.contains('hidden')) return;     // Esc 之後的 blur 會再進來一次
-  inp.classList.add('hidden');
-  $('#cardName').classList.remove('hidden'); $('#btnRename').classList.remove('hidden');
-  if(apply&&CUR) renameCard(CUR, inp.value);
+function drawDelPick(){
+  const mode=($('input[name=dmode]:checked')||{}).value, q=$('#delQ').value.trim().toLowerCase(), n=DEL.card;
+  $('#delPick').style.display=mode==='hide'?'none':'';
+  const dup=new Set(DUPES[n]||[]);
+  let list=BG.filter(b=>b.image_name!==n&&!hideOp(b.image_name));
+  if(q) list=list.filter(b=>{ const f=cardFields(b.image_name); return (b.image_name+' '+f.name+' '+f.zh).toLowerCase().includes(q)||(ALIAS[b.image_name]||'').includes(q); });
+  // 圖很像的（重複卡偵測）排最前面，其次是名稱相近的
+  const words=titleOf(n).toLowerCase().split(/[^a-z0-9\u4e00-\u9fff]+/).filter(w=>w.length>2);
+  const score=b=>(b.image_name===DEL.target?-3:0)+(dup.has(b.image_name)?-2:0)+(words.some(w=>(cardFields(b.image_name).name||'').toLowerCase().includes(w))?-1:0);
+  list=list.map((b,i)=>[b,score(b),i]).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]).slice(0,120);
+  $('#delGrid').innerHTML=list.map(b=>{ const x=b.image_name, f=cardFields(x);
+    return `<div class="tc${DEL.target===x?' on':''}" data-id="${esc(x)}" title="${esc(x)}"><img loading="lazy" ${bgSrc(f.image_url)} alt="">
+      <div>${dup.has(x)?'<span class="mini w">重複</span>':''}${esc(f.zh||f.name||x)}<small>${esc(f.date?dateText(f.date):f.zh?f.name:'')||'&nbsp;'} · ${liveCount(x)} 隻</small></div></div>`; }).join('')
+    ||'<div class="navhint" style="grid-column:1/-1">找不到符合的卡</div>';
+  $$('#delGrid .tc').forEach(t=>t.onclick=()=>{ DEL.target=t.dataset.id; drawDelPick(); });
+  const need=mode!=='hide'&&!DEL.target;
+  $('#delOk').disabled=need;
+  $('#delOk').textContent=mode==='hide'?'刪除':mode==='merge'?'合併並刪除':'刪除並轉址';
+  $('#delMsg').textContent=need?'選一張要轉過去的卡':mode==='hide'?'':'→ '+titleOf(DEL.target);
 }
+function commitDelete(){
+  const n=DEL.card, mode=($('input[name=dmode]:checked')||{}).value, t=DEL.target;
+  if(mode!=='hide'&&!t) return;
+  // 手動新增的卡「只刪除」= 連 addCard 一起拿掉；要轉址的話得留著 addCard，bg_ops 才知道它原本的圖
+  if(isNewCard(n)&&mode==='hide'){
+    if(!confirm('這是手動新增的卡，「只刪除」會連同它的寶可夢一起移除。確定？')) return;
+    snapshot(); OPS=OPS.filter(o=>o.card!==n); ORDER=ORDER.filter(x=>x!==n); BG=BG.filter(b=>b.image_name!==n);
+    if(CUR===n) CUR=null; $('#delMask').classList.remove('on'); after(); toast('已刪除這張手動新增的卡'); return; }
+  snapshot();
+  OPS=OPS.filter(o=>!((o.op==='hideCard'||o.op==='mergeCard')&&o.card===n));
+  OPS.push(mode==='merge'?{card:n,op:'mergeCard',into:t}:mode==='redirect'?{card:n,op:'hideCard',redirect:t}:{card:n,op:'hideCard'});
+  $('#delMask').classList.remove('on'); after();
+  toast(mode==='hide'?'已刪除（可在「已刪除」裡復原）':mode==='merge'?'已合併到「'+titleOf(t)+'」':'已刪除，選過的人會轉到「'+titleOf(t)+'」');
+}
+function restoreCard(n){ const o=hideOp(n); if(!o) return; snapshot(); OPS=OPS.filter(x=>x!==o); after(); toast('已復原這張卡'); }
+function resetCard(n){
+  if(isNewCard(n)) return deleteCard(n);
+  if(!confirm('把「'+titleOf(n)+'」的所有修改（寶可夢、名稱、日期、順序）都還原成來源資料？')) return;
+  snapshot(); OPS=OPS.filter(o=>o.card!==n); after(); toast('已還原這張卡'); }
 
-// 已被合併掉 / 隱藏的卡:不再顯示成「還在的重複對象」
-const droppedCards=()=>new Set(OPS.filter(o=>o.op==='mergeCard'||o.op==='hideCard').map(o=>o.card));
-// 把疊加檔套到某張卡上,得到「最後會長什麼樣」——與 build_data.py 的套用順序一致
-function resolved(card){
-  const src=(BG.find(b=>b.image_name===card)||{pokemon:[]}).pokemon.slice();
-  // 被合併進來的卡:它的條目也要一起顯示(與 build_data.py 的 mergeCard 一致)
-  for(const o of OPS) if(o.op==='mergeCard'&&o.into===card){
-    const from=BG.find(b=>b.image_name===o.card);
-    if(from) for(const m of from.pokemon) if(!src.some(x=>bgKey(x)===bgKey(m))) src.push(m);
+/* ===== 寶可夢層級的修改 ===== */
+function srcEntry(n,key){ return sourceMons(n).find(x=>bgKey(x)===key)||{}; }
+// 改一隻：已加入的直接改它的 add op；來源的寫成 set op（只存跟來源不同的欄位）
+function patchMon(n,m,want){
+  const oldFk=m._fk;
+  if(m._st==='added'){ const mon=m._op.mon;
+    for(const [k,v] of Object.entries(want)){ if(FLAGS.includes(k)) mon[k]=!!v; else if(v==null||v==='') delete mon[k]; else mon[k]=v; } }
+  else{
+    const src=srcEntry(n,m._key);
+    let op=OPS.find(o=>o.card===n&&o.op==='set'&&o.key===m._key);
+    const fields={...(op?op.fields:{})};
+    for(const [k,v0] of Object.entries(want)){
+      const v=(v0===''||v0===undefined)?null:v0, base=src[k]===undefined?null:src[k];
+      const same=FLAGS.includes(k)?(!!v===!!base):(v===base);
+      if(same) delete fields[k]; else fields[k]=FLAGS.includes(k)?!!v:v; }
+    if(Object.keys(fields).length){ if(op) op.fields=fields; else OPS.push({card:n,op:'set',key:m._key,fields}); }
+    else if(op) OPS=OPS.filter(o=>o!==op);
   }
-  const out=src.map(m=>({...m, _key:bgKey(m), _st:''}));
-  for(const o of opsOf(card)){
-    if(o.op==='add'){ const m={dex:0,shiny:false,dynamax:false,shadow:false,gmax:false,...(o.mon||{})};
-      out.push({...m,_key:bgKey(m),_st:'added',_op:o}); continue; }
-    for(const m of out){
-      if(m._key!==o.key||m._st==='added') continue;
-      if(o.op==='remove'){ m._st='removed'; m._op=o; }
-      else { for(const [k,v] of Object.entries(o.fields||{})){ if(v===null) delete m[k]; else m[k]=v; }
-             m._st='patched'; m._op=o; }
-    }
-  }
+  // 自訂順序用的是「改完之後」的 key → 一起換掉，順序才不會跑掉
+  const mo=cardFields(n).mon_order;
+  if(mo&&mo.length){ const nm=resolved(n).find(x=>x._id===m._id);
+    if(nm&&nm._fk!==oldFk) setCardField(n,'mon_order',mo.map(k=>k===oldFk?nm._fk:k),true); }
+}
+function removeMons(n,list){
+  if(!list.length) return; snapshot();
+  for(const m of list){ if(m._st==='added') OPS=OPS.filter(o=>o!==m._op); else if(m._st!=='removed') OPS.push({card:n,op:'remove',key:m._key}); }
+  SEL.clear(); after(); toast('已刪除 '+list.length+' 隻'); }
+function restoreMons(n,list){
+  const rm=list.filter(m=>m._st==='removed'); if(!rm.length) return; snapshot();
+  for(const m of rm) OPS=OPS.filter(o=>o!==m._rm); after(); toast('已還原 '+rm.length+' 隻'); }
+function revertMon(n,m){ if(!m._set) return; snapshot(); OPS=OPS.filter(o=>o!==m._set); after(); toast('已還原成來源的設定'); }
+function toggleFlag(n,list,f){
+  const on=!list.every(m=>m[f]); snapshot();
+  for(const m of list) if(m._st!=='removed') patchMon(n,m,{[f]:on});
+  after(); toast(FLAG_NAME[f]+(on?' 開':' 關')+'：'+list.length+' 隻'); }
+
+/* ===== 排序 ===== */
+// 背卡在同一年裡的順序。與 build_bg_index.py 的 arrange() 一致：order 有列到的照 order，其餘依日期新→舊、來源新→舊
+function sortCards(list){
+  const pos=new Map(ORDER.map((n,i)=>[n,i])), src=new Map(BG.map((b,i)=>[b.image_name,i]));
+  const k=b=>{ const n=b.image_name, d=parseDate(cardFields(n).date)||[0,0,0];
+    return [pos.has(n)?pos.get(n):ORDER.length, -d[0],-d[1],-d[2], -(src.get(n)||0)]; };
+  return list.map(b=>[b,k(b)]).sort((a,b)=>{ for(let i=0;i<5;i++){ if(a[1][i]!==b[1][i]) return a[1][i]-b[1][i]; } return 0; }).map(x=>x[0]);
+}
+function groupCards(list){
+  const by=new Map();
+  for(const b of list){ const y=yearOf(b.image_name); if(!by.has(y)) by.set(y,[]); by.get(y).push(b); }
+  const ys=[...by.keys()].filter(y=>y!=null).sort((a,b)=>b-a);
+  const out=ys.map(y=>({id:'y'+y,label:y+' 年',items:sortCards(by.get(y))}));
+  if(by.has(null)) out.push({id:'y-none',label:'未填日期',items:sortCards(by.get(null))});
   return out;
 }
-function snapshot(){ HIST.push(JSON.stringify(OPS)); if(HIST.length>60)HIST.shift(); $('#btnUndo').disabled=false; }
-function undo(){ if(!HIST.length)return; OPS=JSON.parse(HIST.pop()); $('#btnUndo').disabled=!HIST.length;
-  mark(true); drawCards(); drawMons(); toast('已復原'); }
-function mark(d){ DIRTY=d; const s=$('#state'); s.className=d?'dirty':'saved';
-  s.textContent=(d?'● 有未儲存的變更 · ':'✓ 已同步 · ')+OPS.length+' 筆修正 / '+editedCards().size+' 張卡';
-  if(d)try{localStorage.setItem('bgOvDraft',JSON.stringify(OPS));}catch(e){} }
-
-/* ===== 左側卡片清單 ===== */
-// 這張卡上有沒有「異色圖 = 一般圖」的條目(造型對不到本機 sprite 的後遺症)
-function sameImgCount(card){
-  return resolved(card).filter(m=>m._st!=='removed'&&m.shiny&&monUrl(m,true)===monUrl(m,false)).length;
+// 同一組重新排好 → 這幾張從 ORDER 拿掉再依新順序接到最後（只看組內相對順序，其他組不受影響）
+function reorderGroup(names){ const s=new Set(names); snapshot(); ORDER=ORDER.filter(n=>!s.has(n)).concat(names); after(); }
+function moveToGroupTop(n){
+  const y=yearOf(n); const grp=groupCards(BG.filter(b=>!hideOp(b.image_name))).find(g=>g.id===(y==null?'y-none':'y'+y));
+  if(!grp) return; const names=[n].concat(grp.items.map(b=>b.image_name).filter(x=>x!==n));
+  const s=new Set(names); ORDER=ORDER.filter(x=>!s.has(x)).concat(names);
 }
-function drawCards(){
-  const q=$('#cq').value.trim().toLowerCase(), only=$('#fEdited').dataset.on==='1',
-        onlySame=$('#fSame').dataset.on==='1', onlyDup=$('#fDup').dataset.on==='1', ed=editedCards();
-  const list=BG.filter(b=>{
-    if(only&&!ed.has(b.image_name))return false;
-    if(onlySame&&!sameImgCount(b.image_name))return false;
-    if(onlyDup&&!(DUPES[b.image_name]||[]).some(n=>!droppedCards().has(n)))return false;
-    if(!q)return true;
-    // 原名與改後的名字都能搜
-    return (b.image_name+' '+(b.name||'')+' '+cardTitle(b)).toLowerCase().includes(q)
-        || (BGALIAS[b.image_name]||'').includes(q)
-        || b.pokemon.some(m=>(ALLNAMES[m.dex]||'').includes(q));
+
+/* ===== 拖曳排序（左欄清單、排列總覽、寶可夢格子共用） ===== */
+let DRAG=null;
+function sortable(box, sel, axis, onDone, handle){
+  box.querySelectorAll(sel).forEach(el=>{
+    el.draggable=!handle;
+    if(handle){ const h=el.querySelector(handle);   // 卡片裡有輸入框 → 只有按住把手才拖得動，不然選字會變成拖曳
+      if(h){ h.addEventListener('mousedown',()=>{ el.draggable=true; }); el.addEventListener('mouseup',()=>{ el.draggable=false; }); } }
+    el.querySelectorAll('img').forEach(i=>i.draggable=false);   // 不然拖到的是圖片本身
+    el.addEventListener('dragstart',e=>{ DRAG={el,box}; el.classList.add('dragging'); e.dataTransfer.effectAllowed='move';
+      try{ e.dataTransfer.setData('text/plain',el.dataset.id||''); }catch(_){} });
+    el.addEventListener('dragend',()=>{ el.classList.remove('dragging'); if(handle) el.draggable=false;
+      if(DRAG&&DRAG.moved){ const ids=[...box.querySelectorAll(sel)].map(x=>x.dataset.id); DRAG=null; onDone(ids); } else DRAG=null; });
   });
-  $('#ccount').textContent=list.length+' / '+BG.length+' 張';
-  // 重畫會把 #cardList 的捲動位置清成 0 —— 點下面的卡片時整份清單會跳回最上面。
-  // 先記下來,填完再放回去。(搜尋讓清單變短時,瀏覽器會自動夾到合法範圍)
-  const box=$('#cardList'), keepTop=box.scrollTop;
-  box.innerHTML=list.map(b=>{
-    const n=opsOf(b.image_name).length, sm=sameImgCount(b.image_name);
-    return `<div class="cardItem${CUR===b.image_name?' on':''}" data-c="${esc(b.image_name)}">
-      <img loading="lazy" ${bgSrc(b.image_url)} alt="">
-      <div class="t"><b>${esc(cardTitle(b)||b.image_name)}</b>
-        <span class="sub">${esc(b.image_name.replace(/\.(png|jpe?g|webp)$/i,''))}</span></div>
-      <span class="n" title="條目數${n?' · 已修正 '+n+' 筆':''}${sm?' · 異色圖與一般圖相同 '+sm+' 筆':''}">${b.pokemon.length}${
-        n?' <span class="edited">✎'+n+'</span>':''}${
-        sm?' <span style="color:var(--warn)">同'+sm+'</span>':''}</span></div>`;
-  }).join('')||'<div class="sub" style="padding:8px">沒有符合的卡</div>';
-  box.scrollTop=keepTop;
-  $$('#cardList .cardItem').forEach(d=>d.onclick=()=>{ CUR=d.dataset.c; EDIT=null; drawCards(); drawMons(); });
+  box.addEventListener('dragover',e=>{
+    if(!DRAG||DRAG.box!==box) return; e.preventDefault();
+    const t=e.target.closest(sel); if(!t||t===DRAG.el||!box.contains(t)) return;
+    const r=t.getBoundingClientRect();
+    const after=axis==='y'?e.clientY>r.top+r.height/2:(e.clientY>r.bottom-4?true:e.clientY<r.top+4?false:e.clientX>r.left+r.width/2);
+    const ref=after?t.nextSibling:t;
+    if(ref!==DRAG.el&&DRAG.el.nextSibling!==ref){ t.parentNode.insertBefore(DRAG.el,ref); DRAG.moved=true; }
+  });
+  box.addEventListener('drop',e=>{ if(DRAG&&DRAG.box===box) e.preventDefault(); });
 }
 
-/* ===== 右側條目 ===== */
-function drawMons(){
-  const b=BG.find(x=>x.image_name===CUR);
-  $('#btnAdd').disabled=!b; $('#btnResetCard').disabled=!b||!opsOf(CUR).length;
-  $('#btnRename').disabled=!b;
-  endRename(false);                                 // 換卡 / 重畫時收起改名框,不要把舊卡的字套到新卡
-  if(!b){ $('#cardName').textContent='選一張背卡'; $('#cardMeta').textContent=''; $('#mons').innerHTML=''; return; }
-  const list=resolved(CUR);
-  const title=cardTitle(b), renamed=title!==(b.name||'');
-  $('#cardName').textContent=title||b.image_name;
-  drawDupBar();
-  // 講清楚「條目」與「前端格子」不是一比一:一筆 shiny=true 會展開成一般 + 異色兩格
-  const live=list.filter(m=>m._st!=='removed');
-  $('#cardMeta').innerHTML=(renamed?'<span style="color:var(--warn)">✎ 已改名,來源卡名:'
-      +esc(b.name||'(無)')+'</span> · ':'')
-    +esc(b.image_name)+' · 原始 '+b.pokemon.length+' 筆 · 修正後 '+live.length
-    +' 筆 <span style="color:var(--mut)">(挑選畫面會展開成 '
-    +(live.length+live.filter(m=>m.shiny).length)+' 格:一筆可異色 = 一般 + 異色兩格)</span>';
-  $('#mons').innerHTML=list.map((m,i)=>{
-    const tag=m._st==='removed'?'<span class="tag r">已刪</span>'
-             :m._st==='patched'?'<span class="tag w">已改</span>'
-             :m._st==='added'?'<span class="tag g">新增</span>':'';
-    const sameImg=m.shiny&&monUrl(m,true)===monUrl(m,false);
-    const slot=(sh,lbl)=>`<div class="slot"><img class="bgimg" ${bgSrc(b.image_url)} alt="">
-        <img class="m" loading="lazy" src="${thumb(monUrl(m,sh))}" onerror="this.style.visibility='hidden'">
-        ${lbl?`<span class="lbl">${lbl}</span>`:''}</div>`;
-    return `<div class="mon ${m._st}" data-i="${i}">${tag}
-      <div class="pic">${slot(false,m.shiny?'一般':'')}${m.shiny?slot(true,'✨'):''}</div>
-      <div class="nm">${esc(nameOf(m.dex))}</div>
-      <div class="meta" title="${esc([m.form,m.costume,(m.sprite||'').split('/').pop()].filter(Boolean).join(' · '))}">${
-        esc([m.form,m.costume,m.sprite?'wiki圖':''].filter(Boolean).join('·')||'—')}</div>
-      <div class="flags">
-        <span class="${m.shiny?'on':''}">✨</span><span class="${m.dynamax?'on':''}">極</span>
-        <span class="${m.gmax?'on':''}">超</span><span class="${m.shadow?'on':''}">淨</span>
-        ${sameImg?'<span class="on" style="border-color:var(--warn);color:var(--warn)" title="異色圖與一般圖相同">同圖</span>':''}
+/* ===== 左欄 ===== */
+const FILTERS=[['all','全部'],['edited','已修改'],['nodate','未填日期'],['nozh','未填中文'],['dup','重複'],['same','異色同圖'],['empty','沒有寶可夢'],['hidden','已刪除']];
+function visibleCards(flt=FILTER,q=$('#cq').value.trim().toLowerCase()){
+  const ed=editedCards();
+  return BG.filter(b=>{
+    const n=b.image_name, hid=!!hideOp(n), f=cardFields(n);
+    if(flt==='hidden'){ if(!hid) return false; }
+    else if(hid) return false;
+    if(flt==='edited'&&!ed.has(n)) return false;
+    if(flt==='nodate'&&parseDate(f.date)) return false;
+    if(flt==='nozh'&&f.zh) return false;
+    if(flt==='dup'&&!(DUPES[n]||[]).some(x=>!hideOp(x))) return false;
+    if(flt==='same'&&!sameImgCount(n)) return false;
+    if(flt==='empty'&&liveCount(n)) return false;
+    if(!q) return true;
+    return (n+' '+(b.name||'')+' '+f.name+' '+f.zh+' '+(f.date||'')).toLowerCase().includes(q)
+      ||(ALIAS[n]||'').includes(q)||resolved(n).some(m=>(ALLN[m.dex]||'').includes(q));
+  });
+}
+const filterCount=id=>visibleCards(id,'').length;   // 篩選鈕上的數字不看搜尋字
+function renderFilters(){
+  $('#filters').innerHTML=FILTERS.map(([id,l])=>{ const c=id==='all'?null:filterCount(id);
+    if(c===0&&id!==FILTER&&['dup','same','empty','hidden'].includes(id)) return '';
+    return `<button class="chip${FILTER===id?' on':''}" data-f="${id}">${l}${c!=null?` <span class="n">${c}</span>`:''}</button>`; }).join('');
+  $$('#filters .chip').forEach(b=>b.onclick=()=>{ FILTER=b.dataset.f; renderNav(); renderFilters(); });
+}
+const canDrag=()=>!$('#cq').value.trim()&&FILTER==='all';
+function cardItem(b){
+  const n=b.image_name, f=cardFields(n), cnt=liveCount(n), ed=opsOf(n).length, hid=hideOp(n);
+  const sub=f.zh?(f.name||n):(f.date?dateText(f.date):n.replace(/\.(png|jpe?g|webp)$/i,''));
+  return `<div class="ci${CUR===n?' on':''}" data-id="${esc(n)}" title="${esc(n)}">
+    <span class="grip" title="拖曳排序">⋮⋮</span>
+    <img loading="lazy" ${bgSrc(f.image_url)} alt="">
+    <div class="t"><b>${esc(f.zh||f.name||n)}</b><span>${esc(sub)}</span></div>
+    <div class="side"><span>${cnt} 隻</span><span>${hid?`<span class="mini r" title="${esc(redirOf(n)?'轉到 '+titleOf(redirOf(n)):'沒有轉址')}">${hid.op==='mergeCard'?'已合併':'已刪除'}${redirOf(n)?' →':''}</span>`:''}${
+      !cnt&&!hid?'<span class="mini w">空</span>':''}${ed&&!hid?'<span class="dot" title="已修改"></span>':''}</span></div></div>`;
+}
+function renderNav(){
+  const list=visibleCards(), box=$('#nav'), keep=box.scrollTop;
+  const drag=canDrag();
+  $('#navhint').textContent=drag?'拖曳 ⋮⋮ 可調整同一年裡的順序':'清除搜尋並切回「全部」才能拖曳排序';
+  if(FILTER==='hidden'||!list.length){
+    box.innerHTML=list.length?`<div class="yitems nodrag">${list.map(cardItem).join('')}</div>`:'<div class="empty">沒有符合的背卡</div>';
+  } else {
+    box.innerHTML=groupCards(list).map(g=>`<div class="ygroup${COLLAPSED.has(g.id)?' closed':''}" data-g="${g.id}">
+      <div class="yhead"><span class="tw">▼</span>${esc(g.label)}<span class="n">${g.items.length} 張</span></div>
+      <div class="yitems${drag?'':' nodrag'}">${g.items.map(cardItem).join('')}</div></div>`).join('');
+  }
+  box.scrollTop=keep;
+  box.querySelectorAll('.ci').forEach(d=>d.addEventListener('click',()=>openCard(d.dataset.id)));
+  box.querySelectorAll('.yhead').forEach(h=>h.onclick=()=>{ const g=h.parentNode.dataset.g;
+    COLLAPSED.has(g)?COLLAPSED.delete(g):COLLAPSED.add(g); h.parentNode.classList.toggle('closed'); });
+  if(drag) box.querySelectorAll('.ygroup .yitems').forEach(it=>sortable(it,'.ci','y',reorderGroup));
+}
+function openCard(n){ CUR=n; SEL.clear(); INS=null; LAST=null; if(VIEW!=='card') setView('card'); else renderAll(); }
+
+/* ===== 中欄：這張背卡 ===== */
+function renderCenter(){ VIEW==='board'?renderBoard():renderCard(); }
+function renderCard(){
+  const box=$('#center'), b=cardOf(CUR);
+  if(!b){ box.innerHTML='<div class="box empty"><b>從左邊選一張背卡</b>或按「＋ 新增背卡」建立新的。</div>'; return; }
+  const n=CUR, f=cardFields(n), hid=hideOp(n), list=resolved(n), live=list.filter(m=>m._st!=='removed');
+  const others=(DUPES[n]||[]).filter(x=>!hideOp(x)&&cardOf(x));
+  const notes=[];
+  if(hid) notes.push(`<div class="note r">這張卡${hid.op==='mergeCard'?'已合併到「'+esc(titleOf(hid.into))+'」':'已刪除'}，重建後不會出現在網站上。
+      ${hid.op==='mergeCard'||hid.redirect?'交易清單裡選過這張的人會轉到「<b>'+esc(titleOf(hid.op==='mergeCard'?hid.into:hid.redirect))+'</b>」。':'<b>沒有設定轉址</b>：選過這張的人清單裡會留著舊圖。'}
+      <button class="btn sm" id="nRedir">${hid.op==='mergeCard'||hid.redirect?'修改轉址':'設定轉址'}</button><button class="btn sm" id="nRestore">復原這張卡</button></div>`);
+  if(!hid&&!live.length) notes.push('<div class="note w">這張卡沒有寶可夢 —— 重建時會被略過，不會出現在網站上。按「＋ 加入寶可夢」。</div>');
+  if(!hid&&others.length) notes.push(`<div class="note i">🔁 圖幾乎一樣的卡（多半是另一個來源收的同一張）：${others.map(o=>`<b>${esc(titleOf(o))}</b>（${liveCount(o)} 隻）
+      <button class="btn sm" data-pull="${esc(o)}">把它併進這張</button><button class="btn sm" data-push="${esc(o)}">把這張併進它</button>`).join(' ')}</div>`);
+  const dOk=!f.date||parseDate(f.date);
+  box.innerHTML=`<div class="box">
+    <div class="chead">
+      <div class="cimg" id="cimg"><img ${bgSrc(f.image_url)} alt=""><button id="btnSwap" title="也可以直接把圖拖到這裡">換背卡圖</button></div>
+      <div style="min-width:0">
+        <div class="ctitle"><span class="mini ${f.type==='special'?'sp':'lo'}">${f.type==='special'?'特殊背卡':'地區背卡'}</span>
+          <h2>${esc(f.zh||f.name||n)}</h2><span class="code">${esc(n)}</span></div>
+        <div class="fgrid">
+          <div class="fld"><label>中文名稱（網站上的主標題）</label><input id="fZh" value="${esc(f.zh)}" placeholder="留空 = 顯示英文名稱"></div>
+          <div class="fld"><label>英文名稱</label><input id="fName" class="${f.name!==(b.name||'')?'chg':''}" value="${esc(f.name)}" placeholder="${esc(b.name||'（來源沒有卡名）')}"><div class="hint">${f.name!==(b.name||'')?'已改名，來源是「'+esc(b.name||'（空）')+'」· 清空 = 還原':''}</div></div>
+          <div class="fld"><label>日期（決定放在哪一年；月、日可以不選）</label><div id="fDateW">${dateSelHtml(f.date)}</div><div class="hint">${f.date&&!dOk?'原本的日期「'+esc(f.date)+'」格式不對，請重選':''}</div></div>
+          <div class="fld"><label>類型</label><div class="seg" id="fType"><button data-t="special" class="${f.type==='special'?'on':''}">特殊背卡</button><button data-t="location" class="${f.type!=='special'?'on':''}">地區背卡</button></div></div>
+        </div>
+        <div class="cacts">
+          <span class="navhint">原始 ${(b.pokemon||[]).length} 筆 · 修正後 ${live.length} 隻${opsOf(n).length?' · '+opsOf(n).length+' 筆修正':''}</span>
+          <span class="sp"></span>
+          ${opsOf(n).length&&!isNewCard(n)?'<button class="btn sm" id="btnReset">↺ 還原這張卡的修改</button>':''}
+          ${hid?'':'<button class="btn sm danger" id="btnDel">🗑 刪除這張背卡</button>'}
+        </div>
       </div>
-      <div class="acts">
-        <button data-a="edit">改</button>
-        <button data-a="${m._st==='removed'||m._st==='added'?'undo':'del'}" class="danger">${m._st==='removed'?'還原':m._st==='added'?'移除':'刪'}</button>
-      </div></div>`;
-  }).join('');
-  $$('#mons .mon').forEach(d=>{
-    const m=list[+d.dataset.i];
-    d.querySelectorAll('.acts button').forEach(btn=>btn.onclick=()=>{
-      const a=btn.dataset.a;
-      if(a==='edit'){ EDIT=m; drawEdit(); }
-      else if(a==='del'){ snapshot(); OPS.push({card:CUR,op:'remove',key:m._key}); after(); }
-      else { snapshot(); OPS=OPS.filter(o=>o!==m._op); after(); }
+    </div></div>
+    ${notes.join('')}
+    <div class="box">
+      <div class="mbar"><h3>寶可夢 <span class="navhint">${live.length} 隻</span></h3>
+        <button class="btn sm pri" id="btnAdd">＋ 加入寶可夢</button>
+        <span class="sp"></span>
+        ${cardFields(n).mon_order?'<button class="btn sm" id="btnDexSort" title="拿掉自訂順序">依編號重排</button>':''}
+        <button class="btn sm ghost" id="btnAll">全選</button>
+        <label class="navhint" style="display:flex;gap:4px;align-items:center;cursor:pointer"><input type="checkbox" id="optShiny" ${PREF.shinyImg?'checked':''}>顯示異色圖</label>
+        <div class="seg" id="sizeSeg"><button data-s="s">小</button><button data-s="m">中</button><button data-s="l">大</button></div>
+      </div>
+      <div id="selbar"></div>
+      <div class="mgrid ${PREF.size}" id="mgrid">${list.map(tileHtml).join('')||'<div class="empty" style="grid-column:1/-1">還沒有寶可夢</div>'}</div>
+    </div>
+    <div class="navhint" style="padding:0 4px 20px">點格子 = 選取並在右邊編輯 · <kbd>Ctrl</kbd>／<kbd>Shift</kbd>+點 = 多選 · 拖曳格子 = 自訂順序（網站卡片上的前 4 隻就是封面） · <kbd>Delete</kbd> 刪除選取</div>`;
+  bindCard(list);
+  renderSelbar(list);
+}
+function tileHtml(m){
+  const sel=SEL.has(m._id), sh=PREF.shinyImg&&m.shiny;
+  const badge=m._st==='removed'?'<span class="mini r">已刪</span>':m._st==='patched'?'<span class="mini w">已改</span>':m._st==='added'?'<span class="mini g">新增</span>':'';
+  const same=m.shiny&&monUrl(m,true)===monUrl(m,false);
+  return `<div class="mt ${m._st}${sel?' sel':''}${INS===m._id?' ins':''}" data-id="${esc(m._id)}" title="${esc(nameOf(m.dex)+' #'+m.dex+(m.form?' · '+m.form:'')+(m.costume?' · '+m.costume:''))}">
+    <div class="pic"><img class="bgi" loading="lazy" ${bgSrc(cardFields(CUR).image_url)} alt="">
+      <img class="mi" loading="lazy" src="${esc(thumb(monUrl(m,sh)))}" alt="" onerror="this.style.visibility='hidden'">
+      <span class="badge">${badge}${same?' <span class="mini w" title="異色圖與一般圖是同一張">同圖</span>':''}</span><span class="ck"></span></div>
+    <div class="nm">${esc(nameOf(m.dex))}</div><div class="vl">${esc(variantLabel(m.dex,m))||'&nbsp;'}</div>
+    <div class="flags">${FLAGS.map(f=>`<button data-f="${f}" class="${m[f]?'on':''}${f==='shiny'?' sh':''}" title="${FLAG_NAME[f]}">${FLAG_LBL[f]}</button>`).join('')}</div></div>`;
+}
+function bindCard(list){
+  const n=CUR, byId=new Map(list.map(m=>[m._id,m]));
+  const commit=(id,k,fn)=>{ const el=$(id); el.addEventListener('keydown',e=>{ if(e.key==='Enter') el.blur(); if(e.key==='Escape'){ el.value=cardFields(n)[k]||''; el.blur(); } });
+    el.addEventListener('change',()=>fn(el.value.trim())); };
+  commit('#fZh','zh',v=>{ if(setCardField(n,'zh',v)) after(); });
+  commit('#fName','name',v=>{ if(setCardField(n,'name',v)) after(); });
+  $('#fDateW').addEventListener('change',()=>{
+    const w=$('#fDateW .dsel'); dateSelSync(w); const v=dateSelValue(w);
+    const y0=yearOf(n); if(!setCardField(n,'date',v)) return;
+    if(yearOf(n)!==y0) moveToGroupTop(n);   // 換年份 → 放到新那一年的最前面，比較好找
+    after(); toast(v?'日期：'+dateText(v):'已清除日期'); });
+  $$('#fType button').forEach(btn=>btn.onclick=()=>{ if(setCardField(n,'type',btn.dataset.t)) after(); });
+  const del=$('#btnDel'); if(del) del.onclick=()=>deleteCard(n);
+  const rs=$('#btnReset'); if(rs) rs.onclick=()=>resetCard(n);
+  const nr=$('#nRestore'); if(nr) nr.onclick=()=>restoreCard(n);
+  const nd=$('#nRedir'); if(nd) nd.onclick=()=>deleteCard(n);
+  $$('[data-pull]').forEach(btn=>btn.onclick=()=>{ snapshot(); OPS.push({card:btn.dataset.pull,op:'mergeCard',into:n}); after(); toast('已合併進這張'); });
+  $$('[data-push]').forEach(btn=>btn.onclick=()=>{ const o=btn.dataset.push; snapshot(); OPS.push({card:n,op:'mergeCard',into:o}); CUR=o; after(); toast('已併到「'+titleOf(o)+'」'); });
+  $('#btnSwap').onclick=()=>$('#swapFile').click();
+  const ci=$('#cimg');
+  ci.addEventListener('dragover',e=>{ if(e.dataTransfer.types.includes('Files')){ e.preventDefault(); ci.classList.add('drop'); } });
+  ci.addEventListener('dragleave',()=>ci.classList.remove('drop'));
+  ci.addEventListener('drop',e=>{ e.preventDefault(); ci.classList.remove('drop'); const f=e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) swapImage(f); });
+  $('#btnAdd').onclick=openPick;
+  const ds=$('#btnDexSort'); if(ds) ds.onclick=()=>{ if(setCardField(n,'mon_order',null)) after(); };
+  $('#btnAll').onclick=()=>{ const ids=list.map(m=>m._id); if(ids.every(i=>SEL.has(i))) SEL.clear(); else ids.forEach(i=>SEL.add(i)); renderCard(); renderInsp(); };
+  $('#optShiny').onchange=e=>{ PREF.shinyImg=e.target.checked; savePref(); renderCard(); };
+  $$('#sizeSeg button').forEach(b=>{ b.classList.toggle('on',b.dataset.s===PREF.size); b.onclick=()=>{ PREF.size=b.dataset.s; savePref(); $('#mgrid').className='mgrid '+PREF.size; $$('#sizeSeg button').forEach(x=>x.classList.toggle('on',x===b)); }; });
+  const grid=$('#mgrid');
+  grid.querySelectorAll('.mt').forEach(t=>{
+    const m=byId.get(t.dataset.id);
+    t.querySelectorAll('.flags button').forEach(fb=>fb.onclick=e=>{ e.stopPropagation();
+      const tgt=SEL.has(m._id)&&SEL.size>1?list.filter(x=>SEL.has(x._id)):[m]; toggleFlag(n,tgt,fb.dataset.f); });
+    t.addEventListener('click',e=>{
+      const ids=list.map(x=>x._id);
+      if(e.shiftKey&&LAST&&ids.includes(LAST)){ const a=ids.indexOf(LAST), z=ids.indexOf(m._id);
+        for(let i=Math.min(a,z);i<=Math.max(a,z);i++) SEL.add(ids[i]); }
+      else if(e.ctrlKey||e.metaKey){ SEL.has(m._id)?SEL.delete(m._id):SEL.add(m._id); LAST=m._id; }
+      else{ SEL.clear(); SEL.add(m._id); LAST=m._id; }
+      INS=m._id; if(PREF.noInsp){ PREF.noInsp=false; savePref(); $('#cols').classList.remove('noinsp'); $('#btnInsp').textContent='⇥ 右欄'; }
+      renderCard(); renderInsp();
     });
   });
-  drawEdit();
+  // 自訂順序：只排還在的那幾隻（已刪的固定在最後）
+  sortable(grid,'.mt:not(.removed)','x',ids=>{
+    const fks=ids.map(i=>byId.get(i)).filter(Boolean).map(m=>m._fk);
+    if(setCardField(n,'mon_order',fks)) after(); else renderCard(); });
 }
-function after(){ mark(true); drawCards(); drawMons(); }
+function renderSelbar(list){
+  const sel=list.filter(m=>SEL.has(m._id)), box=$('#selbar');
+  if(sel.length<2){ box.innerHTML=''; return; }
+  const live=sel.filter(m=>m._st!=='removed'), rm=sel.filter(m=>m._st==='removed');
+  box.innerHTML=`<div class="selbar"><b>已選 ${sel.length} 隻</b><span class="navhint">一次切換：</span>
+    ${FLAGS.map(f=>`<button class="btn sm" data-f="${f}">${FLAG_LBL[f]} ${FLAG_NAME[f]}${live.length&&live.every(m=>m[f])?'：關':'：開'}</button>`).join('')}
+    <span class="sp" style="flex:1"></span>
+    ${rm.length?`<button class="btn sm" id="sRestore">還原 ${rm.length} 隻</button>`:''}
+    ${live.length?`<button class="btn sm danger" id="sDel">刪除 ${live.length} 隻</button>`:''}
+    <button class="btn sm ghost" id="sNone">取消選取</button></div>`;
+  box.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>toggleFlag(CUR,live,b.dataset.f));
+  const d=$('#sDel'); if(d) d.onclick=()=>removeMons(CUR,live);
+  const r=$('#sRestore'); if(r) r.onclick=()=>restoreMons(CUR,rm);
+  $('#sNone').onclick=()=>{ SEL.clear(); renderCard(); renderInsp(); };
+}
 
-/* 重複卡:同一張卡被 Bulbapedia 與 Fandom 各收一次(圖幾乎一模一樣)。
-   預設動作是「合併」不是「刪除」—— 兩份的寶可夢清單常互有對方沒有的
-   (春櫻:3 筆 vs 2 筆,只重疊 1;長崎則是 Fandom 那份比較完整),直接刪會掉資料。 */
-function drawDupBar(){
-  const bar=$('#dupBar'); if(!bar) return;
-  const dropped=droppedCards();
-  const mine=OPS.find(o=>(o.op==='mergeCard'||o.op==='hideCard')&&o.card===CUR);
-  const others=(DUPES[CUR]||[]).filter(n=>!dropped.has(n));
-  if(!mine&&!others.length){ bar.style.display='none'; return; }
-  bar.style.display='';
-  if(mine){
-    bar.innerHTML=`<span style="color:var(--warn)">⚠ 這張卡已標記為${
-      mine.op==='mergeCard'?'合併到「'+esc(nameOfCard(mine.into))+'」':'隱藏'}(重建後不會出現)</span>`
-      +`<button id="dupUndo">取消</button>`;
-    $('#dupUndo').onclick=()=>{ snapshot(); OPS=OPS.filter(o=>o!==mine); after(); };
+/* ===== 中欄：排列總覽（可直接改中文名稱、日期） ===== */
+let BOARDF='all', BQ=''; const BCOLL=new Set();   // BQ：總覽的搜尋字（跟左欄的搜尋是分開的）
+// 排列總覽的日期：選完要按「確定」才套用（不然選了年份，卡片馬上跳到那一年，月、日還沒選就不見了）。
+// 還沒按確定的值放這裡，重畫時保留。
+const PEND=new Map();
+const BSEL=new Set(); let BLAST=null;   // 排列總覽的多選（一次設定好幾張的年／月）
+function renderBoard(){
+  const box=$('#center');
+  // 搜尋跟左欄同一套比對：中英文名、檔名、日期、別名、卡上的寶可夢
+  let list=visibleCards('all',BQ.toLowerCase());
+  // 「沒有月份」包含連年份都沒有的；「沒有日」包含連月份都沒有的
+  const pd=b=>parseDate(cardFields(b.image_name).date)||[0,0,0];
+  if(BOARDF==='noy') list=list.filter(b=>!pd(b)[0]);
+  if(BOARDF==='nom') list=list.filter(b=>!pd(b)[1]);
+  if(BOARDF==='nod') list=list.filter(b=>!pd(b)[2]);
+  if(BOARDF==='nozh') list=list.filter(b=>!cardFields(b.image_name).zh);
+  const groups=groupCards(list), drag=BOARDF==='all'&&!BQ;
+  box.innerHTML=`<div class="btop">
+      <div class="search"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="bq" type="search" value="${esc(BQ)}" placeholder="搜尋（中英文、別名、寶可夢）" autocomplete="off"></div>
+      <span class="seg" id="boardSeg"><button data-b="all">全部</button><button data-b="noy">沒有年份</button><button data-b="nom">沒有月份</button><button data-b="nod">沒有日</button><button data-b="nozh">未填中文</button></span>
+      <span class="bqn">${BQ||BOARDF!=='all'?`符合 ${list.length} 張`:`共 ${list.length} 張`}</span></div>
+    <div class="note i" style="justify-content:space-between">
+      <span>${drag?'按住右上角 ⋮⋮ 拖曳，調整<b>同一年裡</b>的順序。':'搜尋或篩選中不能拖曳排序。'}直接在卡片下面改英文名稱、中文名稱（英文名清空 = 還原成來源）；日期選好按「✓ 確定」才套用；<kbd>Enter</kbd> 跳到下一張、<kbd>Tab</kbd> 換欄位。點圖片 = 打開這張卡。</span>
+      <b id="pendNote" style="color:var(--warn);display:none"></b></div>
+    <div id="bulkBar"></div>
+    <div class="board${drag?'':' nodrag'}">${groups.map(g=>`<section class="bsec${BCOLL.has(g.id)&&!BQ?' closed':''}" data-g="${g.id}"><h3><span class="tw">▼</span>${esc(g.label)}<span>${g.items.length} 張</span><button class="gall" data-g="${g.id}">全選這組</button></h3>
+      <div class="bgrid">${g.items.map(b=>{ const n=b.image_name, f=cardFields(n), dok=!f.date||parseDate(f.date);
+        const pend=PEND.has(n);
+        return `<div class="bc${CUR===n?' on':''}${pend?' pend':''}${BSEL.has(n)?' sel':''}" data-id="${esc(n)}"><img loading="lazy" ${bgSrc(f.image_url)} alt="" title="打開這張卡"><span class="bck" title="選取（Shift+點 = 連選）"></span>
+          <span class="k mini ${f.type==='special'?'sp':'lo'}">${f.type==='special'?'特殊':'地區'}</span><span class="grip" title="按住拖曳排序">⋮⋮</span>
+          <div class="t"><input data-f="name" class="${f.name!==(b.name||'')?'chg':''}" value="${esc(f.name)}" placeholder="${esc(b.name||'英文名稱')}" title="英文名稱${f.name!==(b.name||'')?'（已改名，來源是「'+esc(b.name||'空')+'」，清空 = 還原）':''} · ${esc(n)}">
+            <input data-f="zh" value="${esc(f.zh)}" placeholder="中文名稱">
+            ${dateSelHtml(pend?PEND.get(n):(dok?f.date:''),true)}
+            <div class="dact"><button class="btn sm pri" data-a="ok">✓ 確定</button><button class="btn sm" data-a="no" title="改回原本的日期">✕</button></div></div></div>`; }).join('')}</div></section>`).join('')||'<div class="empty">沒有符合的背卡 🎉</div>'}</div>`;
+  $$('#boardSeg button').forEach(b=>{ b.classList.toggle('on',b.dataset.b===BOARDF); b.onclick=()=>{ BOARDF=b.dataset.b; renderBoard(); }; });
+  // 搜尋：打字停一下才重畫；中文輸入法選字中（composing）不重畫，不然字會被吃掉。重畫後游標放回原位。
+  const bq=$('#bq');
+  const runQ=()=>{ const v=bq.value.trim(); if(v===BQ) return; BQ=v;
+    const pos=bq.selectionStart; keepScroll(renderBoard);
+    const nq=$('#bq'); nq.focus(); try{ nq.setSelectionRange(pos,pos); }catch(_){} };
+  bq.addEventListener('input',e=>{ if(e.isComposing) return; clearTimeout(renderBoard._t); renderBoard._t=setTimeout(runQ,200); });
+  bq.addEventListener('compositionend',()=>{ clearTimeout(renderBoard._t); renderBoard._t=setTimeout(runQ,200); });
+  bq.addEventListener('keydown',e=>{ if(e.key==='Escape'&&bq.value){ e.preventDefault(); e.stopPropagation(); bq.value=''; clearTimeout(renderBoard._t); runQ(); } });
+  box.querySelectorAll('.bc .bck').forEach(ck=>ck.onclick=e=>{
+    e.stopPropagation(); const n=ck.closest('.bc').dataset.id;
+    const ids=[...box.querySelectorAll('.bc')].map(x=>x.dataset.id);
+    if(e.shiftKey&&BLAST&&ids.includes(BLAST)){ const a=ids.indexOf(BLAST), z=ids.indexOf(n);
+      for(let i=Math.min(a,z);i<=Math.max(a,z);i++) BSEL.add(ids[i]); }
+    else { BSEL.has(n)?BSEL.delete(n):BSEL.add(n); BLAST=n; }
+    box.querySelectorAll('.bc').forEach(x=>x.classList.toggle('sel',BSEL.has(x.dataset.id))); drawBulk();
+  });
+  box.querySelectorAll('.bsec h3 .gall').forEach(btn=>btn.onclick=e=>{
+    e.stopPropagation(); const ids=[...btn.closest('.bsec').querySelectorAll('.bc')].map(x=>x.dataset.id);
+    if(ids.every(i=>BSEL.has(i))) ids.forEach(i=>BSEL.delete(i)); else ids.forEach(i=>BSEL.add(i));
+    box.querySelectorAll('.bc').forEach(x=>x.classList.toggle('sel',BSEL.has(x.dataset.id))); drawBulk();
+  });
+  drawBulk();
+  box.querySelectorAll('.bsec h3').forEach(h=>h.onclick=()=>{ const g=h.parentNode.dataset.g;
+    BCOLL.has(g)?BCOLL.delete(g):BCOLL.add(g); h.parentNode.classList.toggle('closed'); });
+  // 只有點圖片才打開這張卡；點文字區是要反白複製名稱，不能跳走
+  box.querySelectorAll('.bc img').forEach(im=>im.addEventListener('click',()=>openCard(im.closest('.bc').dataset.id)));
+  box.querySelectorAll('.bc .dsel select').forEach(sel=>{
+    sel.addEventListener('change',()=>{
+      const bc=sel.closest('.bc'), n=bc.dataset.id, w=sel.closest('.dsel'); dateSelSync(w);
+      const v=dateSelValue(w), cur=cardFields(n).date||'';
+      if(v===cur) PEND.delete(n); else PEND.set(n,v);
+      bc.classList.toggle('pend',PEND.has(n)); updPendNote();
+    });
+    sel.addEventListener('keydown',e=>{ if(e.key==='Enter'&&PEND.has(sel.closest('.bc').dataset.id)){ e.preventDefault(); boardDate(sel.closest('.bc').dataset.id); } });
+  });
+  box.querySelectorAll('.bc .dact button').forEach(btn=>btn.onclick=()=>{
+    const n=btn.closest('.bc').dataset.id;
+    if(btn.dataset.a==='ok') boardDate(n); else { PEND.delete(n); keepScroll(renderAll); }
+  });
+  updPendNote();
+  box.querySelectorAll('.bc input').forEach(inp=>{
+    inp.addEventListener('keydown',e=>{
+      if(e.key==='Escape'){ inp.value=cardFields(inp.closest('.bc').dataset.id)[inp.dataset.f]||''; inp.blur(); }
+      if(e.key!=='Enter') return; e.preventDefault();
+      // Enter = 跳到下一張卡的同一欄（像試算表），沒有下一張就收起
+      const all=[...box.querySelectorAll('.bc input[data-f="'+inp.dataset.f+'"]')], nx=all[all.indexOf(inp)+1];
+      if(nx) nx.focus(); else inp.blur();
+    });
+    inp.addEventListener('change',()=>boardCommit(inp));
+  });
+  if(drag) box.querySelectorAll('.bgrid').forEach(g=>sortable(g,'.bc','x',reorderGroup,'.grip'));
+}
+/* 多選後一次設定日期。每一格都有「不變」：例如只選年 = 只改年份、原本的月日保留；
+   月、日也可以選「清除」。沒有年份的卡不能只設月份（會略過並告訴你）。 */
+function drawBulk(){
+  const bar=$('#bulkBar'); if(!bar) return;
+  for(const n of [...BSEL]) if(!cardOf(n)||hideOp(n)) BSEL.delete(n);
+  if(!BSEL.size){ bar.innerHTML=''; return; }
+  const o=(arr,lab)=>arr.map(x=>`<option value="${x}">${x}${lab}</option>`).join('');
+  bar.innerHTML=`<div class="bulk"><b>已選 ${BSEL.size} 張</b><span class="navhint">一次設定：</span>
+    <span class="dsel">
+      <select id="bY"><option value="keep">年：不變</option><option value="clear">清除日期</option>${o(YEARS,' 年')}</select>
+      <select id="bM"><option value="keep">月：不變</option><option value="clear">清除月</option>${o(Array.from({length:12},(_,i)=>i+1),' 月')}</select>
+      <select id="bD"><option value="keep">日：不變</option><option value="clear">清除日</option>${o(Array.from({length:31},(_,i)=>i+1),' 日')}</select></span>
+    <button class="btn sm pri" id="bApply">套用到 ${BSEL.size} 張</button>
+    <span class="sp"></span>
+    <button class="btn sm ghost" id="bAll">全選目前顯示的</button><button class="btn sm ghost" id="bNone">取消選取</button></div>`;
+  $('#bApply').onclick=bulkApply;
+  $('#bAll').onclick=()=>{ $$('#center .bc').forEach(x=>BSEL.add(x.dataset.id)); $$('#center .bc').forEach(x=>x.classList.add('sel')); drawBulk(); };
+  $('#bNone').onclick=()=>{ BSEL.clear(); $$('#center .bc').forEach(x=>x.classList.remove('sel')); drawBulk(); };
+}
+function bulkApply(){
+  const by=$('#bY').value, bm=$('#bM').value, bd=$('#bD').value;
+  if(by==='keep'&&bm==='keep'&&bd==='keep'){ toast('先選要改的年、月或日'); return; }
+  // 照畫面上的順序處理，移到新年份時才會維持原本的相對順序
+  const ids=$$('#center .bc').map(x=>x.dataset.id).filter(n=>BSEL.has(n)).concat([...BSEL].filter(n=>!$(`#center .bc[data-id="${CSS.escape(n)}"]`)));
+  const plan=[]; let skip=0;
+  for(const n of ids){
+    let [y,m,d]=parseDate(cardFields(n).date)||[0,0,0];
+    if(by==='clear'){ y=m=d=0; }
+    else{
+      if(by!=='keep') y=+by;
+      if(bm==='clear'){ m=0; d=0; } else if(bm!=='keep') m=+bm;
+      if(bd==='clear') d=0; else if(bd!=='keep') d=+bd;
+      if(!y&&(m||d)){ skip++; continue; }        // 沒有年份不能只設月／日
+      if(!m) d=0;
+      if(!m&&bd!=='keep'&&bd!=='clear'){ skip++; continue; }   // 沒有月份不能只設日
+      if(d&&d>new Date(y,m,0).getDate()){ skip++; continue; }  // 例如 2 月 30 日
+    }
+    const v=!y?'':y+(m?'-'+String(m).padStart(2,'0')+(d?'-'+String(d).padStart(2,'0'):''):'');
+    if(v!==(cardFields(n).date||'')) plan.push([n,v]);
+  }
+  if(!plan.length){ toast(skip?`沒有可以套用的（略過 ${skip} 張：缺年份或月份，或日期不存在）`:'選取的卡已經是這個日期了'); return; }
+  snapshot();
+  const moved=[];
+  for(const [n,v] of plan){ const y0=yearOf(n); setCardField(n,'date',v,true); PEND.delete(n); if(yearOf(n)!==y0) moved.push(n); }
+  for(const n of moved.reverse()) moveToGroupTop(n);   // 倒著放，最後在新年份最前面的順序跟原本一樣
+  mark(true); keepScroll(renderAll);
+  toast(`已套用到 ${plan.length} 張`+(skip?`（略過 ${skip} 張：缺年份或月份，或日期不存在）`:''),3500);
+}
+function keepScroll(fn){ const sc=$('#center').parentNode, top=sc.scrollTop; fn(); sc.scrollTop=top; }
+// 按「確定」：套用日期。畫面停在原處（方便接著填下一張），卡片換到哪一年用提示告訴你
+function boardDate(n){
+  if(!PEND.has(n)) return;
+  const v=PEND.get(n); PEND.delete(n);
+  const y0=yearOf(n);
+  if(setCardField(n,'date',v)){ if(yearOf(n)!==y0) moveToGroupTop(n); mark(true); }
+  keepScroll(renderAll);
+  toast(v?'已套用：'+dateText(v)+(yearOf(n)!==y0?'，移到「'+yearOf(n)+' 年」最前面':''):'已清除日期');
+}
+function updPendNote(){
+  const el=$('#pendNote'); if(!el) return;
+  el.textContent=PEND.size?`還有 ${PEND.size} 張的日期選了但還沒按「確定」`:''; el.style.display=PEND.size?'':'none';
+}
+function boardCommit(inp){
+  const n=inp.closest('.bc').dataset.id, w=inp.dataset.part?inp.closest('.dsel'):null;
+  if(w) dateSelSync(w);
+  const k=w?'date':inp.dataset.f, v=w?dateSelValue(w):inp.value.trim();
+  const y0=yearOf(n); if(!setCardField(n,k,v)) return;
+  if(k==='date'&&yearOf(n)!==y0) moveToGroupTop(n);
+  mark(true);
+  // 等焦點移到下一格再重畫，重畫完把焦點放回同一張卡的同一欄（卡片可能已經換到別的年份）
+  setTimeout(()=>{
+    const a=document.activeElement, bc=a&&a.closest&&a.closest('.bc');
+    const ref=bc&&a.dataset.f?[bc.dataset.id,a.dataset.f]:null, sc=$('#center').parentNode, top=sc.scrollTop;
+    renderAll(); sc.scrollTop=top;
+    if(ref){ const el=$(`.bc[data-id="${CSS.escape(ref[0])}"] [data-f="${ref[1]}"]`);
+      if(el){ el.focus({preventScroll:false}); try{ el.setSelectionRange(el.value.length,el.value.length); }catch(_){} } }
+  },0);
+}
+// 切換檢視時記住排列總覽捲到哪裡：點卡片進去看完再切回來，要回到剛剛的位置（不是跳回最上面）。
+// 「這張背卡」一律從頂端開始（每次看的是不同張卡）。
+let BOARD_TOP=0;
+function setView(v){
+  const sc=$('#center').parentNode;
+  if(VIEW==='board') BOARD_TOP=sc.scrollTop;
+  VIEW=v; $$('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===v)); renderAll();
+  if(v==='board'){
+    sc.scrollTop=BOARD_TOP;
+    // 剛剛看的那張如果因為改了日期換到別的年份、不在畫面裡，就把它捲進來
+    const el=CUR&&$(`.bc[data-id="${CSS.escape(CUR)}"]`);
+    if(el){ const r=el.getBoundingClientRect(), b=sc.getBoundingClientRect();
+      if(r.bottom<b.top||r.top>b.bottom) el.scrollIntoView({block:'center'}); }
+  } else sc.scrollTop=0;
+}
+
+/* ===== 右欄 ===== */
+function renderInsp(){
+  const box=$('#insp');
+  const list=CUR&&VIEW==='card'?resolved(CUR):[], m=list.find(x=>x._id===INS);
+  if(!m){
+    const vis=BG.filter(b=>!hideOp(b.image_name));
+    const nodate=vis.filter(b=>!parseDate(cardFields(b.image_name).date)).length, nozh=vis.filter(b=>!cardFields(b.image_name).zh).length;
+    box.innerHTML=`<div><h3>總覽</h3><div class="sub">網站上會出現的背卡</div></div>
+      <div class="stat"><span>背卡</span><span>${vis.length} 張</span><span>還沒填日期</span><span>${nodate} 張</span>
+        <span>還沒填中文名</span><span>${nozh} 張</span><span>已刪除／合併</span><span>${BG.length-vis.length} 張</span>
+        <span>修正筆數</span><span>${OPS.length}</span></div>
+      <div class="tips"><h4>使用方式</h4>
+        ① 左邊選卡，中間改名稱、日期、類型，按 <kbd>Enter</kbd> 或點別處就生效。<br>
+        ② 點寶可夢格子在這裡改型態、造型、旗標；<kbd>Ctrl</kbd>／<kbd>Shift</kbd> 多選後一次改。<br>
+        ③ 拖曳格子排寶可夢順序；「排列總覽」或左邊清單拖曳排背卡順序。<br>
+        ④ 改完按「💾 儲存」；要看網站效果按「⟳ 更新網站頁面」再開「↗ 網站預覽」。<br>
+        <h4 style="margin-top:10px">快捷鍵</h4>
+        <kbd>Ctrl</kbd>+<kbd>S</kbd> 儲存 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 復原 · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> 重做 · <kbd>Delete</kbd> 刪除選取 · <kbd>Esc</kbd> 取消選取</div>`;
     return;
   }
-  const n=resolved(CUR).filter(m=>m._st!=='removed').length;
-  bar.innerHTML=`<span class="sub">🔁 圖幾乎相同的卡(多半是另一個來源收的同一張):</span>`
-    +others.map(o=>{
-      const cnt=(BG.find(b=>b.image_name===o)||{pokemon:[]}).pokemon.length;
-      return `<span class="sub" style="color:var(--fg)">${esc(nameOfCard(o))}</span>
-        <span class="sub">(${cnt} 筆)</span>
-        <button data-o="${esc(o)}" data-a="pull">把它併進這張</button>
-        <button data-o="${esc(o)}" data-a="push">把這張併進它</button>`;
-    }).join('')
-    +`<span class="sp"></span><button class="danger" data-a="hide">只隱藏這張(不合併)</button>`;
-  bar.querySelectorAll('button').forEach(btn=>btn.onclick=()=>{
-    snapshot();
-    const a=btn.dataset.a, o=btn.dataset.o;
-    if(a==='pull')      OPS.push({card:o,   op:'mergeCard', into:CUR});   // 對方併進來,對方消失
-    else if(a==='push'){OPS.push({card:CUR, op:'mergeCard', into:o}); }   // 這張併過去,這張消失
-    else                OPS.push({card:CUR, op:'hideCard'});
-    after();
-  });
+  const p=POKE[m.dex]||{variants:[]}, bgu=cardFields(CUR).image_url;
+  const un=monUrl(m,false), us=monUrl(m,true);
+  const vOf=u=>p.variants.find(v=>v.url===u)||null, vn=vOf(un), vs=vOf(us);
+  const desc=(u,v)=>!u?'<span class="warn">解析不到圖</span>':v?esc([v.costume&&'造型 '+v.costume,v.form&&'型態 '+v.form,v.gender==='female'?'母':v.gender==='male'?'公':''].filter(Boolean).join(' · ')||'基本圖'):'指定圖片（'+esc((u||'').split('/').pop())+'）';
+  const warn=[];
+  if(m.shiny&&un&&un===us) warn.push('異色圖與一般圖是同一張 —— 前端只會多蓋一顆 ✨');
+  if(m.shiny&&vn&&vs&&((vn.costume||null)!==(vs.costume||null)||(vn.form||null)!==(vs.form||null)||(vn.gender||null)!==(vs.gender||null))) warn.push('一般與異色解析到不同版本，兩張圖會對不起來');
+  box.innerHTML=`<div><h3>${esc(nameOf(m.dex))} <span class="sub">#${m.dex}</span></h3>
+      <div class="sub">${esc(variantLabel(m.dex,m)||'一般')}${m._st==='patched'?' · <span class="mini w">已改</span>':m._st==='added'?' · <span class="mini g">新增</span>':m._st==='removed'?' · <span class="mini r">已刪</span>':''}</div></div>
+    <div class="pv2"><div class="pv"><img class="bgi" ${bgSrc(bgu)} alt=""><img class="mi" src="${esc(thumb(un))}" alt="" onerror="this.style.visibility='hidden'"><span class="cap">一般</span></div>
+      <div class="pv"><img class="bgi" ${bgSrc(bgu)} alt=""><img class="mi" src="${esc(thumb(us))}" alt="" onerror="this.style.visibility='hidden'" style="${m.shiny?'':'opacity:.3'}"><span class="cap">✨ 異色${m.shiny?'':'（未開）'}</span></div></div>
+    <div class="info"><div>一般：<b>${desc(un,vn)}</b></div><div>異色：<b>${desc(us,vs)}</b></div>${warn.map(w=>`<div class="warn">⚠ ${w}</div>`).join('')}</div>
+    <div class="sect"><label>旗標</label><div class="fl2">${FLAGS.map(f=>`<button data-f="${f}" class="${m[f]?'on':''}">${FLAG_LBL[f]} ${FLAG_NAME[f]}</button>`).join('')}</div></div>
+    ${optSection(p,'costume',m.costume,m.dex)}${optSection(p,'form',m.form,m.dex)}
+    <details class="adv"${m.sprite?' open':''}><summary>指定圖片（進階：本機沒有的造型才需要）</summary>
+      <div class="pathin"><span>${IMGDIR}</span><input id="iSpr" list="sprList" value="${esc(shortPath(m.sprite))}" placeholder="一般圖：留空 = 依型態／造型自動判斷"></div>
+      <div class="pathin"><span>${IMGDIR}</span><input id="iSprS" list="sprList" value="${esc(shortPath(m.sprite_shiny))}" placeholder="異色圖：留空 = 沿用一般圖"></div>
+      <datalist id="sprList">${p.variants.map(v=>`<option value="${esc(shortPath(v.url))}">`).join('')}</datalist></details>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      ${m._st==='removed'?'<button class="btn sm" id="iRestore">還原這隻</button>':'<button class="btn sm danger" id="iDel">刪除這隻</button>'}
+      ${m._set?'<button class="btn sm" id="iRevert">還原成來源的設定</button>':''}</div>
+    <div class="sub">條目 key：${esc(m._key)}</div>`;
+  const n=CUR;
+  box.querySelectorAll('.fl2 button').forEach(b=>b.onclick=()=>toggleFlag(n,[m],b.dataset.f));
+  box.querySelectorAll('.oc').forEach(o=>o.onclick=()=>{
+    const k=o.dataset.k, v=o.dataset.v||null; snapshot();
+    const want={[k]:v};
+    if(v&&(m.sprite||m.sprite_shiny)){ want.sprite=null; want.sprite_shiny=null; toast('已清空「指定圖片」，改用'+(k==='costume'?'造型':'型態')+'的圖'); }
+    patchMon(n,m,want); after(); });
+  box.querySelectorAll('.optq').forEach(q=>q.oninput=()=>{ const t=q.value.trim().toLowerCase();
+    q.parentNode.querySelectorAll('.oc').forEach(o=>o.style.display=!t||o.dataset.h.includes(t)?'':'none'); });
+  for(const [id,k] of [['#iSpr','sprite'],['#iSprS','sprite_shiny']]){ const el=$(id);
+    el.addEventListener('change',()=>{ snapshot(); patchMon(n,m,{[k]:fullPath(el.value)}); after(); }); }
+  const d=$('#iDel'); if(d) d.onclick=()=>removeMons(n,[m]);
+  const r=$('#iRestore'); if(r) r.onclick=()=>restoreMons(n,[m]);
+  const rv=$('#iRevert'); if(rv) rv.onclick=()=>revertMon(n,m);
 }
-const nameOfCard=n=>{ const b=BG.find(x=>x.image_name===n); return b?(cardTitle(b)||n):n; };
+// 型態／造型的縮圖選單。每格標出「選這個會不會讓一般與異色配到不同版本」
+function optSection(p,kind,cur,dex){
+  const codes=[...new Set(p.variants.map(v=>v[kind]).filter(Boolean))].sort();
+  if(!codes.length) return '';
+  const pick=(c,sh)=>c?(kind==='costume'?costVar(p,c,sh):formVar(p,c,sh)):baseVar(p,sh);
+  const cell=c=>{ const nv=pick(c,false), sv=pick(c,true);
+    const bad=nv&&sv&&((nv.costume||null)!==(sv.costume||null)||(nv.form||null)!==(sv.form||null)||(nv.gender||null)!==(sv.gender||null));
+    const lab=c||'（無）';
+    return `<div class="oc${(cur||'')===(c||'')?' on':''}${bad?' w':''}" data-k="${kind}" data-v="${esc(c||'')}" data-h="${esc((lab+' '+(c||'')).toLowerCase())}"
+      title="${esc((c||'（無）')+(bad?' — ⚠ 一般與異色會配到不同版本':''))}"><img loading="lazy" src="${esc(thumb(nv&&nv.url))}" alt="" onerror="this.style.visibility='hidden'"><span>${bad?'⚠ ':''}${esc(lab)}</span></div>`; };
+  return `<div class="sect"><label>${kind==='costume'?'造型':'型態'}（${codes.length}）</label>
+    ${codes.length>9?`<input class="optq" placeholder="篩選${kind==='costume'?'造型':'型態'}…">`:''}
+    <div class="opts">${cell('')}${codes.map(cell).join('')}</div></div>`;
+}
 
-/* ===== 手動新增卡片 =====
-   來源還沒收錄的卡(Fandom 上寶可夢欄還寫 TBA 的新卡),build_data 的 fandom_rows()
-   會因為那一列解析不出寶可夢而整列跳過,連 raw 都不會有 —— 所以清單裡找不到、沒得編。
-   這裡用 addCard 這個 op 先把卡建起來,再用「自由搭配」往裡面加寶可夢。
-   編輯器的模型一律是「原始資料 + ops」,所以這些卡也要在載入時補回 BG。 */
-function syncNewCards(){
-  for(const o of OPS){
-    if(o.op!=='addCard'||!o.card) continue;
-    if(BG.some(b=>b.image_name===o.card)) continue;   // 來源後來自己收錄了
-    BG.push({type:o.type||'location', source:'manual', image_name:o.card,
-             name:o.name||'', image_url:o.image_url||'', pokemon:[], _new:true});
-  }
+function renderAll(){
+  renderFilters(); renderNav(); renderCenter(); renderInsp();
+  $('#ctabHint').textContent=VIEW==='board'?'':(CUR?'':'');
 }
-/* 新增卡片的對話框。兩種來源:
-     1) 圖檔(拖曳 / 選檔 / 貼上)→ 經 preview.py 的 /__upload 存進 assets/bg/,重建時原樣保留、不下載
-     2) Wiki 檔名(Location Background San Francisco.png)→ 重建時去 Fandom 解析網址
-   卡片的識別碼一律用檔名本身(底線換成空白,與舊版 prompt 流程相同);本機路徑另外存進 image_url。 */
-const NC={file:null, type:'special', nameTouched:false};
-// 檔名 → 預設卡名:去副檔名、底線連字號換空白、拿掉 Special/Location Background、sb/lb 前綴
+
+/* ===== 加入寶可夢 ===== */
+let PLIST=null; const PK={sel:[],hit:[],flags:{shiny:true,dynamax:false,gmax:false,shadow:false}};
+try{ Object.assign(PK.flags,JSON.parse(localStorage.getItem('bgMixFlags')||'{}')); }catch(e){}
+function pickList(){
+  if(PLIST) return PLIST; PLIST=[];
+  for(const p of Object.values(POKE)) for(const v of p.variants){
+    if(v.shiny||v.gender) continue;      // 異色用旗標表示；公母不進背卡資料
+    const lab=v.costume||v.form||'';
+    PLIST.push({dex:p.id,form:v.form||null,costume:v.costume||null,url:v.url,lab,
+      hay:((ALLN[p.id]||'')+'|'+p.id+'|'+(v.form||'')+'|'+(v.costume||'')+'|'+lab).toLowerCase()}); }
+  return PLIST;
+}
+const selKey=m=>[m.dex,m.form||'',m.costume||'',sprKey(m.sprite)].join('|');
+const monOf=s=>{ const mon={dex:s.dex}; for(const f of FLAGS) mon[f]=!!s[f]; for(const k of ['form','costume','sprite','sprite_shiny']) if(s[k]) mon[k]=s[k]; return mon; };
+const onCard=s=>resolved(CUR).some(x=>x._st!=='removed'&&bgKey(x)===bgKey(monOf(s)));
+function drawPick(){
+  const q=$('#pq').value.trim().toLowerCase();
+  const rank=m=>(q&&(NAMES[m.dex]||'').toLowerCase()===q?0:4)+(m.costume?2:(m.form&&m.form!=='NORMAL'?1:0));
+  const hit=pickList().filter(m=>!q||m.hay.includes(q)).map((m,i)=>[m,i]).sort((a,b)=>rank(a[0])-rank(b[0])||a[1]-b[1]).map(x=>x[0]);
+  const picked=new Set(PK.sel.map(selKey));
+  $('#pCount').textContent=hit.length+' 個結果'+(hit.length>300?'（只列前 300 個，縮小搜尋範圍）':'');
+  $('#pGrid').innerHTML=hit.slice(0,300).map((m,i)=>`<div class="pc${picked.has(selKey(m))?' on':''}" data-i="${i}" title="${esc(nameOf(m.dex)+' '+(m.costume||m.form||''))}">
+    <img loading="lazy" src="${esc(thumb(m.url))}" alt=""><div class="l">${esc(nameOf(m.dex))}</div><div class="l l2">${esc(m.lab)||'&nbsp;'}</div></div>`).join('');
+  $$('#pGrid .pc').forEach(d=>d.onclick=()=>{ togglePick(hit[+d.dataset.i]); drawPick(); });
+  PK.hit=hit; drawTray();
+}
+function togglePick(m){ const k=selKey(m), i=PK.sel.findIndex(s=>selKey(s)===k);
+  if(i>=0) PK.sel.splice(i,1); else PK.sel.push({dex:m.dex,form:m.form,costume:m.costume,url:m.url,...PK.flags}); }
+function drawTray(){
+  const dup=PK.sel.filter(onCard).length, n=PK.sel.length-dup;
+  $('#pN').textContent=PK.sel.length; $('#pDup').textContent=dup?'（其中 '+dup+' 隻卡上已經有，會略過）':'';
+  $('#pAdd').disabled=!n; $('#pAdd').textContent=n?'加入 '+n+' 隻':'加入';
+  $('#pFlags').innerHTML=FLAGS.map(f=>`<button data-f="${f}" class="${PK.flags[f]?'on':''}${f==='shiny'?' sh':''}" title="${FLAG_NAME[f]}">${FLAG_LBL[f]} ${FLAG_NAME[f]}</button>`).join('');
+  $$('#pFlags button').forEach(b=>b.onclick=()=>{ const f=b.dataset.f; PK.flags[f]=!PK.flags[f]; for(const s of PK.sel) s[f]=PK.flags[f];
+    try{ localStorage.setItem('bgMixFlags',JSON.stringify(PK.flags)); }catch(e){} drawTray(); });
+  $('#pTray').innerHTML=PK.sel.map((s,i)=>`<div class="ti${onCard(s)?' dup':''}" data-i="${i}"><button class="x" data-a="x" title="取消">✕</button>
+    <img loading="lazy" src="${esc(thumb(monUrl(s,false)||s.url))}" alt="" onerror="this.style.visibility='hidden'">
+    <div class="l"><b>${esc(nameOf(s.dex))}</b></div><div class="l navhint">${esc(variantLabel(s.dex,s)||'一般')}</div>
+    <div class="flags">${FLAGS.map(f=>`<button data-a="${f}" class="${s[f]?'on':''}${f==='shiny'?' sh':''}">${FLAG_LBL[f]}</button>`).join('')}</div></div>`).join('');
+  $$('#pTray .ti button').forEach(b=>b.onclick=()=>{ const i=+b.closest('.ti').dataset.i, a=b.dataset.a;
+    if(a==='x') PK.sel.splice(i,1); else PK.sel[i][a]=!PK.sel[i][a]; drawPick(); });
+}
+function openPick(){
+  if(!CUR) return; PK.sel=[]; $('#pq').value='';
+  const others=BG.filter(b=>b.image_name!==CUR&&!hideOp(b.image_name)).map(b=>({n:b.image_name,t:titleOf(b.image_name),c:liveCount(b.image_name)}))
+    .filter(o=>o.c).sort((a,b)=>a.t.localeCompare(b.t,'zh-Hant'));
+  $('#pFrom').innerHTML='<option value="">從其他背卡帶入…</option>'+others.map(o=>`<option value="${esc(o.n)}">${esc(o.t)}（${o.c}）</option>`).join('');
+  $('#pickMask').classList.add('on'); drawPick(); setTimeout(()=>$('#pq').focus(),0);
+}
+function pullFrom(card){ let k=0;
+  for(const m of resolved(card)){ if(m._st==='removed') continue;
+    const s={dex:m.dex,form:m.form||null,costume:m.costume||null,url:monUrl(m,false)};
+    if(m.sprite) s.sprite=m.sprite; if(m.sprite_shiny) s.sprite_shiny=m.sprite_shiny;
+    for(const f of FLAGS) s[f]=!!m[f];
+    if(PK.sel.some(x=>selKey(x)===selKey(s)&&FLAGS.every(f=>!!x[f]===s[f]))) continue;
+    PK.sel.push(s); k++; }
+  toast('帶入 '+k+' 隻 —— 不要的按 ✕ 取消'); drawPick(); }
+function addPicked(){
+  const seen=new Set(resolved(CUR).filter(x=>x._st!=='removed').map(bgKey)), add=[];
+  for(const s of PK.sel){ const mon=monOf(s), k=bgKey(mon); if(seen.has(k)) continue; seen.add(k); add.push(mon); }
+  if(!add.length){ toast('這些組合卡上都已經有了'); return; }
+  snapshot(); for(const mon of add) OPS.push({card:CUR,op:'add',mon});
+  const skip=PK.sel.length-add.length; PK.sel=[];
+  $('#pickMask').classList.remove('on'); after();
+  toast('已加入 '+add.length+' 隻'+(skip?'（略過 '+skip+' 隻重複）':'')+' —— 記得儲存');
+}
+function closePick(){ if(PK.sel.length&&!confirm('已選 '+PK.sel.length+' 隻還沒加入，確定要關掉？')) return; $('#pickMask').classList.remove('on'); }
+
+/* ===== 新增背卡 ===== */
+const NC={file:null,type:'special',nameTouched:false};
 function prettyName(fn){
   let s=String(fn||'').replace(/\.(png|jpe?g|webp)$/i,'').replace(/[_-]+/g,' ').trim();
   s=s.replace(/^(special|location)\s+background\s*/i,'').replace(/^(sb|lb)\s+/i,'').replace(/\s+background$/i,'');
   return s.replace(/\b[a-z]/g,c=>c.toUpperCase()).replace(/\bGo\b/g,'GO');
 }
 const guessType=fn=>/location|^lb[\s_-]/i.test(fn||'')?'location':'special';
-const ncSetType=t=>{ NC.type=t; $$('.ncT').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); };
+const ncSetType=t=>{ NC.type=t; $$('#ncType button').forEach(b=>b.classList.toggle('on',b.dataset.t===t)); };
 function ncCheck(){
-  const ok=(NC.file||$('#ncWiki').value.trim()) && $('#ncName').value.trim();
-  $('#ncOk').disabled=!ok;
-  if(!NC.file&&!$('#ncWiki').value.trim()) $('#ncMsg').textContent='先放一張圖';
-  else if(!$('#ncName').value.trim()) $('#ncMsg').textContent='填一下顯示名稱';
-  else $('#ncMsg').textContent='';
+  const img=NC.file||$('#ncWiki').value.trim(), name=$('#ncName').value.trim()||$('#ncZh').value.trim(), dv=dateSelValue($('#ncDateW .dsel')), dok=true;
+  $('#ncDateHint').textContent=dv?(dok?dateText(dv):'格式不對'):'';
+  $('#ncOk').disabled=!(img&&name&&dok);
+  $('#ncMsg').textContent=!img?'先放一張圖':!name?'填一下名稱':!dok?'日期格式不對':'';
 }
-function ncSuggest(fn){
-  if(!NC.nameTouched) $('#ncName').value=prettyName(fn);
-  ncSetType(guessType(fn)); ncCheck();
-}
+function ncSuggest(fn){ if(!NC.nameTouched) $('#ncName').value=prettyName(fn); ncSetType(guessType(fn)); ncCheck(); }
 function ncTakeFile(f){
-  if(!f) return;
-  if(!/^image\/(png|jpeg|webp)$/.test(f.type)){ toast('只收 png / jpg / webp'); return; }
-  NC.file=f;
-  const img=$('#ncImg'); if(img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
+  if(!f) return; if(!/^image\/(png|jpeg|webp)$/.test(f.type)){ toast('只收 png / jpg / webp'); return; }
+  NC.file=f; const img=$('#ncImg'); if(img.src.startsWith('blob:')) URL.revokeObjectURL(img.src);
   img.src=URL.createObjectURL(f); $('#ncDrop').classList.add('has');
-  // 貼上的截圖檔名是 image.png 之類,不能拿來當卡名
-  if(f.name && !/^image\.(png|jpe?g)$/i.test(f.name)) ncSuggest(f.name); else ncCheck();
+  if(f.name&&!/^image\.(png|jpe?g)$/i.test(f.name)) ncSuggest(f.name); else ncCheck();
 }
-function newCard(){
+function openNewCard(){
   NC.file=null; NC.nameTouched=false;
-  $('#ncFile').value=''; $('#ncWiki').value=''; $('#ncName').value='';
+  for(const id of ['#ncFile','#ncWiki','#ncName','#ncZh']) $(id).value='';
+  $('#ncDateW').innerHTML=dateSelHtml('');
   $('#ncDrop').classList.remove('has'); $('#ncImg').removeAttribute('src');
-  ncSetType('special'); ncCheck();
-  $('#ncMask').classList.add('on');
+  ncSetType('special'); ncCheck(); $('#ncMask').classList.add('on'); setTimeout(()=>$('#ncZh').focus(),0);
 }
-// 卡名 → 檔名(貼上的圖沒有檔名時用)。非英數一律去掉,全是中文就用日期
-const slugOf=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')
-  || 'bg-'+new Date().toISOString().slice(0,16).replace(/\D/g,'');
-async function uploadBg(file, name, overwrite){
-  const r=await fetch('/__upload?name='+encodeURIComponent(name)+(overwrite?'&overwrite=1':''),
-    {method:'POST',headers:{'Content-Type':'application/octet-stream'},body:file});
-  const j=await r.json().catch(()=>({}));
-  return {status:r.status, ...j};
+const slugOf=s=>String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'bg-'+new Date().toISOString().slice(0,16).replace(/\D/g,'');
+async function uploadBg(file,name,overwrite){
+  const r=await fetch('/__upload?name='+encodeURIComponent(name)+(overwrite?'&overwrite=1':''),{method:'POST',headers:{'Content-Type':'application/octet-stream'},body:file});
+  const j=await r.json().catch(()=>({})); return {status:r.status,...j};
+}
+// 上傳一張圖：同名檔已存在就問要不要覆蓋。回傳 assets/bg/… 或 null
+async function uploadWithAsk(file,stem){
+  const ext=file.type==='image/jpeg'?'.jpg':file.type==='image/webp'?'.webp':'.png';
+  const fn=(stem.replace(/[^A-Za-z0-9._-]+/g,'_').replace(/^[._]+|[._]+$/g,'')||'bg')+ext;
+  let res;
+  try{ res=await uploadBg(file,fn,false);
+    if(res.status===409&&res.exists){ if(!confirm(res.path+' 已經存在。\n要用這張圖覆蓋它嗎？')) return null; res=await uploadBg(file,fn,true); } }
+  catch(e){ res={ok:false,error:e.message}; }
+  if(!res.ok){ toast('存不了圖（'+(res.error||('HTTP '+res.status))+'）—— 請用 python preview.py 開這一頁',4000); return null; }
+  return res.path;
 }
 async function ncCreate(){
-  const name=$('#ncName').value.trim(), type=NC.type;
+  const name=$('#ncName').value.trim(), zh=$('#ncZh').value.trim(), date=dateSelValue($('#ncDateW .dsel')), type=NC.type;
   let card, image_url='';
   if(NC.file){
-    const ext=(NC.file.type==='image/jpeg'?'.jpg':NC.file.type==='image/webp'?'.webp':'.png');
-    let fn=(NC.file.name&&!/^image\.(png|jpe?g)$/i.test(NC.file.name))
-      ? NC.file.name.replace(/\.[^.]+$/,'') : slugOf(name);
-    fn=fn.replace(/[^A-Za-z0-9._-]+/g,'_').replace(/^[._]+|[._]+$/g,'') || slugOf(name);
-    fn+=ext;
-    // 先擋「同名卡已存在」,免得白傳一次
-    if(BG.some(b=>b.image_name===fn.replace(/_/g,' '))){ $('#ncMsg').textContent='已經有同檔名的卡了,換個檔名再試'; return; }
+    const stem=(NC.file.name&&!/^image\.(png|jpe?g)$/i.test(NC.file.name))?NC.file.name.replace(/\.[^.]+$/,''):slugOf(name||zh);
+    const ext=NC.file.type==='image/jpeg'?'.jpg':NC.file.type==='image/webp'?'.webp':'.png';
+    if(BG.some(b=>b.image_name===(stem.replace(/[^A-Za-z0-9._-]+/g,'_')+ext).replace(/_/g,' '))){ $('#ncMsg').textContent='已經有同檔名的卡了'; return; }
     $('#ncOk').disabled=true; $('#ncMsg').textContent='上傳中…';
-    let res;
-    try{ res=await uploadBg(NC.file, fn, false);
-      if(res.status===409&&res.exists){
-        if(!confirm(res.path+' 已經存在。\n要用這張圖覆蓋它嗎?')){ ncCheck(); return; }
-        res=await uploadBg(NC.file, fn, true);
-      }
-    }catch(e){ res={ok:false,error:e.message}; }
-    if(!res.ok){
-      ncCheck();
-      $('#ncMsg').innerHTML='<span style="color:var(--warn)">存不了圖('+esc(res.error||('HTTP '+res.status))
-        +')—— 請用 <code>python preview.py</code> 開這一頁</span>';
-      return;
-    }
-    image_url=res.path; card=res.path.split('/').pop().replace(/_/g,' ');
-  }else{
+    const path=await uploadWithAsk(NC.file,stem); if(!path){ ncCheck(); return; }
+    image_url=path; card=path.split('/').pop().replace(/_/g,' ');
+  } else {
     const raw=$('#ncWiki').value.trim().replace(/^File:/i,'');
-    if(!/\.(png|jpe?g|webp)$/i.test(raw)){ $('#ncMsg').textContent='Wiki 檔名要包含副檔名,例如 .png'; return; }
+    if(!/\.(png|jpe?g|webp)$/i.test(raw)){ $('#ncMsg').textContent='Wiki 檔名要包含副檔名，例如 .png'; return; }
     card=raw.replace(/_/g,' ');
   }
   if(BG.some(b=>b.image_name===card)){ $('#ncMsg').textContent='這張卡已經在清單裡了'; ncCheck(); return; }
-  const op={card, op:'addCard', type, name};
-  if(image_url) op.image_url=image_url;
   snapshot();
+  const op={card,op:'addCard',type,name:name||zh}; if(image_url) op.image_url=image_url;
   OPS.push(op);
-  BG.push({type, source:'manual', image_name:card, name, image_url, pokemon:[], _new:true});
-  CUR=card; EDIT=null; after();
-  $('#ncMask').classList.remove('on');
-  openMix();
-  toast(image_url ? '已建立 —— 挑好寶可夢按「加入」,最後記得儲存'
-                  : '已建立 —— 圖片網址會在下次重建時去 Fandom 解析');
+  BG.push({type,source:'manual',image_name:card,name:name||zh,image_url,pokemon:[],_new:true});
+  if(zh&&zh!==op.name) setCardField(card,'zh',zh,true);
+  if(date) setCardField(card,'date',date,true);
+  moveToGroupTop(card);
+  CUR=card; SEL.clear(); INS=null; VIEW='card'; $$('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v==='card'));
+  after(); $('#ncMask').classList.remove('on'); openPick();
+  toast(image_url?'已建立 —— 挑好寶可夢按「加入」，最後記得儲存':'已建立 —— 圖片會在下次完整重建時去 Fandom 抓');
 }
-function bindNewCard(){
-  $('#ncClose').onclick=()=>$('#ncMask').classList.remove('on');
-  $('#ncMask').addEventListener('click',e=>{ if(e.target===$('#ncMask'))$('#ncMask').classList.remove('on'); });
-  $('#ncFile').onchange=e=>ncTakeFile(e.target.files[0]);
-  const drop=$('#ncDrop');
-  drop.addEventListener('dragover',e=>{ e.preventDefault(); drop.classList.add('over'); });
-  drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
-  drop.addEventListener('drop',e=>{ e.preventDefault(); drop.classList.remove('over');
-    ncTakeFile(e.dataTransfer.files&&e.dataTransfer.files[0]); });
-  addEventListener('paste',e=>{
-    if(!$('#ncMask').classList.contains('on')) return;
-    const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(i=>i.type.startsWith('image/'));
-    if(it){ e.preventDefault(); ncTakeFile(it.getAsFile()); }
-  });
-  $('#ncName').oninput=()=>{ NC.nameTouched=true; ncCheck(); };
-  $('#ncWiki').oninput=()=>{ const v=$('#ncWiki').value.trim(); if(v&&!NC.file) ncSuggest(v); else ncCheck(); };
-  $$('.ncT').forEach(b=>b.onclick=()=>ncSetType(b.dataset.t));
-  $('#ncOk').onclick=ncCreate;
-  $('#ncName').addEventListener('keydown',e=>{ if(e.key==='Enter'&&!$('#ncOk').disabled) ncCreate(); });
-}
-
-/* ===== 欄位編輯 ===== */
-function drawEdit(){
-  const box=$('#edit');
-  if(!EDIT){ box.classList.add('hide'); return; }
-  box.classList.remove('hide');
-  const m=EDIT, p=POKE[m.dex]||{variants:[]};
-  const forms=[...new Set(p.variants.map(v=>v.form).filter(Boolean))].sort();
-  const coss =[...new Set(p.variants.map(v=>v.costume).filter(Boolean))].sort();
-  const opt=(arr,cur)=>['<option value="">(無)</option>']
-    .concat(arr.map(v=>`<option value="${esc(v)}"${v===cur?' selected':''}>${esc(v)}</option>`)).join('');
-  box.innerHTML=`<div class="row"><b>改「${esc(nameOf(m.dex))}」</b>
-      <span class="sub">${esc(m._key)}</span><span class="sp"></span>
-      <button id="edClose">收起</button></div>
-    <div class="fgrid">
-      <div><label>型態 form</label><select id="fForm">${opt(forms,m.form)}</select></div>
-      <div><label>造型 costume</label><select id="fCos">${opt(coss,m.costume)}</select></div>
-      <div><label>指定圖片(一般)</label>
-        <div class="pathin"><span>${IMGDIR}</span>
-        <input id="fSprite" list="spList" value="${esc(shortPath(m.sprite))}" placeholder="留空=用型態/造型自動判斷"></div></div>
-      <div><label>指定圖片(異色)</label>
-        <div class="pathin"><span>${IMGDIR}</span>
-        <input id="fSpriteS" list="spList" value="${esc(shortPath(m.sprite_shiny))}" placeholder="留空=沿用一般圖 + ✨"></div></div>
-    </div>
-    ${optStrip(p,'form',m.form)}${optStrip(p,'costume',m.costume)}
-    <datalist id="spList">${
-      // 這隻寶可夢在本機有的所有 sprite 檔名 → 打幾個字就能自動完成,不必手抄
-      (p.variants||[]).map(v=>`<option value="${esc(shortPath(v.url))}">`).join('')}</datalist>
-    <div id="edPrev"></div>
-    <div class="row" style="margin-top:8px">
-      ${['shiny:✨ 異色','dynamax:極巨化','gmax:超極巨化','shadow:淨化'].map(s=>{const[k,l]=s.split(':');
-        return `<button class="ff${m[k]?' on':''}" data-k="${k}">${l}</button>`;}).join('')}
-      <span class="sp"></span><button class="pri" id="edApply">套用</button>
-    </div>
-    <div class="sub" style="margin-top:6px">造型選好之後把「指定圖片」清空,就會改用本機的造型 sprite(含專屬異色圖)。</div>`;
-  const flags={shiny:!!m.shiny,dynamax:!!m.dynamax,gmax:!!m.gmax,shadow:!!m.shadow};
-  box.querySelectorAll('.ff').forEach(b=>b.onclick=()=>{ flags[b.dataset.k]=!flags[b.dataset.k];
-    b.classList.toggle('on',flags[b.dataset.k]); if(b.dataset.k==='shiny')edPreview(flags); });
-  for(const id of ['fForm','fCos','fSprite','fSpriteS'])
-    $('#'+id).addEventListener('input',()=>edPreview(flags));
-  // 點縮圖 = 選那個代碼。指定圖片會蓋過型態/造型,所以順手清空 ——
-  // 不然點了縮圖預覽卻沒反應,會以為壞掉
-  box.querySelectorAll('.optstrip .oc').forEach(d=>d.onclick=()=>{
-    const sel=$(d.dataset.k==='costume'?'#fCos':'#fForm');
-    sel.value=d.dataset.v;
-    d.parentNode.querySelectorAll('.oc').forEach(x=>x.classList.toggle('on',x===d));
-    if(d.dataset.v && ($('#fSprite').value||$('#fSpriteS').value)){
-      $('#fSprite').value=''; $('#fSpriteS').value=''; toast('已清空「指定圖片」,改用'+(d.dataset.k==='costume'?'造型':'型態')+'解析');
-    }
-    edPreview(flags);
-  });
-  edPreview(flags);
-  $('#edClose').onclick=()=>{ EDIT=null; drawEdit(); };
-  $('#edApply').onclick=()=>{
-    const src=(BG.find(b=>b.image_name===CUR).pokemon.find(x=>bgKey(x)===m._key))||{};
-    const want={form:$('#fForm').value||null, costume:$('#fCos').value||null,
-                sprite:fullPath($('#fSprite').value), sprite_shiny:fullPath($('#fSpriteS').value), ...flags};
-    const fields={};
-    for(const [k,v] of Object.entries(want)){
-      const base=(m._st==='added') ? (m[k]??null) : (src[k]??null);
-      if((v??null)!==(base??null)) fields[k]=v;
-    }
-    snapshot();
-    if(m._st==='added'){ Object.assign(m._op.mon, Object.fromEntries(
-        Object.entries(want).filter(([k,v])=>v!==null&&v!==false||['shiny','dynamax','gmax','shadow'].includes(k)))); }
-    else{
-      OPS=OPS.filter(o=>!(o.card===CUR&&o.key===m._key&&o.op==='set'));
-      if(Object.keys(fields).length) OPS.push({card:CUR,op:'set',key:m._key,fields});
-    }
-    EDIT=null; after(); toast('已套用(記得儲存)');
-  };
-}
-
-/* 型態 / 造型的縮圖列。每格順便標出「選這個會不會讓一般與異色配到不同版本」——
-   來源常有缺圖(伊布的 MAY_2023 就少了「一般 + 無性別」那張),選之前先看得到就不會踩到。 */
-function optStrip(p,kind,cur){
-  const codes=[...new Set(p.variants.map(v=>v[kind]).filter(Boolean))].sort();
-  if(!codes.length) return '';
-  const pick=(code,shiny)=> code ? (kind==='costume'?costVar(p,code,shiny):formVar(p,code,shiny))
-                                 : baseVar(p,shiny);
-  const cell=(code,label)=>{
-    const n=pick(code,false), s=pick(code,true);
-    const bad=n&&s&&((n.costume||null)!==(s.costume||null)||(n.form||null)!==(s.form||null)
-                     ||(n.gender||null)!==(s.gender||null));
-    return `<div class="oc${(cur||'')===(code||'')?' on':''}" data-k="${kind}" data-v="${esc(code||'')}"
-      title="${esc(code||'(無)')}${bad?' — ⚠ 一般與異色會配到不同版本':''}">
-      <img loading="lazy" src="${thumb(n&&n.url)}" onerror="this.style.visibility='hidden'">
-      <div class="c${bad?' w':''}">${bad?'⚠':''}${esc(label)}</div></div>`;
-  };
-  return `<div class="optstrip"><span class="lb">${kind==='costume'?'造型':'型態'}</span>`
-    +cell('','(無)')+codes.map(c=>cell(c,c)).join('')+'</div>';
-}
-
-/* 即時預覽:用「現在框裡的值」重算一次 monUrl,不必按套用。
-   順便把兩張圖各自解析到哪個變體寫出來 —— 一般與異色配到不同造型/公母是很難用肉眼發現的
-   (例:伊布的 MAY_2023 在來源被拆成 MAY_2023 與 May_2023,選下拉會配出一母一無性別)。 */
-function edPreview(flags){
-  const box=$('#edPrev'); if(!box||!EDIT) return;
-  const m=EDIT, b=BG.find(x=>x.image_name===CUR)||{}, p=POKE[m.dex]||{variants:[]};
-  const tmp={dex:m.dex, form:$('#fForm').value||null, costume:$('#fCos').value||null,
-             sprite:fullPath($('#fSprite').value), sprite_shiny:fullPath($('#fSpriteS').value)};
-  const un=monUrl(tmp,false), us=monUrl(tmp,true), shiny=!!(flags&&flags.shiny);
-  const vOf=u=>p.variants.find(v=>v.url===u)||null;
-  const vn=vOf(un), vs=vOf(us);
-  const desc=(u,v)=>!u?'<span class="warn">解析不到圖</span>'
-    : v?esc([v.costume&&'造型 '+v.costume, v.form&&'型態 '+v.form,
-             v.gender==='female'?'母版':v.gender==='male'?'公版':''].filter(Boolean).join(' · ')||'基本圖')
-      : '<span class="warn">不在本機變體清單裡</span>('+esc((u||'').split('/').pop())+')';
-  const warn=[];
-  if(shiny&&un&&un===us) warn.push('異色圖與一般圖是同一張 —— 前端只會多蓋一顆 ✨');
-  if(shiny&&vn&&vs&&((vn.costume||null)!==(vs.costume||null)||(vn.form||null)!==(vs.form||null)
-      ||(vn.gender||null)!==(vs.gender||null)))
-    warn.push('一般與異色解析到<b>不同版本</b>,兩張圖會對不起來');
-  const pv=(u,cap)=>`<div class="pv"><img class="bgi" ${bgSrc(b.image_url)} alt="">
-    <img class="mm" src="${thumb(u)}" onerror="this.style.visibility='hidden'"><span class="cap">${cap}</span></div>`;
-  box.innerHTML=pv(un,'一般')+(shiny?pv(us,'✨'):'')
-    +`<div class="info"><div>一般:<b>${desc(un,vn)}</b></div>`
-    +(shiny?`<div>異色:<b>${desc(us,vs)}</b></div>`:'<div>未勾異色 → 前端只有一格</div>')
-    +warn.map(w=>`<div class="warn">⚠ ${w}</div>`).join('')+'</div>';
-}
-
-/* ===== 自由搭配 ===== */
-let MIXLIST=null;
-function buildMixList(){
-  if(MIXLIST) return MIXLIST;
-  MIXLIST=[];
-  for(const p of Object.values(POKE))
-    for(const v of p.variants){
-      if(v.shiny||v.gender) continue;      // 異色用旗標表示;公母不進背卡資料
-      MIXLIST.push({dex:p.id,form:v.form||null,costume:v.costume||null,url:v.url,
-        hay:((ALLNAMES[p.id]||'')+'|'+p.id+'|'+(v.form||'')+'|'+(v.costume||'')).toLowerCase()});
-    }
-  return MIXLIST;
-}
-/* 多選:MIX.sel 是「已選清單」,每一隻帶自己的旗標。
-   下面的旗標鈕是「全部」:按下去套用到全部已選,之後新選的也沿用(存 localStorage,
-   因為同一張卡上多半整批都是同一組旗標,例如全部可異色)。 */
-const FLAGS=['shiny','dynamax','gmax','shadow'];
-const FLAG_LBL={shiny:'✨',dynamax:'極',gmax:'超',shadow:'淨'};
-const selKey=m=>[m.dex,m.form||'',m.costume||'',sprKey(m.sprite)].join('|');
-const monOf=s=>{ const mon={dex:s.dex}; for(const f of FLAGS) mon[f]=!!s[f];
-  for(const k of ['form','costume','sprite','sprite_shiny']) if(s[k]) mon[k]=s[k];
-  return mon; };
-// 這張卡上已經有一樣的組合(含旗標)→ 加入時會略過
-const onCard=s=>resolved(CUR).some(x=>x._st!=='removed'&&bgKey(x)===bgKey(monOf(s)));
-function drawMix(){
-  const q=$('#mixQ').value.trim().toLowerCase();
-  // 排序:名字完全相符的物種在前;同一隻裡「基本型態」排第一,其次型態、最後造型
-  // —— 這樣 Enter 選到的會是一般版,不是某個活動造型
-  const rank=m=>(q&&(NAMES[m.dex]||'').toLowerCase()===q?0:4)+(m.costume?2:(m.form&&m.form!=='NORMAL'?1:0));
-  const hit=buildMixList().filter(m=>!q||m.hay.includes(q))
-    .map((m,i)=>[m,i]).sort((a,b)=>rank(a[0])-rank(b[0])||a[1]-b[1]).map(x=>x[0]);
-  const picked=new Set(MIX.sel.map(selKey));
-  $('#mixCount').textContent=hit.length+' 個';
-  $('#mixGrid').innerHTML=hit.slice(0,240).map((m,i)=>`
-    <div class="mixCell${picked.has(selKey(m))?' on':''}" data-i="${i}" title="${esc(nameOf(m.dex)+' '+(m.form||m.costume||''))}">
-      <span class="ck">✓</span>
-      <img loading="lazy" src="${thumb(m.url)}" alt="">
-      <div class="l">${esc(nameOf(m.dex))}</div>
-      <div class="l">${esc(m.form||m.costume||'')}</div></div>`).join('');
-  $$('#mixGrid .mixCell').forEach(d=>d.onclick=()=>{ toggleSel(hit[+d.dataset.i]); drawMix(); });
-  MIX.hit=hit;
-  drawTray();
-}
-function toggleSel(m){
-  const k=selKey(m), i=MIX.sel.findIndex(s=>selKey(s)===k);
-  if(i>=0) MIX.sel.splice(i,1);
-  else MIX.sel.push({dex:m.dex, form:m.form||null, costume:m.costume||null, url:m.url, ...MIX.flags});
-}
-function drawTray(){
-  const dup=MIX.sel.filter(onCard).length;
-  $('#mixN').textContent=MIX.sel.length;
-  $('#mixDupN').textContent=dup?'(其中 '+dup+' 隻卡上已經有,會略過)':'';
-  const n=MIX.sel.length-dup;
-  $('#mixAdd').disabled=!n; $('#mixAdd').textContent=n?'加入 '+n+' 隻':'加入';
-  $('#mixTray').innerHTML=MIX.sel.map((s,i)=>`
-    <div class="ti${onCard(s)?' dup':''}" data-i="${i}" title="${onCard(s)?'這張卡已經有一樣的組合':''}">
-      <button class="x" data-a="x" title="取消">✕</button>
-      <img loading="lazy" src="${thumb(monUrl(s,false)||s.url)}" alt="" onerror="this.style.visibility='hidden'">
-      <div class="l"><b>${esc(nameOf(s.dex))}</b></div>
-      <div class="l">${esc(s.form||s.costume||(s.sprite?'wiki圖':'')||'—')}</div>
-      <div class="fl">${FLAGS.map(f=>`<button data-a="${f}" class="${s[f]?'on':''}">${FLAG_LBL[f]}</button>`).join('')}</div>
-    </div>`).join('');
-  $$('#mixTray .ti button').forEach(b=>b.onclick=()=>{
-    const i=+b.closest('.ti').dataset.i, a=b.dataset.a;
-    if(a==='x') MIX.sel.splice(i,1); else MIX.sel[i][a]=!MIX.sel[i][a];
-    drawMix();
-  });
-}
-function fillMixFrom(){
-  const others=BG.filter(b=>b.image_name!==CUR)
-    .map(b=>({n:b.image_name, t:(cardTitle(b)||b.image_name), c:resolved(b.image_name).filter(m=>m._st!=='removed').length}))
-    .filter(o=>o.c).sort((a,b)=>a.t.localeCompare(b.t));
-  $('#mixFrom').innerHTML='<option value="">從其他背卡帶入…</option>'
-    +others.map(o=>`<option value="${esc(o.n)}">${esc(o.t)}(${o.c})</option>`).join('');
-}
-// 把另一張卡的寶可夢(連同各自的型態/造型/旗標)整批放進已選清單
-function pullFrom(card){
-  let n=0;
-  for(const m of resolved(card)){
-    if(m._st==='removed') continue;
-    const s={dex:m.dex, form:m.form||null, costume:m.costume||null, url:monUrl(m,false)};
-    if(m.sprite) s.sprite=m.sprite; if(m.sprite_shiny) s.sprite_shiny=m.sprite_shiny;
-    for(const f of FLAGS) s[f]=!!m[f];
-    if(MIX.sel.some(x=>selKey(x)===selKey(s)&&FLAGS.every(f=>!!x[f]===s[f]))) continue;
-    MIX.sel.push(s); n++;
-  }
-  toast('帶入 '+n+' 隻 —— 不要的按 ✕ 取消');
-  drawMix();
-}
-function setMixFlagBtns(){ $$('.mixF').forEach(b=>b.classList.toggle('on',!!MIX.flags[b.dataset.f])); }
-function openMix(){
-  if(!CUR) return;
-  MIX.sel=[]; $('#mixQ').value=''; setMixFlagBtns(); fillMixFrom();
-  $('#mixMask').classList.add('on'); drawMix();
-  setTimeout(()=>$('#mixQ').focus(),0);
-}
-function addMix(){
-  if(!CUR) return;
-  const seen=new Set(resolved(CUR).filter(x=>x._st!=='removed').map(bgKey));
-  const add=[];
-  for(const s of MIX.sel){
-    const mon=monOf(s), k=bgKey(mon);
-    if(seen.has(k)) continue;
-    seen.add(k); add.push(mon);
-  }
-  if(!add.length){ toast('這些組合卡上都已經有了'); return; }
-  snapshot();
-  for(const mon of add) OPS.push({card:CUR,op:'add',mon});
-  const skip=MIX.sel.length-add.length;
-  $('#mixMask').classList.remove('on'); after();
-  toast('已加入 '+add.length+' 隻'+(skip?'(略過 '+skip+' 隻重複)':'')+' —— 記得儲存');
+async function swapImage(file){
+  if(!CUR||!file) return;
+  if(!/^image\/(png|jpeg|webp)$/.test(file.type)){ toast('只收 png / jpg / webp'); return; }
+  const stem=(file.name&&!/^image\.(png|jpe?g)$/i.test(file.name))?file.name.replace(/\.[^.]+$/,''):slugOf(titleOf(CUR));
+  const path=await uploadWithAsk(file,stem); if(!path) return;
+  if(setCardField(CUR,'image_url',path)){ after(); toast('已換圖（記得儲存；縮圖在「更新網站頁面」時產生）'); }
 }
 
 /* ===== 存檔 ===== */
 function serialize(){
   const J=JSON.stringify;
-  const body=OPS.map(o=>{
-    const x={card:o.card,op:o.op};
+  const body=OPS.map(o=>{ const x={card:o.card,op:o.op};
     if(o.op==='add') x.mon=o.mon;
     else if(o.op==='mergeCard') x.into=o.into;
-    else if(o.op==='hideCard'){ /* 只有 card + op */ }
-    // addCard 要把整張卡的描述一起存下來 —— 這是白名單式的序列化，
-    // 漏掉就只剩 card+op，重建時沒有圖片網址可用，卡片會整張消失。
-    else if(o.op==='addCard'){
-      x.type=o.type||'location';
-      if(o.name) x.name=o.name;
-      if(o.image_url) x.image_url=o.image_url;
-    }
-    else { x.key=o.key; if(o.fields)x.fields=o.fields; }
-    return '  '+J(x);
-  });
-  return '{\n'+[' "version": '+J(META.version||1),
-    ' "updated": '+J(new Date().toISOString().slice(0,10)),
-    ' "note": '+J(META.note||'背卡資料的人工修正,用 bg-editor.html 編。')].join(',\n')
+    else if(o.op==='hideCard'){ if(o.redirect) x.redirect=o.redirect; }
+    else if(o.op==='addCard'){ x.type=o.type||'location'; if(o.name) x.name=o.name; if(o.image_url) x.image_url=o.image_url; }
+    else if(o.op==='setCard') x.fields=o.fields;
+    else { x.key=o.key; if(o.fields) x.fields=o.fields; }
+    return '  '+J(x); });
+  // order 只留還在的卡；一行一張，diff 比較好讀
+  const live=new Set(BG.map(b=>b.image_name)), ord=ORDER.filter(n=>live.has(n));
+  return '{\n'+[' "version": '+J(META.version||1),' "updated": '+J(new Date().toISOString().slice(0,10)),
+    ' "note": '+J(META.note||'背卡資料的人工修正，用 bg-editor.html 編。')].join(',\n')
+    +',\n "order": ['+(ord.length?'\n'+ord.map(n=>'  '+J(n)).join(',\n')+'\n ':'')+']'
     +',\n "ops": [\n'+body.join(',\n')+'\n ]\n}\n';
 }
-function download(t){ const a=document.createElement('a');
-  a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));
+function download(t){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([t],{type:'application/json'}));
   a.download='bg_overrides.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),4000); }
 async function save(){
+  if(PEND.size&&!confirm(`有 ${PEND.size} 張背卡的日期選了但還沒按「確定」，這些不會被儲存。
+要先儲存其他修改嗎？（按取消可以回去按確定）`)) return false;
   const text=serialize();
+  try{ const r=await fetch('/__save?f='+encodeURIComponent(FILE),{method:'POST',headers:{'Content-Type':'application/json'},body:text});
+    const j=await r.json().catch(()=>({})); if(!r.ok||!j.ok) throw new Error(j.error||('HTTP '+r.status));
+    try{ localStorage.removeItem('bgEdDraft'); }catch(e){}
+    mark(false); toast('✔ 已儲存到 '+FILE); return true;
+  }catch(err){ download(text); showBanner('寫不回檔案（'+esc(err.message)+'）→ 已改成下載，請自行覆蓋到 trade-list/data/。'); return false; }
+}
+async function rebuild(){
+  const btn=$('#btnRebuild'); btn.disabled=true; btn.textContent='更新中…';
   try{
-    const r=await fetch('/__save?f='+encodeURIComponent(FILE),
-      {method:'POST',headers:{'Content-Type':'application/json'},body:text});
-    const j=await r.json().catch(()=>({}));
-    if(!r.ok||!j.ok) throw new Error(j.error||('HTTP '+r.status));
-    try{localStorage.removeItem('bgOvDraft');}catch(e){}
-    mark(false); toast('✔ 已寫回 '+FILE+' —— 記得跑 build_data.py + fetch_assets.py',3800);
-  }catch(err){
-    download(text);
-    $('#warnMsg').innerHTML='寫不回檔案('+esc(err.message)+')→ 已改成下載,請自行覆蓋到 trade-list/data/。';
-    $('#warnBar').classList.remove('hide');
-  }
+    if(DIRTY&&!(await save())) return;
+    const r=await fetch('/__rebuild',{method:'POST'}); const j=await r.json().catch(()=>({ok:false,log:'HTTP '+r.status}));
+    $('#rbTitle').textContent=j.ok?'✔ 已更新網站頁面':'✗ 更新失敗';
+    $('#rbLog').textContent=j.log||j.error||''; $('#rbMask').classList.add('on');
+  }catch(e){ toast('更新失敗：'+e.message,4000); }
+  finally{ btn.disabled=false; btn.textContent='⟳ 更新網站頁面'; }
+}
+function showBanner(html){ const d=$('#draftBar'); d.className='banner'; d.innerHTML=html; }
+// 上次沒存就關掉 → 問要不要接回來
+function checkDraft(){
+  let d=null; try{ d=JSON.parse(localStorage.getItem('bgEdDraft')||'null'); }catch(e){}
+  if(!d||JSON.stringify({o:d.o,r:d.r})===snapState()) return;
+  showBanner(`有 ${new Date(d.t).toLocaleString()} 沒儲存的修改。<span class="sp"></span><button class="btn sm pri" id="dUse">接回來</button><button class="btn sm" id="dDrop">丟掉</button>`);
+  $('#dUse').onclick=()=>{ snapshot(); OPS=d.o; ORDER=d.r||[]; BG=BG.filter(b=>!b._new); syncNewCards(); $('#draftBar').className='hidden'; after(); toast('已接回上次的修改（記得儲存）'); };
+  $('#dDrop').onclick=()=>{ try{ localStorage.removeItem('bgEdDraft'); }catch(e){} $('#draftBar').className='hidden'; };
 }
 
-const SIZES={s:['132px','82px'],m:['190px','118px'],l:['268px','168px']};
-function setSize(k){
-  if(!SIZES[k])k='m';
-  const [w,h]=SIZES[k], g=$('#mons');
-  g.style.setProperty('--w',w); g.style.setProperty('--h',h);
-  $$('#sizes button').forEach(b=>b.classList.toggle('on',b.dataset.s===k));
-  try{ localStorage.setItem('bgOvSize',k); }catch(e){}
-}
+/* ===== 事件 ===== */
 function bindUI(){
-  $$('#sizes button').forEach(b=>b.onclick=()=>setSize(b.dataset.s));
-  let sz='m'; try{ sz=localStorage.getItem('bgOvSize')||'m'; }catch(e){}
-  setSize(sz);
-  $('#cq').oninput=drawCards;
-  for(const id of ['fEdited','fSame','fDup']) $('#'+id).onclick=()=>{ const b=$('#'+id);
-    b.dataset.on=b.dataset.on==='1'?'0':'1'; b.classList.toggle('on',b.dataset.on==='1'); drawCards(); };
-  $('#btnNewCard').onclick=newCard;
-  $('#btnResetCard').onclick=()=>{ if(!CUR)return; snapshot();
-    // 手動新增的卡沒有「原始狀態」可以還原 —— 拿掉 addCard 就等於刪掉整張。
-    // 光清 OPS 不夠:那張卡是 newCard()/syncNewCards() 自己 push 進 BG 的,
-    // 不一起移除的話畫面上會留一張沒有任何 op 撐著的幽靈卡。
-    const isNew=OPS.some(o=>o.card===CUR&&o.op==='addCard');
-    OPS=OPS.filter(o=>o.card!==CUR);
-    if(isNew){ BG=BG.filter(b=>b.image_name!==CUR); CUR=null; EDIT=null; }
-    after(); toast(isNew?'已刪掉這張手動新增的卡':'已還原這張卡'); };
-  $('#btnAdd').onclick=openMix;
-  $('#btnRename').onclick=startRename;
-  $('#cardName').ondblclick=()=>{ if(CUR) startRename(); };
-  const rn=$('#cardNameIn');
-  rn.addEventListener('keydown',e=>{
-    if(e.key==='Enter'){ e.preventDefault(); endRename(true); }
-    else if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); endRename(false); }
-  });
-  rn.addEventListener('blur',()=>endRename(true));   // 點到別處 = 套用(跟檔案總管改名一樣)
-  // 改名框開著時直接點左邊另一張卡:blur 會先套用並重畫清單,按下去的那個元素被換掉,
-  // 接著的 click 就落空(要點第二次才切得過去)。所以在按下的當下先套用、再切卡。
-  $('#cardList').addEventListener('pointerdown',e=>{
-    const d=e.target.closest('.cardItem');
-    if(!d||rn.classList.contains('hidden')) return;
-    e.preventDefault(); endRename(true);
-    CUR=d.dataset.c; EDIT=null; drawCards(); drawMons();
-  });
-  bindNewCard();
-  // 已選了東西卻點到外面 → 先確認,免得一整批白挑
-  const closeMix=()=>{ if(MIX.sel.length&&!confirm('已選 '+MIX.sel.length+' 隻還沒加入,確定要關掉?')) return;
-    $('#mixMask').classList.remove('on'); };
-  $('#mixClose').onclick=closeMix;
-  $('#mixMask').addEventListener('click',e=>{ if(e.target===$('#mixMask'))closeMix(); });
-  $('#mixQ').oninput=drawMix;
-  // Enter = 選第一個結果並清空搜尋框 → 可以「打名字、Enter、打下一個名字」連續加
-  $('#mixQ').addEventListener('keydown',e=>{
-    if(e.key!=='Enter') return; e.preventDefault();
-    const first=(MIX.hit||[])[0]; if(!first||!$('#mixQ').value.trim()) return;
-    if(!MIX.sel.some(s=>selKey(s)===selKey(first))) toggleSel(first);
-    $('#mixQ').value=''; drawMix();
-  });
-  $('#mixFrom').onchange=e=>{ const v=e.target.value; e.target.value=''; if(v) pullFrom(v); };
-  $('#mixClear').onclick=()=>{ MIX.sel=[]; drawMix(); };
-  $$('.mixF').forEach(b=>b.onclick=()=>{
-    const f=b.dataset.f; MIX.flags[f]=!MIX.flags[f];
-    for(const s of MIX.sel) s[f]=MIX.flags[f];
-    try{ localStorage.setItem('bgMixFlags',JSON.stringify(MIX.flags)); }catch(e){}
-    setMixFlagBtns(); drawTray();
-  });
-  $('#mixAdd').onclick=addMix;
-  $('#btnSave').onclick=save;
-  $('#btnExport').onclick=()=>download(serialize());
-  $('#btnUndo').onclick=undo;
+  $('#cq').addEventListener('input',()=>{ clearTimeout(bindUI._t); bindUI._t=setTimeout(()=>{ renderNav(); renderFilters(); },120); });
+  $('#btnNewCard').onclick=openNewCard;
+  $('#btnFold').onclick=()=>{ const gs=$$('#nav .ygroup').map(g=>g.dataset.g);
+    if(gs.every(g=>COLLAPSED.has(g))) COLLAPSED.clear(); else gs.forEach(g=>COLLAPSED.add(g)); renderNav(); };
+  $$('#viewSeg button').forEach(b=>b.onclick=()=>setView(b.dataset.v));
+  $('#btnUndo').onclick=undo; $('#btnRedo').onclick=redo;
+  $('#btnSave').onclick=save; $('#btnExport').onclick=()=>download(serialize());
+  $('#btnRebuild').onclick=rebuild;
+  const applyTheme=()=>{ const t=document.documentElement.dataset.theme||'light'; $('#btnTheme').textContent=t==='dark'?'☀️':'🌙'; };
+  $('#btnTheme').onclick=()=>{ const t=document.documentElement.dataset.theme==='dark'?'light':'dark';
+    document.documentElement.dataset.theme=t; PREF.theme=t; savePref(); applyTheme(); };
+  applyTheme();
+  const applyInsp=()=>{ $('#cols').classList.toggle('noinsp',!!PREF.noInsp); $('#btnInsp').textContent=PREF.noInsp?'⇤ 右欄':'⇥ 右欄'; };
+  $('#btnInsp').onclick=()=>{ PREF.noInsp=!PREF.noInsp; savePref(); applyInsp(); };
+  applyInsp();
+  $('#swapFile').onchange=e=>{ const f=e.target.files[0]; e.target.value=''; swapImage(f); };
+  // 對話框
+  $$('[data-close]').forEach(b=>b.onclick=()=>{ const m=b.closest('.mask'); if(m.id==='pickMask') closePick(); else m.classList.remove('on'); });
+  $$('.mask').forEach(m=>m.addEventListener('mousedown',e=>{ if(e.target===m){ if(m.id==='pickMask') closePick(); else m.classList.remove('on'); } }));
+  $('#pq').oninput=drawPick;
+  $('#pq').addEventListener('keydown',e=>{ if(e.key!=='Enter') return; e.preventDefault();
+    const first=PK.hit[0]; if(!first||!$('#pq').value.trim()) return;
+    if(!PK.sel.some(s=>selKey(s)===selKey(first))) togglePick(first); $('#pq').value=''; drawPick(); });
+  $('#pFrom').onchange=e=>{ const v=e.target.value; e.target.value=''; if(v) pullFrom(v); };
+  $('#pClear').onclick=()=>{ PK.sel=[]; drawPick(); };
+  $('#pAdd').onclick=addPicked;
+  $('#ncFile').onchange=e=>ncTakeFile(e.target.files[0]);
+  const drop=$('#ncDrop');
+  drop.addEventListener('dragover',e=>{ e.preventDefault(); drop.classList.add('over'); });
+  drop.addEventListener('dragleave',()=>drop.classList.remove('over'));
+  drop.addEventListener('drop',e=>{ e.preventDefault(); drop.classList.remove('over'); ncTakeFile(e.dataTransfer.files&&e.dataTransfer.files[0]); });
+  addEventListener('paste',e=>{ if(!$('#ncMask').classList.contains('on')) return;
+    const it=[...(e.clipboardData&&e.clipboardData.items||[])].find(i=>i.type.startsWith('image/'));
+    if(it){ e.preventDefault(); ncTakeFile(it.getAsFile()); } });
+  $('#ncName').oninput=()=>{ NC.nameTouched=true; ncCheck(); };
+  $('#ncZh').oninput=ncCheck;
+  $('#ncDateW').addEventListener('change',()=>{ dateSelSync($('#ncDateW .dsel')); ncCheck(); });
+  $('#ncWiki').oninput=()=>{ const v=$('#ncWiki').value.trim(); if(v&&!NC.file) ncSuggest(v); else ncCheck(); };
+  $$('#ncType button').forEach(b=>b.onclick=()=>ncSetType(b.dataset.t));
+  $('#ncOk').onclick=ncCreate;
+  $$('input[name=dmode]').forEach(r=>r.onchange=drawDelPick);
+  $('#delQ').oninput=drawDelPick;
+  $('#delOk').onclick=commitDelete;
+  // 快捷鍵
   addEventListener('keydown',e=>{
-    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&!/^(INPUT|SELECT)$/.test(e.target.tagName)){ e.preventDefault(); undo(); }
-    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){ e.preventDefault(); save(); }
-    if(e.key==='Escape'){ $('#mixMask').classList.remove('on'); $('#ncMask').classList.remove('on'); }
+    const typing=/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName), mod=e.ctrlKey||e.metaKey, k=e.key.toLowerCase();
+    if(mod&&k==='s'){ e.preventDefault(); save(); return; }
+    if(typing) return;
+    if(mod&&k==='z'&&!e.shiftKey){ e.preventDefault(); undo(); }
+    else if(mod&&(k==='y'||(k==='z'&&e.shiftKey))){ e.preventDefault(); redo(); }
+    else if(e.key==='Escape'){ const open=$('.mask.on'); if(open){ if(open.id==='pickMask') closePick(); else open.classList.remove('on'); }
+      else if(SEL.size){ SEL.clear(); INS=null; renderCard(); renderInsp(); } }
+    else if((e.key==='Delete'||e.key==='Backspace')&&VIEW==='card'&&CUR&&SEL.size&&!$('.mask.on')){
+      e.preventDefault(); removeMons(CUR,resolved(CUR).filter(m=>SEL.has(m._id)&&m._st!=='removed')); }
+    else if(mod&&k==='a'&&VIEW==='card'&&CUR&&!$('.mask.on')){ e.preventDefault(); resolved(CUR).forEach(m=>SEL.add(m._id)); renderCard(); }
   });
   addEventListener('beforeunload',e=>{ if(DIRTY){ e.preventDefault(); e.returnValue=''; } });
 }
