@@ -184,6 +184,7 @@ def apply(rows, ov, image_urls=None, warn=print, local_exists=None):
 
     # 轉址：目標自己也被刪了就沿著它的轉址再找下去（防循環）；最後落在還在的卡才算數
     for src, (url, dst) in redir.items():
+        if not url: continue       # 沒有圖的卡：交易清單本來就選不到它，不需要轉址
         seen = {src}
         while dst in drop and dst in redir and dst not in seen:
             seen.add(dst); dst = redir[dst][1]

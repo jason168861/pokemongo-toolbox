@@ -388,6 +388,34 @@ main { max-width: 1200px; margin: 0 auto; padding: 20px 16px 72px; }
 .bglist .bt { padding: 8px 10px 10px; font-size: .82rem; font-weight: 750; line-height: 1.35; }
 .bglist .bt small { display: block; color: var(--muted); font-weight: 650; font-size: .72rem; }
 .sheet-foot { flex: none; padding: 14px 28px 20px; border-top: 1px solid var(--line-2); text-align: center; }
+/* 對話框名單的大小切換（大／中／小／清單）。中＝預設，沿用上面的樣式 */
+.sheet-tools { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; }
+.sheet-tools .sheet-meta { margin: 0; min-width: 0; }
+.sheet-sizes { flex: none; box-shadow: none; }
+.sheet[data-msize=l] .mons { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; }
+.sheet[data-msize=l] .mons img { height: 124px; }
+.sheet[data-msize=l] .mon-name { font-size: .95rem; }
+.sheet[data-msize=l] .bglist { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.sheet[data-msize=s] .mons { grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 6px; }
+.sheet[data-msize=s] .mons li { padding: 8px 4px 6px; gap: 4px; border-radius: 12px; }
+.sheet[data-msize=s] .mons img { height: 48px; }
+.sheet[data-msize=s] .mon-name { font-size: .72rem; }
+.sheet[data-msize=s] .tags .tag { font-size: .62rem; padding: 1px 5px; }
+.sheet[data-msize=s] .bglist { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 8px; }
+.sheet[data-msize=s] .bglist .bt { font-size: .74rem; padding: 6px 8px 8px; }
+.sheet[data-msize=list] .mons { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.sheet[data-msize=list] .mons li {
+    flex-direction: row; justify-content: flex-start; gap: 12px; padding: 6px 4px;
+    border-radius: 0; background: none; border-bottom: 1px solid var(--line-2); text-align: left;
+}
+.sheet[data-msize=list] .mons img { width: 48px; height: 48px; object-position: 50% 50%; }
+.sheet[data-msize=list] .mon-name { flex: 1 1 auto; font-size: .92rem; }
+.sheet[data-msize=list] .tags { justify-content: flex-end; }
+.sheet[data-msize=list] .bglist { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.sheet[data-msize=list] .bglist button { flex-direction: row; align-items: center; }
+.sheet[data-msize=list] .bglist button > .stage { width: 96px; }
+.sheet[data-msize=list] .bglist button > .bt { width: auto; flex: 1 1 auto; font-size: .9rem; }
+.sheet[data-msize=list] .bglist button:hover { transform: none; }
 html.sheet-lock { overflow: hidden; }
 
 /* ================= 說明與結尾 ================= */
@@ -545,6 +573,15 @@ html.sheet-lock { overflow: hidden; }
     .sheet .mons { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .sheet .mons img { height: 64px; }
     .bglist { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .sheet-tools { flex-wrap: wrap; gap: 8px; }
+    .sheet[data-msize=l] .mons { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sheet[data-msize=l] .mons img { height: 104px; }
+    .sheet[data-msize=l] .bglist { grid-template-columns: minmax(0, 1fr); }
+    .sheet[data-msize=s] .mons { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .sheet[data-msize=s] .mons img { height: 44px; }
+    .sheet[data-msize=s] .bglist { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .sheet[data-msize=list] .mons { grid-template-columns: minmax(0, 1fr); }
+    .sheet[data-msize=list] .bglist { grid-template-columns: minmax(0, 1fr); }
     .sheet-foot { padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); }
     .notes { grid-template-columns: 1fr; }
     .notes-sec { margin-top: 56px; }

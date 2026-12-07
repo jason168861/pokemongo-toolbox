@@ -523,7 +523,10 @@ function thumb(u){ if(!u) return '';
   if(u.startsWith('assets/bg/')) return 'assets/bgthumb/'+u.slice(10).replace(/\.(png|jpe?g|webp)$/i,'.webp');
   return u; }
 // 背卡圖：先用縮圖，縮圖還沒產生（剛上傳）就退回原圖
-const bgSrc=u=>`src="${esc(thumb(u))}" onerror="this.onerror=null;this.src='${esc(u)}'"`;
+const NOIMG='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200" viewBox="0 0 320 200"><rect width="320" height="200" fill="#9ca3af" fill-opacity=".22"/><path d="M130 82h60v44h-60z" fill="none" stroke="#8b93a1" stroke-width="5" stroke-linejoin="round"/><path d="m134 122 18-18 12 12 8-8 16 14" fill="none" stroke="#8b93a1" stroke-width="5" stroke-linejoin="round"/><text x="160" y="160" font-size="22" font-family="sans-serif" fill="#7b8494" text-anchor="middle">沒有圖片</text></svg>');
+// 寶可夢格子／預覽的底圖：沒圖時只要淺灰底，不要每格都印「沒有圖片」
+const bgBack=u=>u?bgSrc(u):`src="data:image/svg+xml,${encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200"><rect width="320" height="200" fill="#9ca3af" fill-opacity=".18"/></svg>')}"`;
+const bgSrc=u=>u?`src="${esc(thumb(u))}" onerror="this.onerror=null;this.src='${esc(u)}'"`:`src="${NOIMG}"`;
 const cmpS=(a,b)=>a<b?-1:a>b?1:0;
 const pyStr=v=>v==null?'None':String(v);
 
@@ -560,7 +563,8 @@ async function boot(){
     jget('data/backgrounds.raw.local.json',null).then(r=>r||jget('data/backgrounds.raw.json',null)).then(r=>r||loadData('backgrounds')),
     loadData('pokemon'), ...LANGS.map(l=>jget('data/names/'+l+'.json',{}))]);
   if(!bg||!poke){ $('#state').textContent='✗ 讀不到 data/，請用 python preview.py 開這一頁'; return; }
-  BG=bg.filter(b=>b.image_url); POKE=poke; NAMES=ns[0]||{};
+  // 沒有圖片網址的卡（來源只列了寶可夢、沒給圖）也要列出來：網站上還是會顯示它，編輯器得能補圖、刪除或合併
+  BG=bg; POKE=poke; NAMES=ns[0]||{};
   for(const m of ns) for(const d in m) ALLN[d]=((ALLN[d]||'')+'|'+m[d]);
   for(const d in ALLN) ALLN[d]=ALLN[d].toLowerCase();
   const f=await jget(FILE,null);
@@ -837,7 +841,7 @@ function sortable(box, sel, axis, onDone, handle){
 }
 
 /* ===== 左欄 ===== */
-const FILTERS=[['all','全部'],['edited','已修改'],['nodate','未填日期'],['nozh','未填中文'],['dup','重複'],['same','異色同圖'],['empty','沒有寶可夢'],['hidden','已刪除']];
+const FILTERS=[['all','全部'],['edited','已修改'],['nodate','未填日期'],['nozh','未填中文'],['dup','重複'],['same','異色同圖'],['empty','沒有寶可夢'],['noimg','沒有圖片'],['hidden','已刪除']];
 function visibleCards(flt=FILTER,q=$('#cq').value.trim().toLowerCase()){
   const ed=editedCards();
   return BG.filter(b=>{
@@ -850,6 +854,7 @@ function visibleCards(flt=FILTER,q=$('#cq').value.trim().toLowerCase()){
     if(flt==='dup'&&!(DUPES[n]||[]).some(x=>!hideOp(x))) return false;
     if(flt==='same'&&!sameImgCount(n)) return false;
     if(flt==='empty'&&liveCount(n)) return false;
+    if(flt==='noimg'&&f.image_url) return false;
     if(!q) return true;
     return (n+' '+(b.name||'')+' '+f.name+' '+f.zh+' '+(f.date||'')).toLowerCase().includes(q)
       ||(ALIAS[n]||'').includes(q)||resolved(n).some(m=>(ALLN[m.dex]||'').includes(q));
@@ -858,7 +863,7 @@ function visibleCards(flt=FILTER,q=$('#cq').value.trim().toLowerCase()){
 const filterCount=id=>visibleCards(id,'').length;   // 篩選鈕上的數字不看搜尋字
 function renderFilters(){
   $('#filters').innerHTML=FILTERS.map(([id,l])=>{ const c=id==='all'?null:filterCount(id);
-    if(c===0&&id!==FILTER&&['dup','same','empty','hidden'].includes(id)) return '';
+    if(c===0&&id!==FILTER&&['dup','same','empty','noimg','hidden'].includes(id)) return '';
     return `<button class="chip${FILTER===id?' on':''}" data-f="${id}">${l}${c!=null?` <span class="n">${c}</span>`:''}</button>`; }).join('');
   $$('#filters .chip').forEach(b=>b.onclick=()=>{ FILTER=b.dataset.f; renderNav(); renderFilters(); });
 }
@@ -903,6 +908,7 @@ function renderCard(){
   if(hid) notes.push(`<div class="note r">這張卡${hid.op==='mergeCard'?'已合併到「'+esc(titleOf(hid.into))+'」':'已刪除'}，重建後不會出現在網站上。
       ${hid.op==='mergeCard'||hid.redirect?'交易清單裡選過這張的人會轉到「<b>'+esc(titleOf(hid.op==='mergeCard'?hid.into:hid.redirect))+'</b>」。':'<b>沒有設定轉址</b>：選過這張的人清單裡會留著舊圖。'}
       <button class="btn sm" id="nRedir">${hid.op==='mergeCard'||hid.redirect?'修改轉址':'設定轉址'}</button><button class="btn sm" id="nRestore">復原這張卡</button></div>`);
+  if(!hid&&!f.image_url) notes.push('<div class="note w">來源沒有這張卡的圖片，網站上會顯示成沒有圖的卡。按圖片上的「換背卡圖」補一張；如果它跟別張是同一張卡，按「刪除」合併過去。</div>');
   if(!hid&&!live.length) notes.push('<div class="note w">這張卡沒有寶可夢 —— 重建時會被略過，不會出現在網站上。按「＋ 加入寶可夢」。</div>');
   if(!hid&&others.length) notes.push(`<div class="note i">🔁 圖幾乎一樣的卡（多半是另一個來源收的同一張）：${others.map(o=>`<b>${esc(titleOf(o))}</b>（${liveCount(o)} 隻）
       <button class="btn sm" data-pull="${esc(o)}">把它併進這張</button><button class="btn sm" data-push="${esc(o)}">把這張併進它</button>`).join(' ')}</div>`);
@@ -949,7 +955,7 @@ function tileHtml(m){
   const badge=m._st==='removed'?'<span class="mini r">已刪</span>':m._st==='patched'?'<span class="mini w">已改</span>':m._st==='added'?'<span class="mini g">新增</span>':'';
   const same=m.shiny&&monUrl(m,true)===monUrl(m,false);
   return `<div class="mt ${m._st}${sel?' sel':''}${INS===m._id?' ins':''}" data-id="${esc(m._id)}" title="${esc(nameOf(m.dex)+' #'+m.dex+(m.form?' · '+m.form:'')+(m.costume?' · '+m.costume:''))}">
-    <div class="pic"><img class="bgi" loading="lazy" ${bgSrc(cardFields(CUR).image_url)} alt="">
+    <div class="pic"><img class="bgi" loading="lazy" ${bgBack(cardFields(CUR).image_url)} alt="">
       <img class="mi" loading="lazy" src="${esc(thumb(monUrl(m,sh)))}" alt="" onerror="this.style.visibility='hidden'">
       <span class="badge">${badge}${same?' <span class="mini w" title="異色圖與一般圖是同一張">同圖</span>':''}</span><span class="ck"></span></div>
     <div class="nm">${esc(nameOf(m.dex))}</div><div class="vl">${esc(variantLabel(m.dex,m))||'&nbsp;'}</div>
@@ -1230,8 +1236,8 @@ function renderInsp(){
   if(m.shiny&&vn&&vs&&((vn.costume||null)!==(vs.costume||null)||(vn.form||null)!==(vs.form||null)||(vn.gender||null)!==(vs.gender||null))) warn.push('一般與異色解析到不同版本，兩張圖會對不起來');
   box.innerHTML=`<div><h3>${esc(nameOf(m.dex))} <span class="sub">#${m.dex}</span></h3>
       <div class="sub">${esc(variantLabel(m.dex,m)||'一般')}${m._st==='patched'?' · <span class="mini w">已改</span>':m._st==='added'?' · <span class="mini g">新增</span>':m._st==='removed'?' · <span class="mini r">已刪</span>':''}</div></div>
-    <div class="pv2"><div class="pv"><img class="bgi" ${bgSrc(bgu)} alt=""><img class="mi" src="${esc(thumb(un))}" alt="" onerror="this.style.visibility='hidden'"><span class="cap">一般</span></div>
-      <div class="pv"><img class="bgi" ${bgSrc(bgu)} alt=""><img class="mi" src="${esc(thumb(us))}" alt="" onerror="this.style.visibility='hidden'" style="${m.shiny?'':'opacity:.3'}"><span class="cap">✨ 異色${m.shiny?'':'（未開）'}</span></div></div>
+    <div class="pv2"><div class="pv"><img class="bgi" ${bgBack(bgu)} alt=""><img class="mi" src="${esc(thumb(un))}" alt="" onerror="this.style.visibility='hidden'"><span class="cap">一般</span></div>
+      <div class="pv"><img class="bgi" ${bgBack(bgu)} alt=""><img class="mi" src="${esc(thumb(us))}" alt="" onerror="this.style.visibility='hidden'" style="${m.shiny?'':'opacity:.3'}"><span class="cap">✨ 異色${m.shiny?'':'（未開）'}</span></div></div>
     <div class="info"><div>一般：<b>${desc(un,vn)}</b></div><div>異色：<b>${desc(us,vs)}</b></div>${warn.map(w=>`<div class="warn">⚠ ${w}</div>`).join('')}</div>
     <div class="sect"><label>旗標</label><div class="fl2">${FLAGS.map(f=>`<button data-f="${f}" class="${m[f]?'on':''}">${FLAG_LBL[f]} ${FLAG_NAME[f]}</button>`).join('')}</div></div>
     ${optSection(p,'costume',m.costume,m.dex)}${optSection(p,'form',m.form,m.dex)}
@@ -1525,6 +1531,8 @@ function bindUI(){
   addEventListener('keydown',e=>{
     const typing=/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName), mod=e.ctrlKey||e.metaKey, k=e.key.toLowerCase();
     if(mod&&k==='s'){ e.preventDefault(); save(); return; }
+    // 對話框開著時，游標在裡面的搜尋框也要能按 Esc 關掉
+    if(typing&&e.key==='Escape'&&$('.mask.on')){ const open=$('.mask.on'); if(open.id==='pickMask') closePick(); else open.classList.remove('on'); return; }
     if(typing) return;
     if(mod&&k==='z'&&!e.shiftKey){ e.preventDefault(); undo(); }
     else if(mod&&(k==='y'||(k==='z'&&e.shiftKey))){ e.preventDefault(); redo(); }

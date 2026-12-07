@@ -30,6 +30,60 @@
         c._names = null;
     });
 
+    // ---- 多語言搜尋（跟交易清單同一套）：寶可夢 7 種語言名稱、寶可夢別名、造型代碼與造型別名 ----
+    // 背卡名稱、背卡別名、寶可夢中文名已經在 data-q 裡；其他語言的名稱檔合計約 140KB，
+    // 第一次點搜尋框才載。載好之前先用中文比對，載好後如果框裡有字就自動重跑一次。
+    var DATA = '../trade-list/data/';
+    var DEXQ = null, FORMQ = {}, loadingQ = false;
+    function loadSearch() {
+        if (DEXQ || loadingQ || !window.fetch || !window.Promise) return;
+        loadingQ = true;
+        var get = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
+        var langs = ['zh', 'en', 'ja', 'ko', 'fr', 'de', 'es'];
+        Promise.all(langs.map(function (l) { return get(DATA + 'names/' + l + '.json'); }).concat([get(DATA + 'aliases.json')])).then(function (res) {
+            var al = res.pop(), idx = {}, d;
+            res.forEach(function (m) { if (m) for (var k in m) (idx[k] = idx[k] || []).push(m[k]); });
+            ((al && al.entries) || []).forEach(function (e) {
+                var terms = (e.terms || []).join('|');
+                if (!terms) return;
+                (e.targets || []).forEach(function (t) {
+                    t = String(t);
+                    if (e.kind === 'mon') (idx[t] = idx[t] || []).push(terms);
+                    else if (e.kind === 'form') FORMQ[t] = (FORMQ[t] ? FORMQ[t] + '|' : '') + norm(terms);
+                });
+            });
+            var out = {};
+            for (d in idx) out[d] = norm(idx[d].join('|'));
+            DEXQ = out;
+            loadingQ = false;
+            if (mons) mons.forEach(function (m) { m.n = monQ(m); });
+            if (q.value.trim()) apply();
+        });
+    }
+    // 一張卡上的寶可夢（data-k = 編號|型態|造型|圖）
+    function monsOf(c) {
+        if (!c._ml) {
+            c._ml = [].map.call(c.querySelectorAll('.more li[data-k]'), function (li) {
+                var p = li.dataset.k.split('|'), ne = li.querySelector('.mon-name'), t = ne ? ne.textContent : '';
+                return { d: p[0], f: p[1], c: p[2], t: t, n: norm(t) };
+            });
+        }
+        return c._ml;
+    }
+    function codeQ(code) { return code ? norm(code) + '|' + (FORMQ[code] || '') : ''; }
+    function monHit(x, term) {
+        return x.n.indexOf(term) !== -1 || x.d === term
+            || (!!DEXQ && (DEXQ[x.d] || '').indexOf(term) !== -1)
+            || codeQ(x.f).indexOf(term) !== -1 || codeQ(x.c).indexOf(term) !== -1;
+    }
+    function cardHit(c, term) {
+        return c._q.indexOf(term) !== -1 || monsOf(c).some(function (x) { return monHit(x, term); });
+    }
+    // 寶可夢檢視每一格的搜尋字串
+    function monQ(m) {
+        return [norm(m.name), (DEXQ && DEXQ[m.dex]) || '', codeQ(m.f), codeQ(m.c)].join('|');
+    }
+
     function okMode(card, shiny) {
         if (mode === 'all') return true;
         if (mode === 'noshiny') return shiny === undefined ? card.dataset.noshiny === '1' : !shiny;
@@ -42,12 +96,7 @@
         if (!c._who) return;
         var reset = function () { if (c._whoHit) { c._who.textContent = c._whoText; c._whoHit = false; } };
         if (!term || c._nt.indexOf(term) !== -1) return reset();
-        if (!c._names) {
-            c._names = [].map.call(c.querySelectorAll('.more .mon-name'), function (el) {
-                return { t: el.textContent, n: norm(el.textContent) };
-            });
-        }
-        var hit = c._names.filter(function (x) { return x.n.indexOf(term) !== -1; }).map(function (x) { return x.t; });
+        var hit = monsOf(c).filter(function (x) { return monHit(x, term); }).map(function (x) { return x.t; });
         if (!hit.length) return reset();
         var b = document.createElement('b');
         b.textContent = '符合：';
@@ -67,13 +116,14 @@
                 var m = map[k];
                 if (!m) {
                     var img = li.querySelector('img');
+                    var kp = k.split('|');
                     m = map[k] = {
-                        k: k, dex: +li.dataset.d,
+                        k: k, dex: +li.dataset.d, f: kp[1], c: kp[2],
                         name: li.querySelector('.mon-name').textContent,
                         src: img ? img.getAttribute('src') : '', w: img ? +img.getAttribute('width') : 0, h: img ? +img.getAttribute('height') : 0,
                         bgs: []
                     };
-                    m.n = norm(m.name);
+                    m.n = monQ(m);
                     list.push(m);
                 }
                 m.bgs.push({ card: c, shiny: li.dataset.s === '1' });
@@ -128,7 +178,7 @@
         var shown = 0;
         if (view === 'bg') {
             cards.forEach(function (c) {
-                var show = okMode(c) && (!term || c._q.indexOf(term) !== -1);
+                var show = okMode(c) && (!term || cardHit(c, term));
                 c.hidden = !show;
                 if (show) { shown++; showWho(c, term); }
             });
@@ -145,7 +195,7 @@
         } else {
             mons.forEach(function (m) {
                 var hit = 0;
-                if (!term || m.n.indexOf(term) !== -1) {
+                if (!term || m.n.indexOf(term) !== -1 || String(m.dex) === term) {
                     m.bgs.forEach(function (x) { if (okMode(x.card, x.shiny)) hit++; });
                 }
                 m.el.hidden = !hit;
@@ -159,11 +209,13 @@
         }
         emptyEl.hidden = shown !== 0;
         // 搜尋不到東西才回報,而且要等使用者停手（見 js/analytics.js）；兩種檢視分開記
-        if (window.trackNoResult) window.trackNoResult(view === 'bg' ? 'bgindex' : 'bgindex_mon', q.value, shown);
+        // 其他語言的名稱還在載入時不回報（不然英文名都會被記成「搜不到」）
+        if (window.trackNoResult && !(term && loadingQ)) window.trackNoResult(view === 'bg' ? 'bgindex' : 'bgindex_mon', q.value, shown);
     }
 
     var t;
-    q.addEventListener('input', function () { clearTimeout(t); t = setTimeout(apply, 120); });
+    q.addEventListener('focus', loadSearch);
+    q.addEventListener('input', function () { loadSearch(); clearTimeout(t); t = setTimeout(apply, 120); });
 
     var fbtns = [].slice.call(document.querySelectorAll('.f'));
     fbtns.forEach(function (b) {
@@ -184,7 +236,7 @@
         grid.hidden = v !== 'bg';
         mgrid.hidden = v !== 'mon';
         listing.classList.toggle('mode-mon', v === 'mon');
-        q.placeholder = v === 'bg' ? '搜尋背卡或寶可夢（簡體也可以）' : '搜尋寶可夢，看牠有哪些背卡';
+        q.placeholder = v === 'bg' ? '搜尋背卡或寶可夢（中英日韓都可以）' : '搜尋寶可夢（中英日韓都可以）';
         apply();
         if (!fromHash) {
             try { history.replaceState(null, '', v === 'mon' ? '#pokemon' : location.pathname + location.search); } catch (e) {}
@@ -245,6 +297,31 @@
     var sList = document.getElementById('sheet-list');
     var sBody = sheet.querySelector('.sheet-body');
     var lastFocus = null;
+
+    // 對話框裡的名單也能切大／中／小／清單（跟頁面的大小分開記）
+    var sTools = el('div', 'sheet-tools');
+    sMeta.parentNode.insertBefore(sTools, sMeta);
+    sTools.appendChild(sMeta);
+    var ssBtns = [];
+    var pageSizes = document.querySelector('.sizes');
+    if (pageSizes) {
+        var ss = pageSizes.cloneNode(true);
+        ss.classList.add('sheet-sizes');
+        ss.setAttribute('aria-label', '名單顯示方式');
+        sTools.appendChild(ss);
+        ssBtns = [].slice.call(ss.querySelectorAll('.sz'));
+        ssBtns.forEach(function (b) { b.addEventListener('click', function () { setSheetSize(b.dataset.s); }); });
+    }
+    function setSheetSize(sz, quiet) {
+        if (sz === 'm') sheet.removeAttribute('data-msize'); else sheet.setAttribute('data-msize', sz);
+        ssBtns.forEach(function (x) { var on = x.dataset.s === sz; x.classList.toggle('on', on); x.setAttribute('aria-pressed', on ? 'true' : 'false'); });
+        if (quiet) return;
+        try { localStorage.setItem('bgSheetSize', sz); } catch (e) {}
+        if (window.track) window.track('bgindex_sheet_size', { size: sz });
+    }
+    var savedSheet = null;
+    try { savedSheet = localStorage.getItem('bgSheetSize'); } catch (e) {}
+    setSheetSize(/^(l|m|s|list)$/.test(savedSheet || '') ? savedSheet : 'm', true);
 
     function el(tag, cls, text) { var x = document.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
     function cloneImg(img, cls) { var x = img.cloneNode(false); x.removeAttribute('loading'); if (cls) x.className = cls; return x; }

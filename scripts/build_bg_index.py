@@ -449,7 +449,7 @@ def build():
         </div>
         <label class="search">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-          <input id="q" type="search" placeholder="搜尋背卡或寶可夢（簡體也可以）" autocomplete="off" aria-label="搜尋背卡名稱或寶可夢">
+          <input id="q" type="search" placeholder="搜尋背卡或寶可夢（中英日韓都可以）" autocomplete="off" aria-label="搜尋背卡名稱或寶可夢">
         </label>
         <div class="filters" role="group" aria-label="篩選">
           <button class="f on" data-f="all" aria-pressed="true">全部</button>
