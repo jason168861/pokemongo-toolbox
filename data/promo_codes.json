@@ -1,0 +1,43 @@
+{
+ "note": "Pokémon GO 兌換碼（只含當時還沒過期的）。由 scripts/scrape_promo_codes.py 產生，勿手改。",
+ "source": "https://leekduck.com/promo-codes/",
+ "updated": "2026-12-08",
+ "codes": [
+  {
+   "code": "ADIDASxPOKEMON",
+   "title_en": "adidas Shoes Avatar Item",
+   "rewards": [
+    "adidas shoes"
+   ],
+   "expires": "2027-01-15T23:59:59-08:00",
+   "first_seen": "2026-12-08"
+  },
+  {
+   "code": "POKEMONGOxCROCSxELECTRIFYING",
+   "title_en": "Pokémon Pikachu Classic Clog Avatar Item",
+   "rewards": [
+    "Pokémon Pikachu Classic Clog"
+   ],
+   "expires": "2027-12-31T23:59:59-08:00",
+   "first_seen": "2026-12-08"
+  },
+  {
+   "code": "POKEMONGOxCROCSxENCHANTING",
+   "title_en": "Pokémon Gengar Classic Clog Avatar Item",
+   "rewards": [
+    "Pokémon Gengar Classic Clog"
+   ],
+   "expires": "2027-12-31T23:59:59-08:00",
+   "first_seen": "2026-12-08"
+  },
+  {
+   "code": "POKEMONGOxCROCSxMELODY",
+   "title_en": "Pokémon Jigglypuff Classic Platform Clog Avatar Item",
+   "rewards": [
+    "Pokémon Jigglypuff Classic Platform Clog"
+   ],
+   "expires": "2027-12-31T23:59:59-08:00",
+   "first_seen": "2026-12-08"
+  }
+ ]
+}

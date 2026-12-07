@@ -121,8 +121,10 @@ TYPE_DEF = {
     "steel":    (["fire", "fighting", "ground"], ["normal", "grass", "ice", "flying", "psychic", "bug", "rock", "dragon", "steel", "fairy"], ["poison"]),
     "fairy":    (["poison", "steel"], ["fighting", "bug", "dark"], ["dragon"]),
 }
-WEATHER_ZH = {"clear": "晴朗", "rain": "下雨", "partlycloudy": "多雲", "cloudy": "陰天",
-              "windy": "刮風", "snow": "下雪", "fog": "濃霧"}
+# 遊戲內的官方繁中天氣名稱（pogo_assets Texts/Latest APK 的 weather_*：sunny 出太陽／clear 晴天同一組，用「晴天」）。
+# 屬性對應取自 GAME_MASTER 的 weatherAffinities。
+WEATHER_ZH = {"clear": "晴天", "rain": "雨天", "partlycloudy": "多雲", "cloudy": "陰天",
+              "windy": "強風", "snow": "下雪", "fog": "起霧"}
 TYPE_WEATHER = {"grass": "clear", "fire": "clear", "ground": "clear", "water": "rain", "electric": "rain",
                 "bug": "rain", "normal": "partlycloudy", "rock": "partlycloudy", "fairy": "cloudy",
                 "fighting": "cloudy", "poison": "cloudy", "dragon": "windy", "flying": "windy",
@@ -225,7 +227,7 @@ def auto_enrich(name, p):
         wnote = f"用 <strong>{prim}</strong>系招式打 {name} 效果最好；牠怕 {wlist}{dbl}，對 {rlist} 則有抗性。"
     ws = weathers_of(types)
     if ws:
-        wnote += f" 天氣為 <strong>{ws}</strong> 時，{name} 的招式會加成、被捕捉時 CP 也較高。"
+        wnote += f" 天氣為 <strong>{ws}</strong> 時，{type_line} 屬性獲得天氣優勢：同屬性的招式威力提升，團體戰捕捉時的等級也較高（Lv25）。"
 
     atk, dfe, sta = p["atk"], p["def"], p["sta"]
     if atk >= dfe and atk >= sta:
@@ -258,7 +260,7 @@ def auto_enrich(name, p):
     return {
         "slug": slug, "types": types_disp, "type_line": type_line, "grad": grad, "lead": lead,
         "weak": weak or [("—", "", False)], "resist": resist or [("—", "")],
-        "type_note": wnote or "屬性相剋資料不足。", "role": role,
+        "type_note": wnote or "屬性相剋資料不足。", "role": role, "weather": ws,
         "moves": moves, "leagues": leagues, "league_note": league_note,
     }
 
@@ -269,12 +271,13 @@ MANUAL_ENRICH = {
         "types": [("龍", TYPE_COLOR["dragon"]), ("飛行", TYPE_COLOR["flying"])],
         "grad": f"linear-gradient(140deg,{TYPE_COLOR['dragon']},{TYPE_COLOR['flying']})",
         "type_line": "龍／飛行",
+        "weather": "強風",
         "lead": ("烈空坐（#384）是<strong>龍／飛行</strong>屬性的傳說寶可夢，基礎數值 攻擊 <strong>284</strong>／防禦 170／耐力 213"
                  " —— 以全遊戲數一數二的攻擊力，牠是典型的<strong>高攻低防「玻璃大砲」</strong>，主要價值在團體戰的龍系爆發輸出。"),
         "weak": [("冰", "×2.56", True), ("岩石", "×1.6", False), ("龍", "×1.6", False), ("妖精", "×1.6", False)],
         "resist": [("地面", "免疫 ×0.39"), ("草", "×0.39"), ("火", "×0.63"), ("水", "×0.63"), ("格鬥", "×0.63"), ("蟲", "×0.63")],
         "type_note": ("龍／飛行的組合最怕冰系 —— 兩種屬性都被冰剋，形成雙重弱點。用<strong>冰系</strong>招式打烈空坐傷害最高；"
-                      "帶牠出戰時要避開對方的冰、岩石與妖精。天氣為<strong>刮風</strong>時，牠的龍系與飛行系招式都會加成，野外遇到時 CP 也較高。"),
+                      "帶牠出戰時要避開對方的冰、岩石與妖精。天氣為<strong>強風</strong>時，牠的龍系與飛行系招式都會加成，團體戰捕捉時的等級也較高（Lv25）。"),
         "role": ("烈空坐是<strong>五星傳說團體戰頭目</strong>，可捕獲、有異色（閃光）版本。憑 284 攻擊，牠是最強的龍系攻擊手之一，"
                  "適合在團體戰面對其他龍系對手（如快龍、暴飛龍、烈咬陸鯊）時打出高輸出；但防禦僅 170，續戰力偏低，屬於秒傷取向的玻璃大砲。"),
         "moves": [("團體戰輸出", "龍尾 ＋ <b>畫龍點睛</b>（招牌絕招，龍系爆發最高）"),
@@ -657,9 +660,13 @@ def build(name):
     fake_lv = [lv for lv in (40, 50, BB) if hp_iv(p, lv, 14) == hp_iv(p, lv, 15)]
     fake_note = (f"偽百：練到 {'、'.join(f'Lv{lv}' for lv in fake_lv)} 時，15/15/14 的 HP 跟 100% 一樣，數值完全相同。" if fake_lv
                  else "偽百：沒有。練到 Lv40、Lv50、Lv51 時，15/15/14 的 HP 都比 100% 少 1。")
-    title = f"{name} IV100 CP 速查｜Lv1-50 全等級 CP 表｜Pokémon Go 工具箱"
+    # 標題同時涵蓋「名稱 iv100」與「名稱 iv」兩種搜尋：
+    # 只寫「IV100」時，搜「名稱 iv」（想看個體值表的人）常常找不到這頁 —— GSC 統計約一半的寶可夢是這樣。
+    # 「IV100」留在最前面（主要流量來源），另外加上單獨的「IV」與「個體值」。
+    # ⚠ 與 index.html head 腳本、js/cp-checker.js 的 syncMonUrlSeo（?mon= 頁）用同一套字串
+    title = f"{name} IV100 CP・IV 個體值對照表｜Lv1-50 CP 表｜Pokémon Go 工具箱"
     desc = (f"{name}（#{pid}，{e['type_line']}）IV 100% CP：田野調查 Lv15 {cp15}、團體戰 Lv20 {cp20}、"
-            f"天氣加成 Lv25 {cp25}；含 CP 反查 IV、Lv1～50 全等級 CP 表、屬性剋制、推薦招式與 PvP 聯盟定位。")
+            f"天氣加成 Lv25 {cp25}{'（' + e['weather'] + '）' if e.get('weather') else ''}；含 IV 個體值 CP·HP 對照表、CP 反查 IV、Lv1～50 全等級 CP 表、屬性剋制、推薦招式與 PvP 聯盟定位。")
     c1 = e["types"][0][1] if e["types"] else "#6a5ae0"
     c2 = e["types"][-1][1] if e["types"] else "#4aa3e8"
 
@@ -673,6 +680,9 @@ def build(name):
                  f'<td class="nt">{note}</td></tr>')
 
     iv_table = build_iv_table(p)
+    # 天氣加成：搜「名稱 天氣加成」的人要的就是「哪種天氣」，放在首屏回答
+    wx_note = (f'<p class="hundo-note">☀️ <strong>天氣加成：{esc(e["weather"])}</strong>（{esc(e["type_line"])} 屬性獲得天氣優勢）。'
+               f'在這些天氣下團體戰捕捉的等級是 Lv25，100% 的 CP 為 <strong>{cp25}</strong>。</p>\n    ') if e.get("weather") else ""
     types_html = "".join(f'<span class="type" style="background:{c}">{esc(z)}</span>' for z, c in e["types"])
     weak_html = "".join(f'<span class="chip wk{" dbl" if d else ""}">{esc(t)} <em>{esc(m)}</em></span>'
                         for t, m, d in e["weak"])
@@ -729,7 +739,7 @@ def build(name):
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Pokémon Go 工具箱">
-<meta property="og:title" content="{esc(name)} IV100 CP 查詢｜Lv1-50 全等級 CP 表">
+<meta property="og:title" content="{esc(name)} IV100 CP・IV 個體值對照表｜Lv1-50 CP 表">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{url}">
 <meta property="og:image" content="{esc(p['imageUrl'])}">
@@ -755,17 +765,18 @@ def build(name):
       <img class="sprite" src="{esc(p['imageUrl'])}" alt="{esc(name)}" width="120" height="120">
       <div class="hero-txt">
         <div class="dexno">#{pid}</div>
-        <h1>{esc(name)} IV100 CP</h1>
+        <h1>{esc(name)} IV100 CP・IV 對照表</h1>
         <div class="types">{types_html}</div>
       </div>
     </div>{family_strip(name, "切換形態・進化", lambda n: n, mon_url, "Lv")}
     <div class="h-grid">
       <div class="h-tile"><span class="h-lab">🔬 田野調查</span><b>{cp15}</b><span class="h-lv">Lv15</span></div>
       <div class="h-tile main"><span class="h-lab">⚔️ 團體戰・孵蛋</span><b>{cp20}</b><span class="h-lv">Lv20</span></div>
-      <div class="h-tile"><span class="h-lab">☀️ 天氣加成</span><b>{cp25}</b><span class="h-lv">Lv25</span></div>
+      <div class="h-tile"><span class="h-lab">☀️ 天氣加成</span><b>{cp25}</b><span class="h-lv">Lv25{'・' + esc(e['weather']) if e.get('weather') else ''}</span></div>
     </div>
     <p class="hundo-note">以上是 <strong>IV 100%（15/15/15）</strong>時的 CP。在田野調查（Lv15）、團體戰或孵蛋（Lv20）、天氣加成團體戰（Lv25）抓到時，CP 正好是上面的數字，幾乎可以確定是 100% 個體；其他情況或想確認，請用下面的「CP 反查 IV」。</p>
-    <p class="hundo-note">{fake_note}<a href="../../fake-hundo/">什麼是偽百？</a></p>
+    {wx_note}<p class="hundo-note">{fake_note}<a href="../../fake-hundo/">什麼是偽百？</a></p>
+    <p class="hundo-note">不是 100%？看 <a href="#iv-table">IV 個體值對照表</a>（高 IV 組合的 CP 與 HP），或用 <a href="#rev">CP 反查 IV</a>。</p>
     <div class="chips">
       <span class="pill">最大 CP <b>Lv40 {cp40}</b></span><span class="pill"><b>Lv50 {cp50}</b></span><span class="pill"><b>Lv51 {cp51}</b></span>
       <span class="pill">攻 <b>{p['atk']}</b> · 防 <b>{p['def']}</b> · 耐 <b>{p['sta']}</b></span>
@@ -785,8 +796,8 @@ def build(name):
     <div id="rvOut" aria-live="polite"></div>
   </section>
 
-  <section class="card">
-    <h2>{esc(name)} 高 IV CP·HP 對照表</h2>
+  <section class="card" id="iv-table">
+    <h2>{esc(name)} IV 個體值對照表（CP·HP）</h2>
     <p class="sub">IV 總和最高的 35 種組合（IV% ≥ 91.1%），以及各自在 Lv15／20／25／40 的 CP 與 HP。攻／防／耐為個體值（0～15）。</p>
     <div class="tbl-wrap">{iv_table}</div>
     <div class="iv-legend">

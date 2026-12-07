@@ -90,10 +90,10 @@
         // mon 參數本身就是寶可夢名稱，不必等資料檔就能組出來；
         // cp-checker.js 之後會再用查得到的正式名稱補完（處理改名前的舊連結）。
         if (tab === 'cp-checker-app' && mon) {
-            document.title = mon + ' IV100 CP 速查｜Lv1-50 全等級 CP 表｜Pokémon Go 工具箱';
+            document.title = mon + ' IV100 CP・IV 個體值對照表｜Lv1-50 CP 表｜Pokémon Go 工具箱';
             set('meta[name="description"]', 'content',
-                mon + ' 的 IV 100% CP 速查與 Lv1～50 全等級 CP 對照表：查看 ' + mon
-                + ' 在 15、20、25 等的滿 IV CP，以及每個等級的 CP 上下限（100% / 0% IV），'
+                mon + ' 的 IV 100% CP 速查、IV 個體值 CP·HP 對照表與 Lv1～50 全等級 CP 表：查看 ' + mon
+                + ' 在 15、20、25 等的滿 IV CP、高 IV 組合的 CP 與 HP，以及每個等級的 CP 上下限（100% / 0% IV），'
                 + '快速判斷團體戰捕捉與研究獎勵是否值得。');
         }
 

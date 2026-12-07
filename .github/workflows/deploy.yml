@@ -74,6 +74,9 @@ jobs:
           # refresh_cp_data 之後，用的是剛更新的排名與名稱。排名沒變就不改日期（data/pvp_league_state.json）。
           # 這頁壞掉不該擋住整個部署與資料更新，所以失敗只留警告。
           python scripts/build_pvp_league.py || echo "::warning::build_pvp_league.py 失敗，聯盟排名頁維持上一版"
+          # 兌換碼頁（/promo-codes/）：抓 LeekDuck 的代碼清單 → data/promo_codes.json → 重產頁面。
+          # 抓不到時沿用上一次的資料；失敗也只留警告，不擋部署。
+          python scripts/scrape_promo_codes.py || echo "::warning::scrape_promo_codes.py 失敗，兌換碼頁維持上一版"
       # ================================================================
 
       # 步驟 4: 從 Secret 建立 config.js 檔案
@@ -130,7 +133,8 @@ jobs:
           # 「狀態說沒變、sitemap 卻是舊日期」這種對不上的情況，很難查。
           # 聯盟排名頁（pvp-ranker/*-league/）與 sitemap.xml（只有那三個網址的 lastmod 會被改）也一起回寫。
           # （git add 的路徑不存在會整個失敗，所以用一定存在的 pvp-ranker/。）
-          git add data/ sitemap-cp.xml sitemap.xml pvp-ranker/
+          # 兌換碼頁 promo-codes/ 也回寫（內容只在代碼清單變動或有代碼過期時才會變）
+          git add data/ sitemap-cp.xml sitemap.xml pvp-ranker/ promo-codes/
           # 沒有變更就直接結束
           if git diff --staged --quiet; then
             echo "No data changes to commit."

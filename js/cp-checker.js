@@ -329,7 +329,7 @@ export function initializeCpChecker() {
                   <span class="mm-chip rs">蟲 <em>×0.63</em></span>
                 </div>
               </div>
-              <p class="mon-detail-note">天氣為<strong>刮風</strong>時，烈空坐的龍系與飛行系招式都會得到加成，野外遇到時 CP 也較高。</p>
+              <p class="mon-detail-note">天氣為<strong>強風</strong>時，烈空坐的龍系與飛行系招式都會得到加成，團體戰捕捉時的等級也較高（Lv25）。</p>
 
               <h2>烈空坐 角色定位與推薦招式</h2>
               <p class="mon-detail-lead">以 284 的基礎攻擊，烈空坐是遊戲中最強的龍系攻擊手之一，屬於典型的
@@ -458,8 +458,8 @@ export function initializeCpChecker() {
                   + `<td class="lv-note">${note}</td></tr>`;
         }
         box.innerHTML = pvpAnalysisHtml(p) + `
-            <section class="iv-table-block">
-              <h2>${p.name} 高 IV CP·HP 對照表（IV 100%～91.1%）</h2>
+            <section class="iv-table-block" id="iv-table">
+              <h2>${p.name} IV 個體值對照表（CP·HP，IV 100%～91.1%）</h2>
               <p class="lv-table-intro">
                 ${p.name} IV 總和最高的 35 種組合（IV% ≥ 91.1%），以及各自在 L15／L20／L25／L40 的 CP 與 HP。
                 攻／防／耐為個體值（0～15）。
@@ -529,13 +529,14 @@ export function initializeCpChecker() {
         if (q) {
             const mon = findMon(q);
             const name = mon ? mon.name : q;
-            document.title = name + ' IV100 CP 速查｜Lv1-50 全等級 CP 表｜Pokémon Go 工具箱';
+            // 與 index.html head 腳本、scripts/build_cp_static.py 同一套字串（標題同時涵蓋「iv100」與「iv」搜尋）
+            document.title = name + ' IV100 CP・IV 個體值對照表｜Lv1-50 CP 表｜Pokémon Go 工具箱';
             if (descTag) descTag.setAttribute('content',
-                name + ' 的 IV 100% CP 速查與 Lv1～50 全等級 CP 對照表：查看 ' + name
-                + ' 在 15、20、25 等的滿 IV CP，以及每個等級的 CP 上下限（100% / 0% IV），快速判斷團體戰捕捉與研究獎勵是否值得。');
+                name + ' 的 IV 100% CP 速查、IV 個體值 CP·HP 對照表與 Lv1～50 全等級 CP 表：查看 ' + name
+                + ' 在 15、20、25 等的滿 IV CP、高 IV 組合的 CP 與 HP，以及每個等級的 CP 上下限（100% / 0% IV），快速判斷團體戰捕捉與研究獎勵是否值得。');
             if (canonical) canonical.setAttribute('href',
                 location.origin + monHref(q));   // 用同一個編碼規則，才跟 sitemap 完全一致
-            if (h1) h1.textContent = name + ' IV100 CP 查詢';
+            if (h1) h1.textContent = name + ' IV100 CP・IV 對照表';
         } else {
             if (h1) h1.textContent = 'IV100 CP 查詢';
             // 清空 → 還原通用 SEO

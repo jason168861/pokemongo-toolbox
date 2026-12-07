@@ -386,8 +386,27 @@ def build_page(t, lang, T, pool):
     url = f"{ORIGIN}/{lang}/cp/{slug}/"
     cp15, cp20, cp25 = B.cp_at(p, 15, 15), B.cp_at(p, 20, 15), B.cp_at(p, 25, 15)
     cp40, cp50, cp51 = B.cp_at(p, 40, 15), B.cp_at(p, 50, 15), B.cp_at(p, B.BB, 15)
-    fmt = dict(name=name, dex=p["id"], types=e["types_txt"], cp15=cp15, cp20=cp20, cp25=cp25)
-    title, desc, og_title = S["title"].format(**fmt), S["desc"].format(**fmt), S["og_title"].format(**fmt)
+    # 標題用的名稱：預設型態（slug 沒有底線，例如 zamazenta = れきせんのゆうしゃ）拿掉括號裡的型態名。
+    # 大家搜的是「ザマゼンタ 個体値100」，括號佔掉標題最前面、在搜尋結果裡又會被截斷。
+    # 地區型態、其他型態（slug 有底線）照舊保留，H1 也照舊用完整名稱。
+    tname = re.split(r"[（(]", name)[0].strip() if "_" not in slug else name
+    fmt = dict(name=tname, dex=p["id"], types=e["types_txt"], cp15=cp15, cp20=cp20, cp25=cp25)
+    # 実質100（＝偽百）：練滿時 15/15/14 的 HP 與 100% 相同。目前只有日文有這個常用說法
+    fake_lv = [lv for lv in (40, 50, B.BB) if B.hp_iv(p, lv, 14) == B.hp_iv(p, lv, 15)]
+    title = (S["title_fake"] if fake_lv and S.get("title_fake") else S["title"]).format(**fmt)
+    desc = S["desc"].format(**fmt) + S.get("desc_fake", "")
+    og_title = S["og_title"].format(**fmt)
+    fake_html = ""
+    if S.get("fake_yes"):
+        fake_html = '\n    <p class="hundo-note">' + (S["fake_yes"].format(lvs=S["sep"].join(f"{S['lv']}{lv}" for lv in fake_lv))
+                                                     if fake_lv else S["fake_no"]) + "</p>"
+    # 天氣加成：哪些天氣（官方文字），放在 Lv25 那格
+    wx = []
+    for x in e["type_ids"]:
+        w = B.TYPE_WEATHER.get(x)
+        if w and T["weather"][w] not in wx:
+            wx.append(T["weather"][w])
+    wx_txt = (S["sep"] if lang == "ja" else ", ").join(wx)
     c1 = e["types"][0][1] if e["types"] else "#6a5ae0"
     c2 = e["types"][-1][1] if e["types"] else "#4aa3e8"
     keys = {15: S["key15"], 20: S["key20"], 25: S["key25"]}
@@ -483,9 +502,9 @@ def build_page(t, lang, T, pool):
     <div class="h-grid">
       <div class="h-tile"><span class="h-lab">{esc(S['t15'])}</span><b>{cp15}</b><span class="h-lv">{S['lv']}15</span></div>
       <div class="h-tile main"><span class="h-lab">{esc(S['t20'])}</span><b>{cp20}</b><span class="h-lv">{S['lv']}20</span></div>
-      <div class="h-tile"><span class="h-lab">{esc(S['t25'])}</span><b>{cp25}</b><span class="h-lv">{S['lv']}25</span></div>
+      <div class="h-tile"><span class="h-lab">{esc(S['t25'])}</span><b>{cp25}</b><span class="h-lv">{S['lv']}25{' · ' + esc(wx_txt) if wx_txt else ''}</span></div>
     </div>
-    <p class="hundo-note">{S['hundo_note']}</p>
+    <p class="hundo-note">{S['hundo_note']}</p>{fake_html}
     <div class="chips">
       <span class="pill">{esc(S['pill_max'])} <b>{S['lv']}40 {cp40}</b></span><span class="pill"><b>{S['lv']}50 {cp50}</b></span><span class="pill"><b>{S['lv']}51 {cp51}</b></span>
       <span class="pill">{S['stats_pill'].format(a=p['atk'], d=p['def'], s=p['sta'])}</span>
