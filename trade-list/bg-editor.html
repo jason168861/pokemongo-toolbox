@@ -129,6 +129,11 @@ header .sp{flex:1}
 .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
 .empty{padding:60px 20px;text-align:center;color:var(--mut)}
 .empty b{display:block;font-size:16px;color:var(--ink);margin-bottom:6px}
+/* 搜尋 0 筆時「你是不是要找…」 */
+.sugg{margin-top:-44px;padding:0 20px 40px;text-align:center;color:var(--mut);font-weight:600}
+.sugg button span{margin-left:6px;opacity:.7;font-weight:600;font-size:.85em}
+.sugg button{margin:4px 3px;padding:3px 12px;border:1px solid var(--brand);border-radius:999px;background:transparent;color:var(--brand);font:inherit;font-weight:800;cursor:pointer}
+.sugg button:hover{background:var(--brand);color:#fff}
 
 /* 卡片資料 */
 .chead{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;padding:16px}
@@ -502,6 +507,7 @@ const IMGDIR='assets/img/';
 
 // ---------- 狀態 ----------
 let BG=[], POKE={}, NAMES={}, ALLN={}, ALIAS={}, DUPES={};
+const SUGW=[];   // 「你是不是要找」詞庫的原文：各語言寶可夢名、背卡別名（卡名每次現抓，改了名馬上算數）
 // 寬鬆搜尋：js/zh-search.js 的 searchKey（繁簡、全形半形、去重音、去空白標點）與 searchTokens（空白分詞，每個詞都要對中）。
 // 跟交易清單、/backgrounds/ 同一套 —— 「gofest2026」「go fest 2026」都對得到。沒載到就退回小寫比對
 const SK=s=>window.searchKey?window.searchKey(s):String(s==null?'':s).toLowerCase();
@@ -570,8 +576,11 @@ async function boot(){
   if(!bg||!poke){ $('#state').textContent='✗ 讀不到 data/，請用 python preview.py 開這一頁'; return; }
   // 沒有圖片網址的卡（來源只列了寶可夢、沒給圖）也要列出來：網站上還是會顯示它，編輯器得能補圖、刪除或合併
   BG=bg; POKE=poke; NAMES=ns[0]||{};
-  for(const m of ns) for(const d in m) ALLN[d]=((ALLN[d]||'')+'|'+m[d]);
+  for(const m of ns) for(const d in m){ ALLN[d]=((ALLN[d]||'')+'|'+m[d]); SUGW.push(m[d]); }
   for(const d in ALLN) ALLN[d]=ALLN[d].split('|').map(SK).join('|');
+  // 拼音、羅馬字、韓文初聲：不進一般搜尋，只在 0 筆時拿來猜（打 pikaqiu 建議「皮卡丘」）
+  Promise.all(['zh-py','ja-ro','ko-cho'].map(l=>jget('data/names/'+l+'.json',{}))).then(ms=>{
+    for(const m of ms) for(const d in m) if(NAMES[d]) SUGW.push({s:m[d], show:NAMES[d]}); });
   const f=await jget(FILE,null);
   if(f){ META={version:f.version||1,note:f.note||''};
     OPS=(f.ops||[]).filter(o=>o&&o.card).map(o=>o.key?{...o,key:normKey(o.key)}:o);
@@ -581,6 +590,7 @@ async function boot(){
   for(const g of ((dp&&dp.groups)||[])) for(const n of g) DUPES[n]=g.filter(x=>x!==n);
   const al=await jget('data/aliases.json',null);
   for(const e of ((al&&al.entries)||[])){ if(e.kind!=='bg') continue;
+    SUGW.push(...(e.terms||[]).map(String));
     const t=(e.terms||[]).map(s=>SK(s)).join('|');
     for(const k of (e.targets||[])) ALIAS[k]=(ALIAS[k]?ALIAS[k]+'|':'')+t; }
   if(!/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)) showBanner('這一頁不是由 <code>preview.py</code> 提供的，「儲存」只能下載檔案。');
@@ -887,12 +897,20 @@ function cardItem(b){
     <div class="side"><span>${cnt} 隻</span><span>${hid?`<span class="mini r" title="${esc(redirOf(n)?'轉到 '+titleOf(redirOf(n)):'沒有轉址')}">${hid.op==='mergeCard'?'已合併':'已刪除'}${redirOf(n)?' →':''}</span>`:''}${
       !cnt&&!hid?'<span class="mini w">空</span>':''}${ed&&!hid?'<span class="dot" title="已修改"></span>':''}</span></div></div>`;
 }
+// 搜尋 0 筆時「你是不是要找…」（跟交易清單、/backgrounds/ 同一支 searchSuggest）。回傳按鈕 HTML，沒得猜就空字串
+function sugHtml(q,flt,again){
+  if(!window.searchSuggest||!SQ(q).length||visibleCards(flt,q).length) return '';   // 有結果（只是被別的篩選藏掉）就不猜
+  const v=SUGW.slice(); for(const b of BG){ const f=cardFields(b.image_name); v.push(f.name,f.zh,b.name,b.aka); }
+  const rs=window.searchSuggest(q,v,s=>{ const l=visibleCards(flt,s); return {n:l.length, id:l.length?l.length+'|'+l[0].image_name+'|'+l[l.length-1].image_name:''}; },again)||[];   // id：結果一樣的建議只留一個   // again：中文同音字表載好後重畫一次，同音的會排到前面
+  return rs.length?`<div class="sugg">你是不是要找：${rs.map(r=>`<button type="button" data-sug="${esc(r.q)}">${esc(r.q)}<span>${r.n} 張</span></button>`).join('')}</div>`:'';
+}
 function renderNav(){
   const list=visibleCards(), box=$('#nav'), keep=box.scrollTop;
   const drag=canDrag();
   $('#navhint').textContent=drag?'依日期新→舊排列；拖曳 ⋮⋮ 只能調整同一天的卡':'清除搜尋並切回「全部」才能拖曳排序';
   if(FILTER==='hidden'||!list.length){
-    box.innerHTML=list.length?`<div class="yitems nodrag">${list.map(cardItem).join('')}</div>`:'<div class="empty">沒有符合的背卡</div>';
+    box.innerHTML=list.length?`<div class="yitems nodrag">${list.map(cardItem).join('')}</div>`:'<div class="empty">沒有符合的背卡</div>'+sugHtml($('#cq').value,FILTER,()=>{ if(!visibleCards().length) renderNav(); });
+    box.querySelectorAll('[data-sug]').forEach(sb=>sb.onclick=()=>{ $('#cq').value=sb.dataset.sug; renderNav(); renderFilters(); });
   } else {
     box.innerHTML=groupCards(list).map(g=>`<div class="ygroup${COLLAPSED.has(g.id)?' closed':''}" data-g="${g.id}">
       <div class="yhead"><span class="tw">▼</span>${esc(g.label)}<span class="n">${g.items.length} 張</span></div>
@@ -1068,10 +1086,11 @@ function renderBoard(){
           <div class="t"><input data-f="name" class="${f.name!==(b.name||'')?'chg':''}" value="${esc(f.name)}" placeholder="${esc(b.name||'英文名稱')}" title="英文名稱${f.name!==(b.name||'')?'（已改名，來源是「'+esc(b.name||'空')+'」，清空 = 還原）':''} · ${esc(n)}">
             <input data-f="zh" value="${esc(f.zh)}" placeholder="中文名稱">
             ${dateSelHtml(pend?PEND.get(n):(dok?f.date:''),true)}
-            <div class="dact"><button class="btn sm pri" data-a="ok">✓ 確定</button><button class="btn sm" data-a="no" title="改回原本的日期">✕</button></div></div></div>`; }).join('')}</div></section>`).join('')||'<div class="empty">沒有符合的背卡 🎉</div>'}</div>`;
+            <div class="dact"><button class="btn sm pri" data-a="ok">✓ 確定</button><button class="btn sm" data-a="no" title="改回原本的日期">✕</button></div></div></div>`; }).join('')}</div></section>`).join('')||'<div class="empty">沒有符合的背卡 🎉</div>'+sugHtml(BQ,'all',()=>keepScroll(renderBoard))}</div>`;
   $$('#boardSeg button').forEach(b=>{ b.classList.toggle('on',b.dataset.b===BOARDF); b.onclick=()=>{ BOARDF=b.dataset.b; renderBoard(); }; });
   // 搜尋：打字停一下才重畫；中文輸入法選字中（composing）不重畫，不然字會被吃掉。重畫後游標放回原位。
   const bq=$('#bq');
+  document.querySelectorAll('.board [data-sug]').forEach(sgb=>sgb.onclick=()=>{ BQ=sgb.dataset.sug; renderBoard(); });
   const runQ=()=>{ const v=bq.value.trim(); if(v===BQ) return; BQ=v;
     const pos=bq.selectionStart; keepScroll(renderBoard);
     const nq=$('#bq'); nq.focus(); try{ nq.setSelectionRange(pos,pos); }catch(_){} };

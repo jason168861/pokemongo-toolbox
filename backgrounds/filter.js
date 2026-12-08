@@ -38,16 +38,22 @@
     // 背卡名稱、背卡別名、寶可夢中文名已經在 data-q 裡；其他語言的名稱檔合計約 140KB，
     // 第一次點搜尋框才載。載好之前先用中文比對，載好後如果框裡有字就自動重跑一次。
     var DATA = '../trade-list/data/';
-    var DEXQ = null, FORMQ = {}, loadingQ = false;
+    var DEXQ = null, FORMQ = {}, loadingQ = false, VOCX = [];   // VOCX：載入的各語言名稱與別名原文，給「你是不是要找」當詞庫
     function loadSearch() {
         if (DEXQ || loadingQ || !window.fetch || !window.Promise) return;
         loadingQ = true;
         var get = function (u) { return fetch(u).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; }); };
         var langs = ['zh', 'en', 'ja', 'ko', 'fr', 'de', 'es'];
-        Promise.all(langs.map(function (l) { return get(DATA + 'names/' + l + '.json'); }).concat([get(DATA + 'aliases.json')])).then(function (res) {
-            var al = res.pop(), idx = {}, d;
-            res.forEach(function (m) { if (m) for (var k in m) (idx[k] = idx[k] || []).push(m[k]); });
+        // 中文拼音（pikaqiu）、日文羅馬字（fushigidane）、韓文初聲（ㅍㅋㅊ）：不進一般搜尋，只在 0 筆時拿來猜，建議顯示中文名
+        var alts = ['zh-py', 'ja-ro', 'ko-cho'];
+        Promise.all(langs.concat(alts).map(function (l) { return get(DATA + 'names/' + l + '.json'); }).concat([get(DATA + 'aliases.json')])).then(function (res) {
+            var al = res.pop(), idx = {}, d, zh = res[0] || {};
+            res.splice(langs.length).forEach(function (m) {
+                if (m) for (var k in m) if (zh[k]) VOCX.push({ s: m[k], show: zh[k] });
+            });
+            res.forEach(function (m) { if (m) for (var k in m) { (idx[k] = idx[k] || []).push(m[k]); VOCX.push(m[k]); } });
             ((al && al.entries) || []).forEach(function (e) {
+                VOCX.push.apply(VOCX, e.terms || []);
                 var terms = (e.terms || []).join('|');
                 if (!terms) return;
                 (e.targets || []).forEach(function (t) {
@@ -60,6 +66,7 @@
             for (d in idx) out[d] = norm(idx[d].join('|'));
             DEXQ = out;
             loadingQ = false;
+            VOC = null;   // 詞庫重建，把剛載好的名稱加進去
             if (mons) mons.forEach(function (m) { m.n = monQ(m); });
             if (q.value.trim()) apply();
         });
@@ -180,6 +187,59 @@
         return list;
     }
 
+    // ---- 搜尋 0 筆時：「你是不是要找…」（js/zh-search.js 的 searchSuggest；詞庫是頁面上的卡名、寶可夢名與載入的名稱、別名） ----
+    var VOC = null;
+    function vocab() {
+        if (VOC) return VOC;
+        VOC = VOCX.slice();
+        cards.forEach(function (c) {
+            VOC.push(c._title, c._en);
+            monsOf(c).forEach(function (x) { VOC.push(x.t); });
+        });
+        return VOC;
+    }
+    function countFor(str) {   // 這個查詢在目前的檢視與篩選下會有幾筆（跟 apply 同一套條件）
+        // 回傳筆數與結果特徵（第一筆、最後一筆）：結果一模一樣的建議只留一個（Pikachu / pikaqiu 都是皮卡丘）
+        var ts = tokens(str), n = 0, a = -1, z = -1;
+        if (view === 'bg') cards.forEach(function (c, i) { if (okMode(c) && ts.every(function (t) { return cardHit(c, t); })) { n++; if (a < 0) a = i; z = i; } });
+        else mons.forEach(function (m, i) {
+            if (ts.every(function (t) { return t.charAt(0) === '#' ? String(m.dex) === t.slice(1) : (m.n.indexOf(t) !== -1 || String(m.dex) === t); })
+                && m.bgs.some(function (x) { return okMode(x.card, x.shiny); })) { n++; if (a < 0) a = i; z = i; }
+        });
+        return { n: n, id: n + '|' + a + '|' + z };
+    }
+    var sugEl = document.createElement('p');
+    sugEl.className = 'suggest'; sugEl.hidden = true;
+    emptyEl.parentNode.insertBefore(sugEl, emptyEl.nextSibling);   // 放在「找不到符合的結果」下面
+    var sugT;
+    function suggest(show) {
+        clearTimeout(sugT);
+        if (!show || !window.searchSuggest) { sugEl.hidden = true; return; }
+        var q0 = q.value;
+        function run() {
+            if (q.value !== q0) return;
+            // 最多 3 個（例：小火碼 → 小火馬、小火龍）；中文同音字表還在載入的話，載好會再跑一次 run，同音的會排到前面
+            var rs = window.searchSuggest(q0, vocab(), countFor, run) || [];
+            sugEl.hidden = !rs.length;
+            if (!rs.length) return;
+            sugEl.textContent = '你是不是要找：';
+            rs.forEach(function (r) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = r.q;
+                var n = document.createElement('span');
+                n.textContent = r.n + (view === 'bg' ? ' 張' : ' 種');
+                b.appendChild(n);
+                b.addEventListener('click', function () {
+                    q.value = r.q; apply(); q.focus();
+                    if (window.track) window.track('search_suggest', { where: view === 'bg' ? 'bgindex' : 'bgindex_mon' });
+                });
+                sugEl.appendChild(b);
+            });
+        }
+        sugT = setTimeout(run, 250);   // 停手一下才猜（猜要掃整個詞庫，邊打邊算浪費）
+    }
+
     function apply() {
         var terms = tokens(q.value);
         var shown = 0;
@@ -215,6 +275,7 @@
             countEl.textContent = shown === mons.length ? '共 ' + mons.length + ' 種寶可夢（含造型）' : '符合 ' + shown + ' 種・全部 ' + mons.length + ' 種寶可夢';
         }
         emptyEl.hidden = shown !== 0;
+        suggest(shown === 0 && terms.length > 0 && !loadingQ);   // 名稱還在載入時不猜（載好會自動重跑）
         // 搜尋不到東西才回報,而且要等使用者停手（見 js/analytics.js）；兩種檢視分開記
         // 其他語言的名稱還在載入時不回報（不然英文名都會被記成「搜不到」）
         if (window.trackNoResult && !(terms.length && loadingQ)) window.trackNoResult(view === 'bg' ? 'bgindex' : 'bgindex_mon', q.value, shown);

@@ -590,3 +590,12 @@ html.sheet-lock { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+
+/* 搜尋 0 筆時的「你是不是要找…」（filter.js 產生） */
+.suggest { text-align: center; margin: -36px 0 48px; font-weight: 650; color: var(--ink-2); }
+.suggest button {
+    margin: 4px 3px; padding: 4px 12px; border: 1px solid var(--brand); border-radius: 999px;
+    background: var(--card); color: var(--brand); font: inherit; font-weight: 800; cursor: pointer;
+}
+.suggest button:hover { background: var(--brand); color: #fff; }
+.suggest button span { margin-left: 6px; opacity: .7; font-weight: 600; font-size: .85em; }
