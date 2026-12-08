@@ -177,6 +177,18 @@
                font-size:15px;font-weight:800;text-decoration:none}
   .saveSupport:hover{filter:brightness(.95)}
   .saveHint{margin:0 0 12px;font-size:13.5px;line-height:1.55;color:var(--mut)}
+  /* App 內建瀏覽器（Threads、IG、FB、LINE…）提示：這些 App 的瀏覽器多半不能下載、也不能分享檔案 */
+  #iabMask{position:fixed;inset:0;z-index:465;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(6,8,18,.72)}
+  #iabMask.on{display:flex}
+  .iabWarn{margin:0 0 4px;padding:10px 12px;border-radius:10px;font-size:13.5px;line-height:1.55;
+           background:rgba(255,170,0,.12);border:1px solid rgba(255,170,0,.5);color:var(--fg)}
+  .saveCard .btn.wait{opacity:.6;pointer-events:none}
+  .saveCard [hidden]{display:none!important}   /* .saveCard .btn 設了 display:block，會蓋過 hidden */
+  .iabSteps{margin-top:10px;font-size:13.5px;line-height:1.6;color:var(--fg)}
+  .iabSteps p{margin:0 0 8px}
+  .iabUrl{display:flex;gap:6px}
+  .iabUrl input{flex:1;min-width:0;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--cellbg);color:var(--fg);font-size:13px}
+  .iabUrl button{flex:none;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--fg);font-size:13px}
   /* 自由搭配:wiki 沒收錄的「寶可夢 × 背卡」組合,讓使用者自己疊出來 */
   /* 按鈕用真實道具圖取代表情符號 */
   #stkAdd{display:inline-flex;align-items:center;gap:6px}
@@ -1326,7 +1338,10 @@
   <div class="saveCard">
     <b id="saveTitle">圖片已產生</b>
     <p class="saveHint" id="saveHint">「儲存到照片」會直接存進相簿；「下載檔案」則存到「檔案」App。</p>
+    <p class="iabWarn" id="saveIab" hidden></p>
     <div class="saveMeta" id="saveMeta"></div>
+    <a class="btn" id="saveIabOpen" role="button" hidden></a>
+    <div class="iabSteps" id="saveIabSteps" hidden></div>
     <button class="btn" id="saveToPhotos">📲 儲存到照片</button>
     <button class="btn g" id="saveDl">⬇ 下載檔案</button>
     <div class="saveSup">
@@ -1334,6 +1349,17 @@
       <a class="saveSupport" id="saveSupport" href="https://buymeacoffee.com/pogokit" target="_blank" rel="noopener">☕ 請我喝杯咖啡</a>
     </div>
     <button class="btn g" id="saveClose">完成</button>
+  </div>
+</div>
+<!-- 在 Threads、IG、FB、LINE 等 App 裡點連結開進來的（App 內建瀏覽器）：一開始先提醒改用 Chrome / Safari，
+     免得做完整份清單才發現存不了圖。每個分頁工作階段只跳一次 -->
+<div id="iabMask">
+  <div class="saveCard">
+    <b id="iabTitle"></b>
+    <p class="saveHint" id="iabBody"></p>
+    <a class="btn" id="iabOpen" role="button"></a>
+    <div class="iabSteps" id="iabSteps" hidden></div>
+    <button class="btn g" id="iabStay"></button>
   </div>
 </div>
 
@@ -1786,8 +1812,52 @@ const I18N_G={
      g_sort:'Ordenar por grupo',g_sorted:'Ordenado por grupo',swap_sides:'Invertir',did_you_mean:'Quizás quisiste decir: ',swap_tip:'Invertir Busco y Ofrezco',swapped:'Se invirtieron Busco y Ofrezco',g_layout:'Diseño',g_classic:'Estándar',g_pair:'Por parejas',g_lr:'Lado a lado',g_tb:'Apilado',g_per_side:'Por lado',
      g_want:'Busco',g_have:'Ofrezco',g_any:'A negociar',g_other:'Otros',g_legend:'Mismo color = se intercambian juntos',g_legend_free:'sin marca: a negociar',
      g_need:'Aún no hay grupos: vuelve a la lista, toca «Grupos» abajo, elige un color y toca cartas'}};
+// App 內建瀏覽器提示的字串（同 I18N_ST 的理由）。{app} = App 名稱
+const I18N_IAB={
+ zh:{iab_title:'建議改用瀏覽器開啟',iab_body:'你現在是在{app}內建的瀏覽器裡，這裡通常沒辦法下載圖片。建議先改用 Chrome 或 Safari 開啟再製作清單。',
+     iab_carry:'目前的清單會一起帶過去。',iab_save:'這是{app}內建的瀏覽器，「下載檔案」很可能沒有反應。請改用瀏覽器開啟（清單會一起帶過去），再按一次下載。',
+     iab_open:'🌐 用瀏覽器開啟',iab_wait:'準備連結中…',iab_go_chrome:'👉 前往 Chrome',iab_go:'👉 前往瀏覽器',iab_stay:'繼續在這裡使用',iab_app:'這個 App ',
+     iab_ios:'點畫面右上角或右下角的「⋯」選單，選擇用 Safari（瀏覽器）開啟。也可以複製下面的連結，貼到 Safari 的網址列。',
+     iab_and:'沒有跳到 Chrome 的話：點右上角的「⋮」選單，選擇用瀏覽器開啟；或複製下面的連結，貼到 Chrome 的網址列。',
+     iab_copy:'複製',iab_copied:'已複製',iab_fail:'連結準備失敗，請改用選單開啟。'},
+ en:{iab_title:'Open in your browser',iab_body:"This page is open inside {app}, whose built-in browser usually can't download images. Open this page in Chrome or Safari before making your list.",
+     iab_carry:'Your current list will come along.',iab_save:"This page is open inside {app}, so \"Download file\" probably won't do anything. Open the page in your browser (your list comes along) and download again.",
+     iab_open:'🌐 Open in browser',iab_wait:'Preparing link…',iab_go_chrome:'👉 Go to Chrome',iab_go:'👉 Go to browser',iab_stay:'Stay here',iab_app:'this app',
+     iab_ios:'Tap the "⋯" menu (top or bottom right) and choose to open in Safari / your browser. Or copy the link below and paste it into Safari.',
+     iab_and:'If Chrome didn\'t open: tap the "⋮" menu at the top right and choose to open in your browser, or copy the link below and paste it into Chrome.',
+     iab_copy:'Copy',iab_copied:'Copied',iab_fail:"Couldn't prepare the link. Please use the app's menu to open it in your browser."},
+ ja:{iab_title:'ブラウザで開いてください',iab_body:'いまは{app}の内蔵ブラウザで開いています。ここでは画像を保存できないことが多いので、Chrome か Safari で開いてからリストを作ってください。',
+     iab_carry:'今のリストもそのまま引き継がれます。',iab_save:'{app}の内蔵ブラウザなので、「ファイルをダウンロード」が反応しない可能性があります。ブラウザで開き直して（リストも引き継がれます）、もう一度ダウンロードしてください。',
+     iab_open:'🌐 ブラウザで開く',iab_wait:'リンクを準備中…',iab_go_chrome:'👉 Chrome へ',iab_go:'👉 ブラウザへ',iab_stay:'このまま使う',iab_app:'このアプリ',
+     iab_ios:'画面右上または右下の「⋯」メニューから、Safari（ブラウザ）で開くを選んでください。下のリンクをコピーして Safari に貼り付けても開けます。',
+     iab_and:'Chrome が開かない場合は、右上の「⋮」メニューからブラウザで開くを選ぶか、下のリンクをコピーして Chrome に貼り付けてください。',
+     iab_copy:'コピー',iab_copied:'コピーしました',iab_fail:'リンクを準備できませんでした。アプリのメニューからブラウザで開いてください。'},
+ ko:{iab_title:'브라우저로 열어 주세요',iab_body:'지금 {app} 내장 브라우저로 보고 있어요. 여기서는 이미지를 저장하지 못하는 경우가 많으니 Chrome이나 Safari로 연 뒤 목록을 만들어 주세요.',
+     iab_carry:'지금 목록도 그대로 옮겨집니다.',iab_save:'{app} 내장 브라우저라서 "파일 다운로드"가 동작하지 않을 수 있어요. 브라우저로 다시 열고(목록도 옮겨집니다) 한 번 더 다운로드해 주세요.',
+     iab_open:'🌐 브라우저로 열기',iab_wait:'링크 준비 중…',iab_go_chrome:'👉 Chrome으로 이동',iab_go:'👉 브라우저로 이동',iab_stay:'여기서 계속 사용',iab_app:'이 앱',
+     iab_ios:'화면 오른쪽 위나 아래의 "⋯" 메뉴에서 Safari(브라우저)로 열기를 선택하세요. 아래 링크를 복사해 Safari에 붙여 넣어도 됩니다.',
+     iab_and:'Chrome이 열리지 않으면 오른쪽 위 "⋮" 메뉴에서 브라우저로 열기를 선택하거나, 아래 링크를 복사해 Chrome에 붙여 넣으세요.',
+     iab_copy:'복사',iab_copied:'복사됨',iab_fail:'링크를 준비하지 못했어요. 앱 메뉴에서 브라우저로 열어 주세요.'},
+ fr:{iab_title:'Ouvrez dans votre navigateur',iab_body:"Vous êtes dans le navigateur intégré de {app}, qui ne peut généralement pas télécharger d'images. Ouvrez cette page dans Chrome ou Safari avant de faire votre liste.",
+     iab_carry:'Votre liste actuelle sera transférée.',iab_save:"C'est le navigateur intégré de {app} : « Télécharger le fichier » risque de ne rien faire. Ouvrez la page dans votre navigateur (votre liste suit) et téléchargez à nouveau.",
+     iab_open:'🌐 Ouvrir dans le navigateur',iab_wait:'Préparation du lien…',iab_go_chrome:'👉 Aller dans Chrome',iab_go:'👉 Aller au navigateur',iab_stay:'Rester ici',iab_app:'cette app',
+     iab_ios:'Touchez le menu « ⋯ » (en haut ou en bas à droite) et choisissez d\'ouvrir dans Safari / le navigateur. Vous pouvez aussi copier le lien ci-dessous et le coller dans Safari.',
+     iab_and:'Si Chrome ne s\'ouvre pas : touchez le menu « ⋮ » en haut à droite et choisissez d\'ouvrir dans le navigateur, ou copiez le lien ci-dessous dans Chrome.',
+     iab_copy:'Copier',iab_copied:'Copié',iab_fail:"Impossible de préparer le lien. Utilisez le menu de l'app pour l'ouvrir dans le navigateur."},
+ de:{iab_title:'Im Browser öffnen',iab_body:'Du bist im eingebauten Browser von {app}. Dort lassen sich Bilder meist nicht herunterladen. Öffne die Seite in Chrome oder Safari, bevor du deine Liste erstellst.',
+     iab_carry:'Deine aktuelle Liste wird mitgenommen.',iab_save:'Das ist der eingebaute Browser von {app}, „Datei herunterladen“ tut hier wahrscheinlich nichts. Öffne die Seite im Browser (deine Liste kommt mit) und lade erneut herunter.',
+     iab_open:'🌐 Im Browser öffnen',iab_wait:'Link wird vorbereitet…',iab_go_chrome:'👉 Zu Chrome',iab_go:'👉 Zum Browser',iab_stay:'Hier bleiben',iab_app:'dieser App',
+     iab_ios:'Tippe auf das „⋯“-Menü (oben oder unten rechts) und wähle „In Safari / im Browser öffnen“. Oder kopiere den Link unten und füge ihn in Safari ein.',
+     iab_and:'Falls Chrome nicht aufgeht: Tippe oben rechts auf das „⋮“-Menü und wähle „Im Browser öffnen“, oder kopiere den Link unten in Chrome.',
+     iab_copy:'Kopieren',iab_copied:'Kopiert',iab_fail:'Der Link konnte nicht vorbereitet werden. Öffne die Seite über das Menü der App im Browser.'},
+ es:{iab_title:'Ábrelo en tu navegador',iab_body:'Estás en el navegador integrado de {app}, que normalmente no puede descargar imágenes. Abre esta página en Chrome o Safari antes de hacer tu lista.',
+     iab_carry:'Tu lista actual se pasará también.',iab_save:'Este es el navegador integrado de {app}, así que «Descargar archivo» probablemente no hará nada. Abre la página en tu navegador (tu lista se pasa también) y vuelve a descargar.',
+     iab_open:'🌐 Abrir en el navegador',iab_wait:'Preparando enlace…',iab_go_chrome:'👉 Ir a Chrome',iab_go:'👉 Ir al navegador',iab_stay:'Seguir aquí',iab_app:'esta app',
+     iab_ios:'Toca el menú «⋯» (arriba o abajo a la derecha) y elige abrir en Safari / el navegador. O copia el enlace de abajo y pégalo en Safari.',
+     iab_and:'Si Chrome no se abrió: toca el menú «⋮» arriba a la derecha y elige abrir en el navegador, o copia el enlace de abajo en Chrome.',
+     iab_copy:'Copiar',iab_copied:'Copiado',iab_fail:'No se pudo preparar el enlace. Usa el menú de la app para abrirlo en el navegador.'}};
 let LANG='zh',NAMES={};
-function tr(k){return (I18N[LANG]&&I18N[LANG][k])||(I18N_ST[LANG]&&I18N_ST[LANG][k])||(I18N_G[LANG]&&I18N_G[LANG][k])||I18N.en[k]||I18N_ST.en[k]||I18N_G.en[k]||k;}
+function tr(k){return (I18N[LANG]&&I18N[LANG][k])||(I18N_ST[LANG]&&I18N_ST[LANG][k])||(I18N_G[LANG]&&I18N_G[LANG][k])||(I18N_IAB[LANG]&&I18N_IAB[LANG][k])||I18N.en[k]||I18N_ST.en[k]||I18N_G.en[k]||I18N_IAB.en[k]||k;}
 // 卡片的 tag 一律以中文字面值儲存(buildThumbs 與雲端/localStorage 的舊資料都是),顯示時才翻譯。
 // 少了這層轉換,韓文/英文介面的 tooltip 會直接跳出「極巨化」「淨化」等中文。
 const TAG_KEY={'極巨化':'f_dmax','超極巨化':'f_gmax','淨化':'mix_purified'};
@@ -2100,6 +2170,8 @@ async function boot(){
   $('#mixQ').oninput=renderMixMons;
   $('#mixBgQ').oninput=renderMixBgs;
   $('#saveToPhotos').onclick=saveToPhotos;
+  $('#iabStay').onclick=()=>$('#iabMask').classList.remove('on');
+  closeOnBackdrop($('#iabMask'),()=>$('#iabMask').classList.remove('on'));
   $('#saveDl').onclick=()=>{ if(_saveBlob) saveBlob(_saveBlob, tr('fname')+extOf(_saveBlob)); };
   setupGridSelect($('#grid'));   // 選取網格:單點切換 + 橫向起手的拖曳批次選取(iPhone 相簿式)
   setupPinchZoom();              // 編輯區兩指縮放(與縮放滑桿連動)
@@ -2206,6 +2278,7 @@ async function boot(){
   try{ const s=localStorage.getItem(LS_KEY); if(s) adoptSets(migrate(JSON.parse(s))); }catch(e){}
   if(!SETS.length){ SETS=[newStarterSet(tr('set_default')+' 1')]; activeSetId=SETS[0].id; bindActiveSet(); }
   ready=true; bootResolve(); schedulePriceTip(); sweepStalePq();
+  iabNotice();   // App 內建瀏覽器 → 先提醒改用 Chrome / Safari（清單已還原，才知道要不要帶過去）
   renderSets();
   drawLists();
   restoreCollapse();   // 還原「我想要的/我能提供的」收合狀態
@@ -3776,12 +3849,114 @@ function showSaveSheet(blob,w,h){
   const ios=isIOSExport();
   $('#saveToPhotos').textContent=tr(ios?'save_photos':'save_share');
   $('#saveHint').textContent=tr(!canShare ? 'save_hint2' : (ios?'save_hint':'save_hint3'));
+  // App 內建瀏覽器：「下載檔案」多半按了沒反應 → 先講清楚，最上面放「用瀏覽器開啟」
+  $('#saveHint').hidden=!!IAB; $('#saveIab').hidden=!IAB; $('#saveIabOpen').hidden=!IAB;
+  if(IAB){ $('#saveIab').textContent=iabT('iab_save'); iabArm($('#saveIabOpen'), $('#saveIabSteps'), 'save'); }
   $('#saveMask').classList.add('on');
 }
 async function saveToPhotos(){
   const f=_saveBlob && shareFileOf(_saveBlob); if(!f) return;
   try{ await navigator.share({files:[f]}); }
   catch(e){ if(e && e.name!=='AbortError'){ console.warn('分享失敗', e); toast(tr('share_fail')); } }
+}
+/* ===== App 內建瀏覽器（Threads、Instagram、Facebook、LINE…） =====
+   在這些 App 裡點連結，開的是 App 自己的瀏覽器（WebView）：
+   - 不支援分享檔案（navigator.canShare）→「儲存到照片」那顆被藏起來；
+   - 「下載檔案」用的 blob: 連結 + <a download>，App 不處理 → 按了完全沒反應（Threads 上有人回報過）。
+   解法：偵測到就請使用者改用 Chrome / Safari 開，並把清單帶過去 ——
+   App 的瀏覽器跟 Chrome / Safari 的 localStorage 是分開的，直接換瀏覽器清單會不見，
+   所以先存成分享短連結（?s=，跟「分享連結」同一套），到瀏覽器打開會自動匯入。
+   Android：intent:// 直接叫 Chrome；LINE：網址加 openExternalBrowser=1（LINE 官方支援）；
+   iOS：App 不讓網頁直接叫 Safari → 把 ?s= 寫進目前網址（App 選單的「用瀏覽器開啟」會帶著它），再附上可複製的連結。 */
+function inAppBrowser(){
+  const ua=navigator.userAgent||'';
+  if(/Barcelona/i.test(ua)) return 'Threads';          // Threads App 的 UA 代號
+  if(/Instagram/i.test(ua)) return 'Instagram';
+  if(/FBAN|FBAV|FB_IAB|FBIOS/i.test(ua)) return 'Facebook';
+  if(/\bLine\//i.test(ua)) return 'LINE';
+  if(/MicroMessenger/i.test(ua)) return 'WeChat';
+  if(/KAKAOTALK/i.test(ua)) return 'KakaoTalk';
+  if(/musical_ly|BytedanceWebview|TikTok/i.test(ua)) return 'TikTok';
+  if(/Android/i.test(ua)&&/; wv\)/.test(ua)) return '?';   // 其他 Android App 的 WebView
+  return '';
+}
+const IAB=inAppBrowser();
+const IAB_SID=(()=>{ try{ return new URLSearchParams(location.search).get('s'); }catch(e){ return null; } })();
+// 中文句子裡 {app} 前後沒有空白 → 英文 App 名稱前後補一格（「在 Threads 內建」）；其他語言的句子本來就排好空白
+function iabT(k){ const n=IAB&&IAB!=='?' ? (LANG==='zh'?' '+IAB+' ':IAB) : tr('iab_app'); return tr(k).replace('{app}', n); }
+function iabOwnShare(){ try{ return (JSON.parse(sessionStorage.getItem('tlIabShare')||'null')||{}).id||null; }catch(e){ return null; } }
+async function waitShare(){ for(let i=0;i<50&&!window.__tlShare;i++) await new Promise(r=>setTimeout(r,100)); return window.__tlShare||null; }
+function iabHasList(){ collect(); return SETS.some(s=>s.data&&(s.data.want.length||s.data.have.length)); }
+// 要在瀏覽器打開的網址：有清單 → 存成分享短連結；沒有 → 原本的頁面（保留語言）
+async function iabLink(){
+  const base=location.origin+location.pathname, lang='lang='+LANG;
+  collect();
+  const sets=SETS.filter(s=>s.data&&(s.data.want.length||s.data.have.length));
+  if(!sets.length) return IAB_SID&&IAB_SID!==iabOwnShare() ? base+'?s='+IAB_SID+'&'+lang : base+'?'+lang;
+  const act=curSet(), ordered=sets.filter(s=>s!==act).concat(sets.includes(act)?[act]:[]);   // 目前這組放最後 → 匯入後停在這組
+  const key=JSON.stringify(ordered.map(s=>[s.name,s.data]));
+  let id=null; try{ const c=JSON.parse(sessionStorage.getItem('tlIabShare')||'null'); if(c&&c.k===key) id=c.id; }catch(e){}
+  if(!id){
+    const sh=await waitShare(); if(!sh) throw new Error('no share');
+    id=await sh.save({v:2, sets:ordered.map(s=>({id:s.id, name:s.name, data:s.data}))});
+    try{ sessionStorage.setItem('tlIabShare', JSON.stringify({k:key, id})); }catch(e){}
+  }
+  // iOS 只能靠 App 選單的「用瀏覽器開啟」，它開的是「目前網址」→ 把 ?s= 放進去。
+  // 這個分頁重新整理時不會重複匯入（pendingShareId 會略過自己產生的這個 id）
+  try{ history.replaceState(null,'',base+'?s='+id+'&'+lang); }catch(e){}
+  return base+'?s='+id+'&'+lang;
+}
+function iabHref(url){
+  if(IAB==='LINE') return url+(url.includes('?')?'&':'?')+'openExternalBrowser=1';
+  if(isAndroidExport()){ const u=new URL(url); return 'intent://'+u.host+u.pathname+u.search+'#Intent;scheme=https;package=com.android.chrome;end'; }
+  return '';   // iOS：網頁叫不出 Safari
+}
+function iabSteps(box, url){
+  box.textContent='';
+  const p=document.createElement('p'); p.textContent=tr(isAndroidExport()?'iab_and':'iab_ios'); box.appendChild(p);
+  const row=document.createElement('div'); row.className='iabUrl';
+  const inp=document.createElement('input'); inp.readOnly=true; inp.value=url; inp.onfocus=()=>inp.select();
+  const b=document.createElement('button'); b.type='button'; b.textContent=tr('iab_copy');
+  b.onclick=()=>{
+    const done=()=>{ b.textContent=tr('iab_copied'); };
+    const fb=()=>{ if(copyByExecCommand(url)) done(); else { inp.focus(); inp.select(); } };
+    try{ navigator.clipboard.writeText(url).then(done, fb); }catch(e){ fb(); }
+  };
+  row.appendChild(inp); row.appendChild(b); box.appendChild(row); box.hidden=false;
+}
+// 「用瀏覽器開啟」按鈕：清單要先存成分享連結（使用者按了才上傳，不偷存），存好後按鈕變成真正的連結，
+// 再按一次才跳走 —— 等網路回來時「使用者手勢」已經過期，App 可能擋掉沒有手勢的跳轉
+function iabArm(a, box, where){
+  a.textContent=tr('iab_open'); a.classList.remove('wait'); a.removeAttribute('href'); box.hidden=true;
+  const go=url=>{
+    const h=iabHref(url);
+    a.classList.remove('wait');
+    if(!h){ a.hidden=true; iabSteps(box, url); return; }   // iOS：直接給步驟 + 連結
+    a.textContent=tr(IAB==='LINE'?'iab_go':'iab_go_chrome'); a.href=h;
+    a.onclick=()=>{
+      if(window.track) track('iab_go',{app:IAB, where});
+      // 沒裝 Chrome 或 App 擋掉：一秒半後畫面還在，就改給手動步驟
+      setTimeout(()=>{ if(document.visibilityState==='visible') iabSteps(box, url); }, 1500);
+    };
+  };
+  a.onclick=e=>{
+    e.preventDefault();
+    if(window.track) track('iab_open',{app:IAB, where});
+    if(!iabHasList()&&!IAB_SID){ const u=location.origin+location.pathname+'?lang='+LANG; const h=iabHref(u); if(h){ location.href=h; setTimeout(()=>{ if(document.visibilityState==='visible') iabSteps(box, u); },1500); } else { a.hidden=true; iabSteps(box, u); } return; }
+    a.classList.add('wait'); a.textContent=tr('iab_wait');
+    iabLink().then(go, err=>{ console.warn('分享連結失敗', err); a.classList.remove('wait'); a.hidden=true;
+      const p=document.createElement('p'); box.textContent=''; p.textContent=tr('iab_fail'); box.appendChild(p); iabSteps(box, location.href); });
+  };
+}
+function iabNotice(){
+  if(!IAB) return;
+  try{ if(sessionStorage.getItem('tlIabSeen')) return; sessionStorage.setItem('tlIabSeen','1'); }catch(e){}
+  if(window.track) track('iab_notice',{app:IAB});
+  $('#iabTitle').textContent=tr('iab_title');
+  $('#iabBody').textContent=iabT('iab_body')+(iabHasList()?(LANG==='zh'||LANG==='ja'?'':' ')+tr('iab_carry'):'');
+  $('#iabStay').textContent=tr('iab_stay');
+  $('#iabOpen').hidden=false; iabArm($('#iabOpen'), $('#iabSteps'), 'load');
+  $('#iabMask').classList.add('on');
 }
 /* 產生中的進度框。
    之前只把按鈕文字換成「產生中」是沒用的:renderExportBlob() 一路都在主執行緒畫 canvas,
@@ -3987,7 +4162,7 @@ function maybeShowTip(){
   if(PTIP){ if(isVis(PTIP.t)) return; closeTip(false); }   // 清單重畫、指著的節點被換掉 → 重新找
   const B=document.body.classList;
   if(B.contains('picking')) return;
-  if(document.querySelector('#introMask.on,#priceMask.on,#mixMask.on,#saveMask.on,#supMask.on,#busyMask.on,#txtEditOverlay.on,#stkMask.on')) return;
+  if(document.querySelector('#introMask.on,#priceMask.on,#mixMask.on,#saveMask.on,#supMask.on,#busyMask.on,#txtEditOverlay.on,#stkMask.on,#iabMask.on')) return;
   const ctx=B.contains('editmode')?'edit':'list';
   for(const s of TIPS){
     if(s.ctx!==ctx || seenTip(s)) continue;
@@ -4492,7 +4667,7 @@ function restoreCollapse(){ for(const k of ['want','have']){
 /* 從選取面板打開的浮層(自由搭配、查價…)是疊在面板上面的延伸,在裡面點不算「點到面板外面」——
    不排除的話,打開自由搭配後隨便點一下,後面的選取面板就被關掉(而且畫面上看不出來為什麼)。
    toast 的「復原」鈕、新功能提示同理。 */
-const OVER_PICKER='#mixMask,#priceMask,#saveMask,#supMask,#introMask,#busyMask,#toast,#ptip';
+const OVER_PICKER='#mixMask,#priceMask,#saveMask,#supMask,#introMask,#busyMask,#iabMask,#toast,#ptip';
 document.addEventListener('pointerdown',e=>{ if(window.innerWidth<=700)return;
   if(document.body.classList.contains('picking')&&!e.target.closest('#selPanel')&&!e.target.closest('.editSec')&&!e.target.closest(OVER_PICKER)) closePicker(); },true);
 function refreshAdded(){
@@ -5174,7 +5349,8 @@ function updateAuthUI(user){
 // 給 Firebase 模組(另一支 type=module 腳本)呼叫的橋接
 window.__TL={
   applyData, collect, updateAuthUI, ready:bootReady, applyShared,
-  pendingShareId(){ try{ return new URLSearchParams(location.search).get('s'); }catch(e){ return null; } },
+  pendingShareId(){ try{ const id=new URLSearchParams(location.search).get('s');
+    return id&&id===iabOwnShare()?null:id; }catch(e){ return null; } },   // 自己為了「用瀏覽器開啟」產生的那個不要再匯入一次
   setCloudSave(fn){ cloudSave=fn; },
   setCloudUid(u){ cloudUid=u; if(u) persist(); }   // 登入後把目前清單立即同步一次
 };
