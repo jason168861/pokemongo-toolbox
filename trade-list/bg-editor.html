@@ -23,7 +23,7 @@
 
   能做的事：
     背卡：新增（拖圖／貼圖／Wiki 檔名）、刪除（hideCard）與復原、改中文名／英文名／日期／類型、換圖、
-          合併重複卡、拖曳排序（同一年裡的順序 → bg_overrides.json 的 order）
+          合併重複卡、拖曳排序（同一天的卡之間的順序 → bg_overrides.json 的 order；不同日期一律照日期）
     寶可夢：加入（可多選、可從別張卡整批帶入）、刪除、改旗標／型態／造型／指定圖片、
           多選後一次改、拖曳排序（setCard 的 mon_order）
 -->
@@ -793,11 +793,12 @@ function toggleFlag(n,list,f){
   after(); toast(FLAG_NAME[f]+(on?' 開':' 關')+'：'+list.length+' 隻'); }
 
 /* ===== 排序 ===== */
-// 背卡在同一年裡的順序。與 build_bg_index.py 的 arrange() 一致：order 有列到的照 order，其餘依日期新→舊、來源新→舊
+// 背卡在同一年裡的順序。與 build_bg_index.py 的 arrange() 一致：嚴格依日期新→舊；
+// 日期相同時 order 有列到的照 order，其餘依來源新→舊。拖曳只能調整「同一天」的卡之間的順序
 function sortCards(list){
   const pos=new Map(ORDER.map((n,i)=>[n,i])), src=new Map(BG.map((b,i)=>[b.image_name,i]));
   const k=b=>{ const n=b.image_name, d=parseDate(cardFields(n).date)||[0,0,0];
-    return [pos.has(n)?pos.get(n):ORDER.length, -d[0],-d[1],-d[2], -(src.get(n)||0)]; };
+    return [-d[0],-d[1],-d[2], pos.has(n)?pos.get(n):ORDER.length, -(src.get(n)||0)]; };
   return list.map(b=>[b,k(b)]).sort((a,b)=>{ for(let i=0;i<5;i++){ if(a[1][i]!==b[1][i]) return a[1][i]-b[1][i]; } return 0; }).map(x=>x[0]);
 }
 function groupCards(list){
@@ -881,7 +882,7 @@ function cardItem(b){
 function renderNav(){
   const list=visibleCards(), box=$('#nav'), keep=box.scrollTop;
   const drag=canDrag();
-  $('#navhint').textContent=drag?'拖曳 ⋮⋮ 可調整同一年裡的順序':'清除搜尋並切回「全部」才能拖曳排序';
+  $('#navhint').textContent=drag?'依日期新→舊排列；拖曳 ⋮⋮ 只能調整同一天的卡':'清除搜尋並切回「全部」才能拖曳排序';
   if(FILTER==='hidden'||!list.length){
     box.innerHTML=list.length?`<div class="yitems nodrag">${list.map(cardItem).join('')}</div>`:'<div class="empty">沒有符合的背卡</div>';
   } else {
@@ -1048,7 +1049,7 @@ function renderBoard(){
       <span class="seg" id="boardSeg"><button data-b="all">全部</button><button data-b="noy">沒有年份</button><button data-b="nom">沒有月份</button><button data-b="nod">沒有日</button><button data-b="nozh">未填中文</button></span>
       <span class="bqn">${BQ||BOARDF!=='all'?`符合 ${list.length} 張`:`共 ${list.length} 張`}</span></div>
     <div class="note i" style="justify-content:space-between">
-      <span>${drag?'按住右上角 ⋮⋮ 拖曳，調整<b>同一年裡</b>的順序。':'搜尋或篩選中不能拖曳排序。'}直接在卡片下面改英文名稱、中文名稱（英文名清空 = 還原成來源）；日期選好按「✓ 確定」才套用；<kbd>Enter</kbd> 跳到下一張、<kbd>Tab</kbd> 換欄位。點圖片 = 打開這張卡。</span>
+      <span>${drag?'卡片<b>依日期新→舊</b>排列；按住右上角 ⋮⋮ 拖曳只能調整<b>同一天</b>的卡的順序。':'搜尋或篩選中不能拖曳排序。'}直接在卡片下面改英文名稱、中文名稱（英文名清空 = 還原成來源）；日期選好按「✓ 確定」才套用；<kbd>Enter</kbd> 跳到下一張、<kbd>Tab</kbd> 換欄位。點圖片 = 打開這張卡。</span>
       <b id="pendNote" style="color:var(--warn);display:none"></b></div>
     <div id="bulkBar"></div>
     <div class="board${drag?'':' nodrag'}">${groups.map(g=>`<section class="bsec${BCOLL.has(g.id)&&!BQ?' closed':''}" data-g="${g.id}"><h3><span class="tw">▼</span>${esc(g.label)}<span>${g.items.length} 張</span><button class="gall" data-g="${g.id}">全選這組</button></h3>
@@ -1169,7 +1170,7 @@ function boardDate(n){
   const y0=yearOf(n);
   if(setCardField(n,'date',v)){ if(yearOf(n)!==y0) moveToGroupTop(n); mark(true); }
   keepScroll(renderAll);
-  toast(v?'已套用：'+dateText(v)+(yearOf(n)!==y0?'，移到「'+yearOf(n)+' 年」最前面':''):'已清除日期');
+  toast(v?'已套用：'+dateText(v)+(yearOf(n)!==y0?'，移到「'+yearOf(n)+' 年」':''):'已清除日期');
 }
 function updPendNote(){
   const el=$('#pendNote'); if(!el) return;
@@ -1221,7 +1222,7 @@ function renderInsp(){
       <div class="tips"><h4>使用方式</h4>
         ① 左邊選卡，中間改名稱、日期、類型，按 <kbd>Enter</kbd> 或點別處就生效。<br>
         ② 點寶可夢格子在這裡改型態、造型、旗標；<kbd>Ctrl</kbd>／<kbd>Shift</kbd> 多選後一次改。<br>
-        ③ 拖曳格子排寶可夢順序；「排列總覽」或左邊清單拖曳排背卡順序。<br>
+        ③ 拖曳格子排寶可夢順序；背卡一律依日期新→舊，同一天的卡才能用拖曳調整先後。<br>
         ④ 改完按「💾 儲存」；要看網站效果按「⟳ 更新網站頁面」再開「↗ 網站預覽」。<br>
         <h4 style="margin-top:10px">快捷鍵</h4>
         <kbd>Ctrl</kbd>+<kbd>S</kbd> 儲存 · <kbd>Ctrl</kbd>+<kbd>Z</kbd> 復原 · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Z</kbd> 重做 · <kbd>Delete</kbd> 刪除選取 · <kbd>Esc</kbd> 取消選取</div>`;

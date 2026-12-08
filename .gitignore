@@ -21,3 +21,7 @@ ai_private/
 CLAUDE.md
 # AI 團隊內部分析報告（不提交、不部署）
 .private/
+
+# 背卡中文名審核頁與審核稿：只在本機用（preview.py 開），不進版控、不部署
+trade-list/bg-zh-review.html
+trade-list/data/bg_zh_review.json

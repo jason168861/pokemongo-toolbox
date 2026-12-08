@@ -29,7 +29,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 C = lambda s, c: f"\033[{c}m{s}\033[0m"
 
 # alias-editor / bg-editor / price-editor 可以寫回的檔。白名單寫死,避免這支預覽伺服器變成任意寫檔的洞
-SAVABLE = {"data/aliases.json", "data/bg_overrides.json", "data/price_search.json"}
+SAVABLE = {"data/aliases.json", "data/bg_overrides.json", "data/price_search.json",
+           "data/bg_zh_review.json"}   # 最後一個：背卡中文名審核稿（bg-zh-review.html，不進版控）
 MAX_SAVE = 4 * 1024 * 1024
 # bg-editor「新增卡片」上傳背卡圖的位置(只准這一個目錄)
 UPLOAD_DIR = "assets/bg"

@@ -160,6 +160,10 @@ def apply(rows, ov, image_urls=None, warn=print, local_exists=None):
         # ---- 卡片層級：改卡片自己的欄位（卡名、中文名、日期、類型、圖片、寶可夢順序） ----
         if kind == "setCard":
             for k, v in (op.get("fields") or {}).items():
+                # 卡名被改掉之前，先把來源原名（例如「Paris, France」）留在 aka：
+                # 交換清單與 /backgrounds/ 的搜尋會比對它，舊名字與裡面的國家英文名照樣搜得到
+                if k == "name" and v and r.get("name") and r["name"] != v and "aka" not in r:
+                    r["aka"] = r["name"]
                 if v is None: r.pop(k, None)
                 else: r[k] = v
             st["card"] += 1

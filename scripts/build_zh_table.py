@@ -27,6 +27,7 @@ HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SOURCES = [
     "trade-list/data/names/zh.json",
     "trade-list/data/aliases.json",
+    "trade-list/data/backgrounds.json",   # 背卡中文名（zh）與來源原名
     "data/pokemon_names_from_api.js",
     "data/pokemon_translation_map.js",
     "data/research.json",

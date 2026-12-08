@@ -8,7 +8,8 @@
     （或 python trade-list/apply_bg.py：先快速套用修正，再呼叫這支）
 
 排列：依背卡的日期（bg-editor 設定的 date）分年份區塊，新的年份在前；
-同一年裡照 bg_overrides.json 的 order（編輯器拖曳排出來的順序）。
+同一年裡嚴格照日期新→舊（只填到年或月的，排在該年／該月有完整日期的卡後面）；
+日期相同時才照 bg_overrides.json 的 order（編輯器拖曳排出來的順序）。
 沒填日期的卡放在最後的「其他背卡」；全部都沒填日期時就不分區。
 卡名：有中文名（zh）就以中文為主、英文放在下面。
 
@@ -249,7 +250,10 @@ def card_html(bg, mons, labels, alias):
     plus = (f'<span class="plus" data-d="+{n - CAST}" data-m="+{n - 3}"></span>' if n > CAST else
             f'<span class="plus m-only" data-m="+{n - 3}"></span>' if n > 3 else "")
     # 搜尋用的字串:名稱 + 全部寶可夢中文名,一次比對就好
-    hay = " ".join([title, sub, kind, str(d[0]) if d else "", alias.get(bg["image_name"], "")] + names)
+    # 搜尋比對：中英文卡名、來源原名（aka）、檔名、年份、別名（國家／城市／舊名）、寶可夢名
+    # —— 跟交換清單的 hitBg() 同一組欄位，兩邊搜同一個字結果要一致
+    hay = " ".join([title, sub, kind, str(d[0]) if d else "", alias.get(bg["image_name"], ""),
+                    bg.get("aka", ""), bg["image_name"]] + names)
     dl = date_label(d)
     return f'''      <article class="bgcard" data-kind="{bg['type']}" data-noshiny="{1 if noshiny else 0}" data-q="{e(hay.lower())}"{f' data-date="{e(dl)}"' if dl else ''}>
         <div class="stage">{scene(bg, title, "(max-width: 600px) 48vw, 280px")}<div class="cast c{c}" aria-hidden="true">{"".join(cast)}</div><span class="kind kind-{bg['type']}">{kind}</span>{plus}</div>
@@ -309,13 +313,14 @@ PROSE_NOTES = """
 
 def arrange(bgs, order):
     """分成年份區塊：[(區塊 id, 標題, [背卡…]), …]，新的年份在前、沒日期的在最後。
-    同一區塊內：order 有列到的照 order；沒列到的依日期新→舊、再依來源順序新→舊
-    （來源資料大致是舊的在前，新卡接在後面）。"""
+    同一區塊內：依日期新→舊；日期相同時 order 有列到的照 order，
+    其餘依來源順序新→舊（來源資料大致是舊的在前，新卡接在後面）。
+    bg-editor.html 的 sortCards() 用同一套規則，改一邊要同步另一邊。"""
     pos = {n: i for i, n in enumerate(order)}
     src = {b["image_name"]: i for i, b in enumerate(bgs)}
     def key(b):
         d = parse_date(b) or (0, 0, 0)
-        return (pos.get(b["image_name"], len(pos)), tuple(-x for x in d), -src[b["image_name"]])
+        return (tuple(-x for x in d), pos.get(b["image_name"], len(pos)), -src[b["image_name"]])
     by_year = collections.defaultdict(list)
     for b in bgs:
         d = parse_date(b)

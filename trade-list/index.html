@@ -1846,10 +1846,13 @@ function matchForm(o,q){
 const matchDex=(dex,q)=> String(dex)===q || String(dex).padStart(4,'0')===q;
 // 寶可夢格子(選取網格與自由搭配共用):名稱 / 別名 / 編號 / 型態 / 造型
 function hitMon(o,q){ return matchName(o.dex,q)||matchDex(o.dex,q)||matchForm(o,q)||matchSpecial(o,q); }
-// 背卡:檔名(GO_Taipei_background.png)、wiki 標題(Taipei, Taiwan)、別名(台北)
-function hitBg(imgName,title,q){
+// 背卡:檔名(GO_Taipei_background.png)、英文卡名、中文卡名(zh)、來源原名(aka,例如 Taipei, Taiwan)、別名(台北、日本、舊名)
+// /backgrounds/ 與 bg-editor 也比對同一組欄位 —— 三邊要一致,不然同一個字這邊找得到、那邊 0 筆
+function hitBg(imgName,title,q,zh,aka){
   return (!!imgName&&(imgName.toLowerCase().includes(q)||aliasHit(ALIAS.bg,imgName,q)))
-      || (!!title&&zhLower(title).includes(q));
+      || (!!title&&zhLower(title).includes(q))
+      || (!!zh&&zhLower(zh).includes(q))
+      || (!!aka&&zhLower(aka).includes(q));
 }
 async function applyLang(lang){
   if(!I18N[lang])lang='en'; LANG=lang; localStorage.setItem('bgtoolLang',lang);
@@ -4147,7 +4150,7 @@ function buildThumbs(){
     for(const mon of b.pokemon){
       const dex=mon.dex, p=POKE[dex]; if(!p)continue;
       const un=monUrl(p,mon,false), us=monUrl(p,mon,true);
-      const add=(url,shiny,badge,tag,gm)=>{ if(url)BGCOMBOS.push({url,untr:!!mon.untradable,bg:b.image_url,dex,zh:nameOf(p.id),bgname:b.image_name,bgtitle:b.name||'',badge:badge||null,shiny:!!shiny,tag:tag||'',dmax:tag==='極巨化',gmax:!!gm,purified:tag==='淨化',cos:!!(mon.costume||mon.sprite),form:mon.form||null,costume:mon.costume||null}); };
+      const add=(url,shiny,badge,tag,gm)=>{ if(url)BGCOMBOS.push({url,untr:!!mon.untradable,bg:b.image_url,dex,zh:nameOf(p.id),bgname:b.image_name,bgtitle:b.name||'',bgzh:b.zh||'',bgaka:b.aka||'',badge:badge||null,shiny:!!shiny,tag:tag||'',dmax:tag==='極巨化',gmax:!!gm,purified:tag==='淨化',cos:!!(mon.costume||mon.sprite),form:mon.form||null,costume:mon.costume||null}); };
       if(mon.gmax){ if(p.gigantamax){ add(p.gigantamax.normal,false,badgeG,'超極巨化',true); if(mon.shiny) add(p.gigantamax.shiny,true,badgeG,'超極巨化',true);} }
       else if(mon.dynamax){ add(un,false,badgeD,'極巨化'); if(mon.shiny) add(us,true,badgeD,'極巨化'); }
       else if(mon.shadow){ add(un,false,badgeP,'淨化'); if(mon.shiny) add(us,true,badgeP,'淨化'); }
@@ -4269,7 +4272,7 @@ function renderMixBgs(){
   g.appendChild(none);
   for(const b of BG){
     if(!b.image_url) continue;
-    if(q && !hitBg(b.image_name,b.name,q)) continue;
+    if(q && !hitBg(b.image_name,b.name,q,b.zh,b.aka)) continue;
     const d=mixCell(b, MIX.bg===b.image_url, true);
     d.onclick=()=>{ MIX.bg=b.image_url; renderMixBgs(); syncMix(); };
     g.appendChild(d);
@@ -4456,7 +4459,7 @@ function render(){
       if(normal&&!FILT.fNormal)return false; if(c.shiny&&!FILT.fShiny)return false;
       if(c.dmax&&!FILT.fDmax)return false; if(c.gmax&&!FILT.fGmax)return false;
       if(FILT.fSelected&&!inTarget(c))return false; if(FILT.fLego&&!c.legendary)return false; if(c.untr&&!FILT.fUntr)return false;
-      if(q&&!(hitMon(c,q)||hitBg(c.bgname,c.bgtitle,q)))return false; return true;});
+      if(q&&!(hitMon(c,q)||hitBg(c.bgname,c.bgtitle,q,c.bgzh,c.bgaka)))return false; return true;});
     $('#gcount').textContent=`${FILTERED.length} ${tr('bg_unit')}`;
   }else{
     FILTERED=THUMBS.filter(t=>{const normal=!t.shiny&&!t.cos&&!t.dmax&&!t.gmax;
