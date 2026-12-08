@@ -1106,6 +1106,7 @@
         <button class="mmItem" id="setDup" role="menuitem">⧉ 複製</button>
         <button class="mmItem" id="sortBtn" role="menuitem">↕ 依編號排序</button>
         <button class="mmItem" id="grpSort" role="menuitem">↕ 同組排一起</button>
+        <button class="mmItem" id="swapMenu" role="menuitem" onclick="swapSides()">⇅ 上下互換</button>
         <div class="mmSep"></div>
         <button class="mmItem danger" id="clr" role="menuitem">清空清單</button>
         <button class="mmItem danger" id="setDel" role="menuitem">🗑 刪除</button>
@@ -1133,7 +1134,7 @@
         <span class="secBtns"><button class="editSec want" id="addWant" onclick="openPicker('want')">✏️ 加入</button><button class="editSec danger" id="clrWant" onclick="clearSide('want')">🗑 全部刪除</button></span></h3>
         <div class="secBody"><div class="list" id="listW"><div class="empty">點 ✏️ 加入寶可夢</div></div></div></div>
       <div class="sec have"><h3><button class="secHead" id="tgHave" onclick="toggleSec('have')" title="收合/展開" aria-expanded="true"><span class="secToggle">▾</span><span class="secLab" id="labHave">🟡 我能提供的</span><span class="sub" id="cH">0</span></button>
-        <span class="secBtns"><button class="editSec have" id="addHave" onclick="openPicker('have')">✏️ 加入</button><button class="editSec danger" id="clrHave" onclick="clearSide('have')">🗑 全部刪除</button></span></h3>
+        <span class="secBtns"><button class="editSec have" id="addHave" onclick="openPicker('have')">✏️ 加入</button><button class="editSec" id="swapSides" onclick="swapSides()" title="把「我想要的」和「我能提供的」整個對調">⇅ 上下互換</button><button class="editSec danger" id="clrHave" onclick="clearSide('have')">🗑 全部刪除</button></span></h3>
         <div class="secStick" id="stickHave" aria-hidden="true"></div>
         <div class="secBody"><div class="list" id="listH"><div class="empty">點 ✏️ 加入寶可夢</div></div></div></div>
       <div class="toolbar" id="startBar">
@@ -1748,37 +1749,37 @@ const I18N_ST={
 const I18N_G={
  zh:{untr:'不可交換',untr_tip:'幻之寶可夢、黑白酋雷姆、基格爾德等遊戲裡不能交換的寶可夢(仍可放進清單);點一下隱藏/顯示',g_note_ph:'{g} 組備註(會顯示在圖上),例如:多換一',st_btn:'常用圖片',ed_tab_style:'風格',ed_tab_text:'文字/圖片',ed_tab_more:'設定',gtip_title:'🎉 新功能:分組交換',gtip_body:'想要的一堆、能給的一堆,但只想某些換某些?按畫面底部的「分組」,選顏色再點卡片(橫向滑過去可以一次選多張),同色的互相交換。',gtip_try:'🎨 試試看',ltip_title:'🎉 新功能:配對版型',ltip_body:'分好組之後,這裡選「配對」,每組會排成「我想要 ⇄ 我提供」一塊一塊。圖上的說明文字都可以點兩下改。',ltip_zoom:'💡 電腦版:按住 Ctrl 滾動滑鼠滾輪可以縮放圖片',ltip_try:'✨ 試試看',
      g_btn:'分組',g_tip:'分組:指定哪些跟哪些交換',g_hint:'點卡片加入 {g} 組,再點一次取消',g_hint_er:'點卡片取消分組',g_erase:'取消',
-     g_sort:'同組排一起',g_sorted:'已依組別排序',g_layout:'版型',g_classic:'一般',g_pair:'配對',g_lr:'左右',g_tb:'上下',g_per_side:'每側數量',
+     g_sort:'同組排一起',g_sorted:'已依組別排序',swap_sides:'上下互換',swap_tip:'把「我想要的」和「我能提供的」整個對調',swapped:'已將「我想要的」與「我能提供的」互換',g_layout:'版型',g_classic:'一般',g_pair:'配對',g_lr:'左右',g_tb:'上下',g_per_side:'每側數量',
      g_want:'我想要',g_have:'我提供',g_any:'都可以談',g_other:'其他',g_legend:'同色的互相交換',g_legend_free:'沒標的都可以談',
      g_need:'還沒分組:回清單按底部的「分組」,選顏色再點卡片'},
  en:{untr:'Untradable',untr_tip:'Pokémon that cannot be traded in the game (Mythicals, Black/White Kyurem, Zygarde…). You can still add them; tap to hide/show',g_note_ph:'Note for group {g} (shown on the image), e.g. 2-for-1',st_btn:'Stickers',ed_tab_style:'Style',ed_tab_text:'Text/Image',ed_tab_more:'More',gtip_title:'🎉 New: trade groups',gtip_body:'Only want to trade some cards for some others? Tap "Group" at the bottom, pick a color and tap cards (swipe sideways to select many). Same color = trade together.',gtip_try:'🎨 Try it',ltip_title:'🎉 New: paired layout',ltip_body:'Once you have groups, choose "Paired" here and each group becomes its own "I want ⇄ I offer" block. Tap any caption on the image to edit it.',ltip_zoom:'💡 On desktop: hold Ctrl and scroll to zoom the image',ltip_try:'✨ Try it',
      g_btn:'Group',g_tip:'Groups: choose which cards trade for which',g_hint:'Tap cards to add to group {g}; tap again to remove',g_hint_er:'Tap cards to ungroup',g_erase:'Clear',
-     g_sort:'Sort by group',g_sorted:'Sorted by group',g_layout:'Layout',g_classic:'Standard',g_pair:'Paired',g_lr:'Side by side',g_tb:'Stacked',g_per_side:'Per side',
+     g_sort:'Sort by group',g_sorted:'Sorted by group',swap_sides:'Swap',swap_tip:'Swap Looking For and For Trade',swapped:'Swapped Looking For and For Trade',g_layout:'Layout',g_classic:'Standard',g_pair:'Paired',g_lr:'Side by side',g_tb:'Stacked',g_per_side:'Per side',
      g_want:'I want',g_have:'I offer',g_any:'Open to offers',g_other:'Other',g_legend:'Same color = trade together',g_legend_free:'unmarked: open to offers',
      g_need:'No groups yet: go back to your list, tap "Group" at the bottom, pick a color and tap cards'},
  ja:{untr:'交換不可',untr_tip:'幻のポケモンやブラック/ホワイトキュレム、ジガルデなどゲーム内で交換できないポケモン(リストには追加可);タップで表示/非表示',g_note_ph:'{g} グループのメモ(画像に表示)例:2対1',st_btn:'よく使う画像',ed_tab_style:'スタイル',ed_tab_text:'テキスト/画像',ed_tab_more:'設定',gtip_title:'🎉 新機能:グループ交換',gtip_body:'欲しいもの・出せるものの中で、特定の組み合わせだけ交換したい?画面下の「グループ」を押し、色を選んでカードをタップ(横にスワイプでまとめて選択)。同じ色同士で交換します。',gtip_try:'🎨 試してみる',ltip_title:'🎉 新機能:ペアレイアウト',ltip_body:'グループ分けしたら、ここで「ペア」を選ぶと、グループごとに「欲しい ⇄ 出せる」のブロックになります。画像上の説明文はタップして編集できます。',ltip_zoom:'💡 PC:Ctrl を押しながらホイールで拡大・縮小',ltip_try:'✨ 試してみる',
      g_btn:'グループ',g_tip:'グループ:どれとどれを交換するか指定',g_hint:'カードをタップで {g} グループに追加、もう一度で解除',g_hint_er:'カードをタップでグループ解除',g_erase:'解除',
-     g_sort:'グループ順に並べる',g_sorted:'グループ順に並べました',g_layout:'レイアウト',g_classic:'標準',g_pair:'ペア',g_lr:'左右',g_tb:'上下',g_per_side:'片側の数',
+     g_sort:'グループ順に並べる',g_sorted:'グループ順に並べました',swap_sides:'入れ替え',swap_tip:'「ほしいもの」と「ゆずれるもの」を入れ替え',swapped:'「ほしいもの」と「ゆずれるもの」を入れ替えました',g_layout:'レイアウト',g_classic:'標準',g_pair:'ペア',g_lr:'左右',g_tb:'上下',g_per_side:'片側の数',
      g_want:'欲しい',g_have:'出せる',g_any:'応相談',g_other:'その他',g_legend:'同じ色同士で交換',g_legend_free:'印なしは応相談',
      g_need:'まだグループがありません:リスト画面下の「グループ」を押し、色を選んでカードをタップ'},
  ko:{untr:'교환 불가',untr_tip:'환상의 포켓몬, 블랙/화이트 큐레무, 지가르데 등 게임에서 교환할 수 없는 포켓몬(목록에는 추가 가능). 탭하면 숨기기/보이기',g_note_ph:'{g} 그룹 메모(이미지에 표시), 예: 2대1',st_btn:'자주 쓰는 이미지',ed_tab_style:'스타일',ed_tab_text:'텍스트/이미지',ed_tab_more:'설정',gtip_title:'🎉 새 기능: 그룹 교환',gtip_body:'원하는 것과 드릴 것 중 특정 조합만 교환하고 싶나요? 화면 아래 「그룹」을 누르고 색을 고른 뒤 카드를 탭하세요(옆으로 밀면 여러 장 선택). 같은 색끼리 교환해요.',gtip_try:'🎨 해 보기',ltip_title:'🎉 새 기능: 짝지어 보기',ltip_body:'그룹을 나눴다면 여기서 「짝지어 보기」를 고르세요. 그룹마다 「원해요 ⇄ 드려요」 블록으로 정리됩니다. 이미지 위 설명 글은 탭해서 수정할 수 있어요.',ltip_zoom:'💡 PC: Ctrl을 누른 채 휠을 굴리면 확대/축소',ltip_try:'✨ 해 보기',
      g_btn:'그룹',g_tip:'그룹: 어떤 것끼리 교환할지 지정',g_hint:'카드를 탭하면 {g} 그룹에 추가, 다시 탭하면 해제',g_hint_er:'카드를 탭하면 그룹 해제',g_erase:'해제',
-     g_sort:'그룹별 정렬',g_sorted:'그룹별로 정렬했습니다',g_layout:'레이아웃',g_classic:'기본',g_pair:'짝지어 보기',g_lr:'좌우',g_tb:'위아래',g_per_side:'한쪽 개수',
+     g_sort:'그룹별 정렬',g_sorted:'그룹별로 정렬했습니다',swap_sides:'서로 바꾸기',swap_tip:'‘원하는 것’과 ‘줄 수 있는 것’을 서로 바꾸기',swapped:'‘원하는 것’과 ‘줄 수 있는 것’을 서로 바꿨어요',g_layout:'레이아웃',g_classic:'기본',g_pair:'짝지어 보기',g_lr:'좌우',g_tb:'위아래',g_per_side:'한쪽 개수',
      g_want:'원해요',g_have:'드려요',g_any:'협의 가능',g_other:'기타',g_legend:'같은 색끼리 교환',g_legend_free:'표시 없음은 협의 가능',
      g_need:'아직 그룹이 없어요: 목록 화면 아래 「그룹」을 누르고 색을 고른 뒤 카드를 탭하세요'},
  fr:{untr:'Non échangeable',untr_tip:'Pokémon impossibles à échanger en jeu (fabuleux, Kyurem Noir/Blanc, Zygarde…). Vous pouvez quand même les ajouter ; touchez pour masquer/afficher',g_note_ph:'Note du groupe {g} (affichée sur l’image), ex. 2 contre 1',st_btn:'Autocollants',ed_tab_style:'Style',ed_tab_text:'Texte/Image',ed_tab_more:'Plus',gtip_title:'🎉 Nouveau : groupes d’échange',gtip_body:'Vous voulez échanger seulement certaines cartes contre certaines autres ? Touchez « Groupes » en bas, choisissez une couleur puis touchez des cartes (glissez latéralement pour en sélectionner plusieurs). Même couleur = échange ensemble.',gtip_try:'🎨 Essayer',ltip_title:'🎉 Nouveau : mise en page par paires',ltip_body:'Une fois les groupes faits, choisissez « Par paires » ici : chaque groupe devient un bloc « Je cherche ⇄ Je propose ». Touchez un texte de l’image pour le modifier.',ltip_zoom:'💡 Sur ordinateur : Ctrl + molette pour zoomer',ltip_try:'✨ Essayer',
      g_btn:'Groupes',g_tip:'Groupes : choisir quoi échanger contre quoi',g_hint:'Touchez des cartes pour les ajouter au groupe {g} ; touchez à nouveau pour retirer',g_hint_er:'Touchez des cartes pour les retirer du groupe',g_erase:'Retirer',
-     g_sort:'Trier par groupe',g_sorted:'Trié par groupe',g_layout:'Mise en page',g_classic:'Standard',g_pair:'Par paires',g_lr:'Côte à côte',g_tb:'Empilé',g_per_side:'Par côté',
+     g_sort:'Trier par groupe',g_sorted:'Trié par groupe',swap_sides:'Inverser',swap_tip:'Inverser « Je recherche » et « Je propose »',swapped:'« Je recherche » et « Je propose » inversés',g_layout:'Mise en page',g_classic:'Standard',g_pair:'Par paires',g_lr:'Côte à côte',g_tb:'Empilé',g_per_side:'Par côté',
      g_want:'Je cherche',g_have:'Je propose',g_any:'À discuter',g_other:'Autres',g_legend:'Même couleur = échange ensemble',g_legend_free:'sans marque : à discuter',
      g_need:'Aucun groupe : revenez à la liste, touchez « Groupes » en bas, choisissez une couleur puis touchez des cartes'},
  de:{untr:'Nicht tauschbar',untr_tip:'Im Spiel nicht tauschbare Pokémon (Mysteriöse, Schwarzes/Weißes Kyurem, Zygarde…). Hinzufügen geht trotzdem; antippen zum Aus-/Einblenden',g_note_ph:'Notiz für Gruppe {g} (im Bild), z. B. 2 gegen 1',st_btn:'Sticker',ed_tab_style:'Stil',ed_tab_text:'Text/Bild',ed_tab_more:'Mehr',gtip_title:'🎉 Neu: Tauschgruppen',gtip_body:'Nur bestimmte Karten gegen bestimmte andere tauschen? unten „Gruppen“ antippen, Farbe wählen und Karten antippen (seitlich wischen wählt mehrere). Gleiche Farbe = zusammen tauschen.',gtip_try:'🎨 Ausprobieren',ltip_title:'🎉 Neu: paarweises Layout',ltip_body:'Nach dem Gruppieren hier „Paarweise“ wählen – jede Gruppe wird zu einem Block „Ich suche ⇄ Ich biete“. Texte im Bild lassen sich antippen und bearbeiten.',ltip_zoom:'💡 Am Computer: Strg gedrückt halten und scrollen zum Zoomen',ltip_try:'✨ Ausprobieren',
      g_btn:'Gruppen',g_tip:'Gruppen: festlegen, was gegen was getauscht wird',g_hint:'Karten antippen, um sie Gruppe {g} hinzuzufügen; erneut tippen zum Entfernen',g_hint_er:'Karten antippen, um die Gruppe zu entfernen',g_erase:'Entfernen',
-     g_sort:'Nach Gruppe sortieren',g_sorted:'Nach Gruppe sortiert',g_layout:'Layout',g_classic:'Standard',g_pair:'Paarweise',g_lr:'Nebeneinander',g_tb:'Untereinander',g_per_side:'Pro Seite',
+     g_sort:'Nach Gruppe sortieren',g_sorted:'Nach Gruppe sortiert',swap_sides:'Vertauschen',swap_tip:'Gesucht und Biete vertauschen',swapped:'Gesucht und Biete vertauscht',g_layout:'Layout',g_classic:'Standard',g_pair:'Paarweise',g_lr:'Nebeneinander',g_tb:'Untereinander',g_per_side:'Pro Seite',
      g_want:'Ich suche',g_have:'Ich biete',g_any:'Verhandelbar',g_other:'Sonstige',g_legend:'Gleiche Farbe = zusammen tauschen',g_legend_free:'ohne Markierung: verhandelbar',
      g_need:'Noch keine Gruppen: zurück zur Liste, unten „Gruppen“ antippen, Farbe wählen und Karten antippen'},
  es:{untr:'No intercambiable',untr_tip:'Pokémon que no se pueden intercambiar en el juego (singulares, Kyurem Negro/Blanco, Zygarde…). Puedes añadirlos igual; toca para ocultar/mostrar',g_note_ph:'Nota del grupo {g} (se ve en la imagen), p. ej. 2 por 1',st_btn:'Stickers',ed_tab_style:'Estilo',ed_tab_text:'Texto/Imagen',ed_tab_more:'Más',gtip_title:'🎉 Novedad: grupos de intercambio',gtip_body:'¿Solo quieres cambiar ciertas cartas por otras concretas? Toca «Grupos» abajo, elige un color y toca cartas (desliza de lado para elegir varias). Mismo color = se intercambian juntos.',gtip_try:'🎨 Probar',ltip_title:'🎉 Novedad: diseño por parejas',ltip_body:'Con los grupos hechos, elige «Por parejas» aquí y cada grupo será un bloque «Busco ⇄ Ofrezco». Toca cualquier texto de la imagen para editarlo.',ltip_zoom:'💡 En ordenador: mantén Ctrl y usa la rueda para hacer zoom',ltip_try:'✨ Probar',
      g_btn:'Grupos',g_tip:'Grupos: elige qué se cambia por qué',g_hint:'Toca cartas para añadirlas al grupo {g}; vuelve a tocar para quitar',g_hint_er:'Toca cartas para quitarles el grupo',g_erase:'Quitar',
-     g_sort:'Ordenar por grupo',g_sorted:'Ordenado por grupo',g_layout:'Diseño',g_classic:'Estándar',g_pair:'Por parejas',g_lr:'Lado a lado',g_tb:'Apilado',g_per_side:'Por lado',
+     g_sort:'Ordenar por grupo',g_sorted:'Ordenado por grupo',swap_sides:'Invertir',swap_tip:'Invertir Busco y Ofrezco',swapped:'Se invirtieron Busco y Ofrezco',g_layout:'Diseño',g_classic:'Estándar',g_pair:'Por parejas',g_lr:'Lado a lado',g_tb:'Apilado',g_per_side:'Por lado',
      g_want:'Busco',g_have:'Ofrezco',g_any:'A negociar',g_other:'Otros',g_legend:'Mismo color = se intercambian juntos',g_legend_free:'sin marca: a negociar',
      g_need:'Aún no hay grupos: vuelve a la lista, toca «Grupos» abajo, elige un color y toca cartas'}};
 let LANG='zh',NAMES={};
@@ -1964,6 +1965,7 @@ function applyStaticI18n(){
   $('#fSelected').textContent='✓ '+T('f_sel')+'：'+(TARGET==='want'?T('want'):T('have'));
   $('#addWant').innerHTML='✏️ '+T('sec_add'); $('#addHave').innerHTML='✏️ '+T('sec_add');
   $('#clrWant').innerHTML='🗑 '+T('clear_side'); $('#clrHave').innerHTML='🗑 '+T('clear_side');
+  $('#swapSides').textContent='⇅ '+T('swap_sides'); $('#swapSides').title=T('swap_tip'); $('#swapMenu').textContent='⇅ '+T('swap_sides');
   $('#pickClose').textContent=T('pick_done');
   if($('#pickHint'))$('#pickHint').textContent=T('pick_hint');
   if($('#introTitle')){ $('#introTitle').textContent=T('intro_title'); $('#introStep1').textContent=T('intro_1'); $('#introStep2').textContent=T('intro_2'); $('#introOk').textContent=T('intro_ok'); }
@@ -3953,7 +3955,9 @@ const TIPS=[
     onTry:()=>{ if(isPhoneEd()) setEdTab('layout',true); if(!isPair()) setGrpStyle('pair',undefined); } }];
 let PTIP=null, _ptipTimer=null;
 function seenTip(s){ try{ return localStorage.getItem(s.key)==='1'; }catch(e){ return true; } }   // 讀不到就當看過,免得每次都跳
-function scheduleTip(delay){ if(TIPS.every(seenTip)) return; clearTimeout(_ptipTimer); _ptipTimer=setTimeout(maybeShowTip,delay||700); }
+// 總開關:新功能提示目前停用(不再跳聚光燈)。程式與 TIPS 先留著,之後要再提示新功能改回 true 即可
+const TIPS_ON=false;
+function scheduleTip(delay){ if(!TIPS_ON || TIPS.every(seenTip)) return; clearTimeout(_ptipTimer); _ptipTimer=setTimeout(maybeShowTip,delay||700); }
 function schedulePriceTip(){ scheduleTip(); }   // 舊呼叫端(drawLists / 歡迎視窗 / 開站)沿用這個名字
 function maybeShowTip(){
   if(!ready) return;
@@ -4749,6 +4753,11 @@ function undoableSetsEdit(msg, fn){
   fn();
   toast(msg, {label:tr('undo'), run(){ SETS=before.sets; switchSet(before.activeId); persist(); }});
 }
+// 「我想要的」和「我能提供的」整個對調:放錯邊時不用一隻一隻搬。
+// 卡片本身(含備註、球種、分組)原封不動,分組配對版型的 A 組想要/提供也跟著對調。給復原。
+function swapSides(){ if(!LIST.want.length&&!LIST.have.length)return;
+  undoableListEdit(tr('swapped'), ()=>{ const w=LIST.want; LIST.want=LIST.have; LIST.have=w; drawLists(); render(); renderBase(); });
+  if(window.track) track('swap_sides',{want:LIST.want.length,have:LIST.have.length}); }
 function clearSide(k){ if(!LIST[k].length)return; if(!confirm(tr('confirm_clear')))return;
   undoableListEdit(tr('deleted'), ()=>{ LIST[k]=[]; drawLists(); render(); renderBase(); }); }
 function noteGrow(el){ el.style.height='auto'; el.style.height=Math.min(el.scrollHeight,64)+'px'; }
