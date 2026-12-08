@@ -17,8 +17,12 @@
     var mode = 'all';
     var view = 'bg';
 
-    // 全站共用的繁簡正規化（js/zh-search.js）。沒載到就退回單純小寫。
-    var norm = window.zhLower || function (s) { return String(s == null ? '' : s).toLowerCase(); };
+    // 寬鬆比對（js/zh-search.js 的 searchKey）：繁簡、全形半形、去重音，再拿掉空白與標點 ——
+    // 「gofest2026」「go fest 2026」「GO-Fest」都對得到。跟交易清單同一套。
+    // 沒載到新版就退回繁簡正規化，再不然單純小寫。
+    var norm = window.searchKey || window.zhLower || function (s) { return String(s == null ? '' : s).toLowerCase(); };
+    // 多個關鍵字用空白分開，每個都要對中（可以對中不同欄位，例如「fest 東京」「2025 日本」）
+    var tokens = window.searchTokens || function (s) { var t = norm(String(s == null ? '' : s).trim()); return t ? [t] : []; };
 
     cards.forEach(function (c) {
         c._q = norm(c.dataset.q);
@@ -77,6 +81,7 @@
             || codeQ(x.f).indexOf(term) !== -1 || codeQ(x.c).indexOf(term) !== -1;
     }
     function cardHit(c, term) {
+        if (term.charAt(0) === '#') { var d = term.slice(1); return monsOf(c).some(function (x) { return x.d === d; }); }   // 「#25」只找編號
         return c._q.indexOf(term) !== -1 || monsOf(c).some(function (x) { return monHit(x, term); });
     }
     // 寶可夢檢視每一格的搜尋字串
@@ -92,11 +97,13 @@
 
     // 用寶可夢名搜到的背卡，把「符合的寶可夢」換到名單那一行，
     // 不然 150 隻的大背卡只看得到妙蛙種子，不知道為什麼會出現。
-    function showWho(c, term) {
+    function showWho(c, terms) {
         if (!c._who) return;
         var reset = function () { if (c._whoHit) { c._who.textContent = c._whoText; c._whoHit = false; } };
-        if (!term || c._nt.indexOf(term) !== -1) return reset();
-        var hit = monsOf(c).filter(function (x) { return monHit(x, term); }).map(function (x) { return x.t; });
+        // 卡名本身就對中的詞不算；剩下的詞才可能是在找寶可夢
+        var monT = terms.filter(function (t) { return c._nt.indexOf(t) === -1; });
+        if (!monT.length) return reset();
+        var hit = monsOf(c).filter(function (x) { return monT.some(function (t) { return monHit(x, t); }); }).map(function (x) { return x.t; });
         if (!hit.length) return reset();
         var b = document.createElement('b');
         b.textContent = '符合：';
@@ -174,13 +181,13 @@
     }
 
     function apply() {
-        var term = norm(q.value.trim());
+        var terms = tokens(q.value);
         var shown = 0;
         if (view === 'bg') {
             cards.forEach(function (c) {
-                var show = okMode(c) && (!term || cardHit(c, term));
+                var show = okMode(c) && terms.every(function (t) { return cardHit(c, t); });
                 c.hidden = !show;
-                if (show) { shown++; showWho(c, term); }
+                if (show) { shown++; showWho(c, terms); }
             });
             countEl.textContent = shown === total ? '共 ' + total + ' 張背卡' : '符合 ' + shown + ' 張・全部 ' + total + ' 張背卡';
             // 年份區塊：整區都沒有符合的就藏起來，標題上的張數改成符合的張數
@@ -195,7 +202,7 @@
         } else {
             mons.forEach(function (m) {
                 var hit = 0;
-                if (!term || m.n.indexOf(term) !== -1 || String(m.dex) === term) {
+                if (terms.every(function (t) { return t.charAt(0) === '#' ? String(m.dex) === t.slice(1) : (m.n.indexOf(t) !== -1 || String(m.dex) === t); })) {
                     m.bgs.forEach(function (x) { if (okMode(x.card, x.shiny)) hit++; });
                 }
                 m.el.hidden = !hit;
@@ -210,7 +217,7 @@
         emptyEl.hidden = shown !== 0;
         // 搜尋不到東西才回報,而且要等使用者停手（見 js/analytics.js）；兩種檢視分開記
         // 其他語言的名稱還在載入時不回報（不然英文名都會被記成「搜不到」）
-        if (window.trackNoResult && !(term && loadingQ)) window.trackNoResult(view === 'bg' ? 'bgindex' : 'bgindex_mon', q.value, shown);
+        if (window.trackNoResult && !(terms.length && loadingQ)) window.trackNoResult(view === 'bg' ? 'bgindex' : 'bgindex_mon', q.value, shown);
     }
 
     var t;

@@ -489,6 +489,7 @@ pre.log{margin:0;padding:12px;border-radius:12px;background:#14111f;color:#e9e6f
 <input type="file" id="swapFile" accept="image/png,image/jpeg,image/webp" hidden>
 <div id="toast"></div>
 
+<script src="../js/zh-search.js"></script>   <!-- 寬鬆搜尋（searchKey／searchTokens），跟交易清單、/backgrounds/ 同一套 -->
 <script>
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
@@ -501,6 +502,10 @@ const IMGDIR='assets/img/';
 
 // ---------- 狀態 ----------
 let BG=[], POKE={}, NAMES={}, ALLN={}, ALIAS={}, DUPES={};
+// 寬鬆搜尋：js/zh-search.js 的 searchKey（繁簡、全形半形、去重音、去空白標點）與 searchTokens（空白分詞，每個詞都要對中）。
+// 跟交易清單、/backgrounds/ 同一套 —— 「gofest2026」「go fest 2026」都對得到。沒載到就退回小寫比對
+const SK=s=>window.searchKey?window.searchKey(s):String(s==null?'':s).toLowerCase();
+const SQ=q=>{ if(window.searchTokens) return window.searchTokens(q); const t=String(q==null?'':q).trim().toLowerCase(); return t?[t]:[]; };
 let OPS=[], ORDER=[], META={version:1,note:''};
 let CUR=null;              // 目前的卡（image_name）
 let SEL=new Set();         // 選取的寶可夢（_id）
@@ -566,7 +571,7 @@ async function boot(){
   // 沒有圖片網址的卡（來源只列了寶可夢、沒給圖）也要列出來：網站上還是會顯示它，編輯器得能補圖、刪除或合併
   BG=bg; POKE=poke; NAMES=ns[0]||{};
   for(const m of ns) for(const d in m) ALLN[d]=((ALLN[d]||'')+'|'+m[d]);
-  for(const d in ALLN) ALLN[d]=ALLN[d].toLowerCase();
+  for(const d in ALLN) ALLN[d]=ALLN[d].split('|').map(SK).join('|');
   const f=await jget(FILE,null);
   if(f){ META={version:f.version||1,note:f.note||''};
     OPS=(f.ops||[]).filter(o=>o&&o.card).map(o=>o.key?{...o,key:normKey(o.key)}:o);
@@ -576,7 +581,7 @@ async function boot(){
   for(const g of ((dp&&dp.groups)||[])) for(const n of g) DUPES[n]=g.filter(x=>x!==n);
   const al=await jget('data/aliases.json',null);
   for(const e of ((al&&al.entries)||[])){ if(e.kind!=='bg') continue;
-    const t=(e.terms||[]).map(s=>String(s).toLowerCase()).join('|');
+    const t=(e.terms||[]).map(s=>SK(s)).join('|');
     for(const k of (e.targets||[])) ALIAS[k]=(ALIAS[k]?ALIAS[k]+'|':'')+t; }
   if(!/^(127\.0\.0\.1|localhost|\[::1\])$/.test(location.hostname)) showBanner('這一頁不是由 <code>preview.py</code> 提供的，「儲存」只能下載檔案。');
   checkDraft();
@@ -843,7 +848,8 @@ function sortable(box, sel, axis, onDone, handle){
 
 /* ===== 左欄 ===== */
 const FILTERS=[['all','全部'],['edited','已修改'],['nodate','未填日期'],['nozh','未填中文'],['dup','重複'],['same','異色同圖'],['empty','沒有寶可夢'],['noimg','沒有圖片'],['hidden','已刪除']];
-function visibleCards(flt=FILTER,q=$('#cq').value.trim().toLowerCase()){
+function visibleCards(flt=FILTER,q=$('#cq').value){
+  const qs=SQ(q);
   const ed=editedCards();
   return BG.filter(b=>{
     const n=b.image_name, hid=!!hideOp(n), f=cardFields(n);
@@ -856,9 +862,11 @@ function visibleCards(flt=FILTER,q=$('#cq').value.trim().toLowerCase()){
     if(flt==='same'&&!sameImgCount(n)) return false;
     if(flt==='empty'&&liveCount(n)) return false;
     if(flt==='noimg'&&f.image_url) return false;
-    if(!q) return true;
-    return (n+' '+(b.name||'')+' '+f.name+' '+f.zh+' '+(f.date||'')).toLowerCase().includes(q)
-      ||(ALIAS[n]||'').includes(q)||resolved(n).some(m=>(ALLN[m.dex]||'').includes(q));
+    if(!qs.length) return true;
+    const hay=[n,b.name,f.name,f.zh,f.date,b.aka].map(SK).join('|');   // b.name = 來源原名
+    const ms=resolved(n);
+    return qs.every(t=> t[0]==='#' ? ms.some(m=>String(m.dex)===t.slice(1))   // 「#25」只找編號
+      : hay.includes(t)||(ALIAS[n]||'').includes(t)||ms.some(m=>(ALLN[m.dex]||'').includes(t)||SK(m.form).includes(t)||SK(m.costume).includes(t)));
   });
 }
 const filterCount=id=>visibleCards(id,'').length;   // 篩選鈕上的數字不看搜尋字
@@ -1035,7 +1043,7 @@ const BSEL=new Set(); let BLAST=null;   // 排列總覽的多選（一次設定�
 function renderBoard(){
   const box=$('#center');
   // 搜尋跟左欄同一套比對：中英文名、檔名、日期、別名、卡上的寶可夢
-  let list=visibleCards('all',BQ.toLowerCase());
+  let list=visibleCards('all',BQ);
   // 「沒有月份」包含連年份都沒有的；「沒有日」包含連月份都沒有的
   const pd=b=>parseDate(cardFields(b.image_name).date)||[0,0,0];
   if(BOARDF==='noy') list=list.filter(b=>!pd(b)[0]);

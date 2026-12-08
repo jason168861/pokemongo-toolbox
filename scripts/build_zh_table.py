@@ -58,8 +58,31 @@ TPL = '''/* 繁簡通用搜尋。
   }};
   // 搜尋一律用這個:小寫 + 繁簡正規化。查詢與被查的字串「兩邊都要過」才對得起來
   window.zhLower=function(s){{ return window.zhNorm(String(s==null?'':s).toLowerCase()); }};
+/*@LOOSE@*/
 }})();
 '''
+
+# 寬鬆比對（交換清單、/backgrounds/、bg-editor 的搜尋用）。另外放一段、不走 .format，免得大括號要成對跳脫。
+# zhLower 維持原樣：CP 查詢、編號篩選器等其他工具也用它，它們需要保留 #、逗號這些符號。
+LOOSE = r'''
+  // 寬鬆比對:全形→半形、去掉重音(pokémon→pokemon、día→dia)、小寫、繁簡,再拿掉空白與標點符號。
+  // 「go fest 2026」「gofest2026」「GO-Fest 2026」都會變成 gofest2026 —— 寫法差異不用一個一個建別名。
+  // 查詢和被查的字串兩邊都要過這個函式才對得起來。
+  var PUNCT;
+  try{ PUNCT=new RegExp('[\\s\\p{P}\\p{S}]+','gu'); }   // 所有語言的標點與符號(♀、×、・、「」…)
+  catch(e){ PUNCT=/[\s!-\/:-@\[-`{-~\u00a0-\u00bf\u2000-\u206f\u3000-\u303f\uff01-\uff0f\uff1a-\uff20\uff3b-\uff40\uff5b-\uff65]+/g; }   // 舊瀏覽器沒有 \p{}
+  window.searchKey=function(s){
+    s=String(s==null?'':s);
+    if(s.normalize){ try{ s=s.normalize('NFKC').normalize('NFD').replace(/[\u0300-\u036f]/g,'').normalize('NFC'); }catch(e){} }
+    return window.zhLower(s).replace(PUNCT,'');
+  };
+  // 多個關鍵字:用空白或逗號分開,每一段都要對中(可以對中不同欄位,例如「fest 東京」「2025 日本」)
+  window.searchTokens=function(q){
+    // 「#25」「＃25」是在找編號 → 保留 # 前綴（各頁的編號比對會看它），不然 # 被拿掉後會對中一堆含 25 的造型代碼
+    return String(q==null?'':q).split(/[\s,，、]+/).map(function(t){
+      var m=/^[#＃](\d+)$/.exec(t); return m?'#'+m[1]:window.searchKey(t);
+    }).filter(Boolean);
+  };'''
 
 
 def main():
@@ -79,7 +102,8 @@ def main():
 
     out = os.path.join(HERE, "js", "zh-search.js")
     open(out, "w", encoding="utf-8", newline="\n").write(
-        TPL.format(n=len(m), tbl=json.dumps(m, ensure_ascii=False, separators=(",", ":"))))
+        TPL.format(n=len(m), tbl=json.dumps(m, ensure_ascii=False, separators=(",", ":")))
+        .replace("/*@LOOSE@*/", LOOSE.strip("\n")))
 
     print(f"掃過 {len(SOURCES) - len(missing)} 個來源,漢字 {len(chars)} 個")
     print(f"繁簡不同而需要對照的:{len(m)} 個")
