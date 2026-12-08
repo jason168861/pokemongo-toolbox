@@ -16,6 +16,19 @@
         ]
       },
       {
+        "description": "讓1隻寶可夢進化",
+        "rewards": [
+          {
+            "isFeatured": false,
+            "type": "item",
+            "pokemonIconUrl": null,
+            "imageUrl": "https://cdn.leekduck.com/assets/img/items/Rare Candy.png",
+            "name": "神奇糖果 ×2",
+            "quantity": "×2"
+          }
+        ]
+      },
+      {
         "description": "讓 3 隻寶可夢進化",
         "rewards": [
           {
@@ -25,6 +38,19 @@
             "imageUrl": "https://cdn.leekduck.com/assets/img/items/Rare Candy.png",
             "name": "神奇糖果 ×5",
             "quantity": "×5"
+          }
+        ]
+      },
+      {
+        "description": "在團體戰中獲勝1次",
+        "rewards": [
+          {
+            "isFeatured": false,
+            "type": "item",
+            "pokemonIconUrl": null,
+            "imageUrl": "https://cdn.leekduck.com/assets/img/items/Rare Candy.png",
+            "name": "神奇糖果 ×2",
+            "quantity": "×2"
           }
         ]
       }
