@@ -589,7 +589,13 @@ async function boot(){
   const dp=await jget('data/bg_dupes.json',null);
   for(const g of ((dp&&dp.groups)||[])) for(const n of g) DUPES[n]=g.filter(x=>x!==n);
   const al=await jget('data/aliases.json',null);
-  for(const e of ((al&&al.entries)||[])){ if(e.kind!=='bg') continue;
+  for(const e of ((al&&al.entries)||[])){
+    // 寶可夢別名（舊譯名、三神鳥、「傳說」…）併進名稱比對，跟交易清單、/backgrounds/ 一致
+    if(e.kind==='mon'){ SUGW.push(...(e.terms||[]).map(String));
+      const t=(e.terms||[]).map(s=>SK(s)).join('|');
+      for(const d of (e.targets||[])) ALLN[d]=(ALLN[d]||'')+'|'+t;
+      continue; }
+    if(e.kind!=='bg') continue;
     SUGW.push(...(e.terms||[]).map(String));
     const t=(e.terms||[]).map(s=>SK(s)).join('|');
     for(const k of (e.targets||[])) ALIAS[k]=(ALIAS[k]?ALIAS[k]+'|':'')+t; }

@@ -1879,7 +1879,19 @@ function syncLangMeta(lang, isVariant){
   const c=document.getElementById('canonicalLink');
   if(c) c.href = isVariant ? BASEURL+'?lang='+lang : BASEURL;   // 變體自我參照,基底=x-default
 }
-function nameOf(dex){return NAMES[dex]||(POKE[dex]&&POKE[dex].zh)||('#'+dex);}
+/* 道具卡（目前只有「亮晶晶首飾」）：編號 0，跟寶可夢一樣放在選取網格、加進清單、印在匯出圖上。
+   名稱是官方遊戲文字（holoholo-text 的 item_lucky_friend_applicator_name）；圖跟「常用圖片」那張同一個檔。
+   性別、球種、複製、查價對道具沒有意義，清單卡片上不放那幾顆鈕（makeCard）。 */
+const ITEM_DEX=0, ITEM_URL='assets/sticker/lucky.webp';
+const ITEM_NAMES={zh:'亮晶晶首飾',en:'Lucky Trinket',ja:'キラチャーム',ko:'반짝이 참',fr:'Bibelot Chance',de:'Glücks-Klimbim',es:'Recuerdo Suerte'};
+// 搜尋用：各語言官方名稱，加上常見說法（首飾、打錯的手飾、亮晶晶、亮晶晶好朋友 = Lucky Friend 等）
+// 簡體另外列（「飾」不在 zh-search.js 的繁簡表裡，那張表只收資料檔用到的字）
+const ITEM_TERMS=[...Object.values(ITEM_NAMES),'首飾','手飾','亮晶晶','亮晶晶好朋友','亮晶晶首饰','首饰','手饰','lucky','trinket','lucky friend',
+  'キラフレンド','반짝반짝 프렌드','ami chanceux','Glücksfreund','amistad con suerte'];
+const isItem=c=>!!c&&(c.dex===ITEM_DEX||c.dex==='0');
+function nameOf(dex){
+  if(dex===ITEM_DEX||dex==='0') return ITEM_NAMES[LANG]||ITEM_NAMES.en;
+  return NAMES[dex]||(POKE[dex]&&POKE[dex].zh)||('#'+dex);}
 async function loadNames(lang){ try{const r=await fetch('data/names/'+lang+'.json');if(r.ok)return await r.json();}catch(e){} return {}; }
 /* 寬鬆搜尋:js/zh-search.js 的 searchKey(去空白/標點/重音、全形轉半形、小寫、繁簡)與 searchTokens(空白分詞)。
    「gofest2026」「go fest 2026」「GO-Fest」都對得到;多個詞要每個都對中(可以對中不同欄位)。
@@ -1896,8 +1908,9 @@ async function loadAllNames(){
   const maps=await Promise.all(LANGS.map(([c])=>loadNames(c)));
   const idx={};
   for(const m of maps) for(const dex in m){ (idx[dex]=idx[dex]||[]).push(m[dex]); }
-  SUGV.names=[].concat(...Object.values(idx)); SUGCACHE={};
+  SUGV.names=[].concat(...Object.values(idx), ITEM_TERMS); SUGCACHE={};
   ALLNAMES={}; for(const dex in idx) ALLNAMES[dex]=idx[dex].map(SK).join('|');   // 每個名稱各自正規化(繁簡、空白標點)再串起來
+  ALLNAMES[ITEM_DEX]=ITEM_TERMS.map(SK).join('|');   // 道具卡（亮晶晶首飾）
 }
 /* ===== 別名搜尋 =====
    官方譯名以外,社群大量使用別的叫法:舊譯名(大比鳥→比雕)、造型俗稱(HALLOWEEN_2025→萬聖節)、
@@ -4326,6 +4339,8 @@ async function loadSpecialForms(){
 }
 function buildThumbs(){
   THUMBS=[];BGCOMBOS=[];
+  // 道具卡放最前面：不搜尋時網格第一格就是它；搜「首飾」「亮晶晶」「Lucky Trinket」等也找得到
+  THUMBS.push({url:ITEM_URL,dex:ITEM_DEX,zh:nameOf(ITEM_DEX),shiny:false,gender:null,badge:null,tag:'',cos:false,form:null,costume:null,untr:false,item:true});
   for(const p of Object.values(POKE)){
     // form / costume 一併帶進格子:讓選取網格也能用型態代碼與造型別名搜(自由搭配本來就可以)
     for(const v of p.variants) if(!hiddenShiny(v)) THUMBS.push({url:v.url,dex:p.id,zh:nameOf(p.id),shiny:v.shiny,gender:v.gender,badge:null,tag:'',cos:!!(v.form||v.costume),form:v.form||null,costume:v.costume||null,untr:!!v.untradable});
@@ -5293,6 +5308,7 @@ function makeCard(k,c,i,box,cnt){
       const row=document.createElement('div'); row.className='noteRow';
       row.appendChild(ni); row.appendChild(pq);
       d.appendChild(row);
+      if(isItem(c)) for(const b of [gn,bl,dup,pq]) b.remove();   // 道具卡：沒有性別、球種，複製會配球、查價搜不到
       return d;
 }
 function drawLists(){

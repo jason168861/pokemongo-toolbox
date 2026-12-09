@@ -693,6 +693,34 @@ if os.path.exists(_ovp):
                            [r for r in rows if r["pokemon"]])
 
 json.dump({str(k): v for k, v in sorted(pokemon.items())}, open(os.path.join(HERE, "data", "pokemon.json"), "w", encoding="utf-8"), ensure_ascii=False)
+
+
+def sync_legendary_alias():
+    """搜尋「傳說／legendary／伝説…」列出全部傳說寶可夢:那一筆別名放在 data/aliases.json(三個搜尋頁面都讀它),
+    targets 跟 pokemon.json 的 legendary 旗標(=「👑 傳說」篩選)同一份,這裡每次重算。
+    只改 note 以「自動：傳說」開頭的那一行,其他別名與檔案排版都不動(那份檔案是 alias-editor.html 在維護)。"""
+    p = os.path.join(HERE, "data", "aliases.json")
+    try:
+        lines = open(p, encoding="utf-8", newline="").read().split("\n")
+    except OSError:
+        return
+    tg = [str(k) for k in sorted(pokemon) if pokemon[k].get("legendary")]
+    for i, ln in enumerate(lines):
+        if '"note":"自動：傳說' not in ln:
+            continue
+        body = ln.rstrip("\r")
+        cr, comma = ln[len(body):], body.endswith(",")
+        e = json.loads(body.strip().rstrip(","))
+        if e.get("targets") == tg:
+            return
+        e["targets"] = tg
+        lines[i] = "  " + json.dumps(e, ensure_ascii=False, separators=(",", ":")) + ("," if comma else "") + cr
+        open(p, "w", encoding="utf-8", newline="").write("\n".join(lines))
+        print(f"aliases.json「傳說」:{len(tg)} 隻")
+        return
+
+
+sync_legendary_alias()
 rows = [r for r in rows if r["pokemon"]]   # 只留還有可交換寶可夢的卡(Mega 專屬卡會在此自然清空)
 json.dump(rows, open(os.path.join(HERE, "data", "backgrounds.json"), "w", encoding="utf-8"), ensure_ascii=False)
 combos = sum(len(r["pokemon"]) for r in rows)
