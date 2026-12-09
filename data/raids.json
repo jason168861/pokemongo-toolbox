@@ -1,126 +1,139 @@
 {
-    "lastUpdated": "2026年12月9日09時",
+    "lastUpdated": "2026年12月9日16時",
     "bosses": [
         {
-            "name": "阿羅拉 地鼠",
-            "englishName": "Alolan Diglett",
+            "name": "寶貝龍",
+            "englishName": "Bagon",
             "tier": "1-Star Raids",
             "canBeShiny": true,
             "types": [
                 {
-                    "name": "ground",
-                    "image": "https://leekduck.com/assets/img/types/ground.png"
-                },
-                {
-                    "name": "steel",
-                    "image": "https://leekduck.com/assets/img/types/steel.png"
+                    "name": "dragon",
+                    "image": "https://leekduck.com/assets/img/types/dragon.png"
                 }
             ],
             "combatPower": {
                 "normal": {
-                    "min": 352,
-                    "max": 389
+                    "min": 612,
+                    "max": 660
                 },
                 "boosted": {
-                    "min": 440,
-                    "max": 486
+                    "min": 765,
+                    "max": 826
+                }
+            },
+            "boostedWeather": [
+                {
+                    "name": "windy",
+                    "image": "https://leekduck.com/assets/img/weather/windy.png"
+                }
+            ],
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm371.icon.png"
+        },
+        {
+            "name": "火斑喵",
+            "englishName": "Litten",
+            "tier": "1-Star Raids",
+            "canBeShiny": true,
+            "types": [
+                {
+                    "name": "fire",
+                    "image": "https://leekduck.com/assets/img/types/fire.png"
+                }
+            ],
+            "combatPower": {
+                "normal": {
+                    "min": 545,
+                    "max": 591
+                },
+                "boosted": {
+                    "min": 682,
+                    "max": 739
                 }
             },
             "boostedWeather": [
                 {
                     "name": "sunny",
                     "image": "https://leekduck.com/assets/img/weather/sunny.png"
+                }
+            ],
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm725.icon.png"
+        },
+        {
+            "name": "涼脊龍",
+            "englishName": "Frigibax",
+            "tier": "1-Star Raids",
+            "canBeShiny": true,
+            "types": [
+                {
+                    "name": "dragon",
+                    "image": "https://leekduck.com/assets/img/types/dragon.png"
+                },
+                {
+                    "name": "ice",
+                    "image": "https://leekduck.com/assets/img/types/ice.png"
+                }
+            ],
+            "combatPower": {
+                "normal": {
+                    "min": 662,
+                    "max": 712
+                },
+                "boosted": {
+                    "min": 827,
+                    "max": 891
+                }
+            },
+            "boostedWeather": [
+                {
+                    "name": "windy",
+                    "image": "https://leekduck.com/assets/img/weather/windy.png"
                 },
                 {
                     "name": "snow",
                     "image": "https://leekduck.com/assets/img/weather/snowy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm50.fALOLA.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm996.icon.png"
         },
         {
-            "name": "輕飄飄",
-            "englishName": "Frillish",
-            "tier": "1-Star Raids",
+            "name": "雷丘",
+            "englishName": "Raichu",
+            "tier": "3-Star Raids",
             "canBeShiny": true,
             "types": [
                 {
-                    "name": "water",
-                    "image": "https://leekduck.com/assets/img/types/water.png"
-                },
-                {
-                    "name": "ghost",
-                    "image": "https://leekduck.com/assets/img/types/ghost.png"
+                    "name": "electric",
+                    "image": "https://leekduck.com/assets/img/types/electric.png"
                 }
             ],
             "combatPower": {
                 "normal": {
-                    "min": 668,
-                    "max": 718
+                    "min": 1180,
+                    "max": 1247
                 },
                 "boosted": {
-                    "min": 835,
-                    "max": 898
+                    "min": 1476,
+                    "max": 1558
                 }
             },
             "boostedWeather": [
                 {
                     "name": "rainy",
                     "image": "https://leekduck.com/assets/img/weather/rainy.png"
-                },
-                {
-                    "name": "fog",
-                    "image": "https://leekduck.com/assets/img/weather/foggy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm592.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm26.icon.png"
         },
         {
-            "name": "Frillish (Female)",
-            "englishName": "Frillish (Female)",
-            "tier": "1-Star Raids",
+            "name": "烈咬陸鯊",
+            "englishName": "Garchomp",
+            "tier": "3-Star Raids",
             "canBeShiny": true,
             "types": [
                 {
-                    "name": "water",
-                    "image": "https://leekduck.com/assets/img/types/water.png"
-                },
-                {
-                    "name": "ghost",
-                    "image": "https://leekduck.com/assets/img/types/ghost.png"
-                }
-            ],
-            "combatPower": {
-                "normal": {
-                    "min": 668,
-                    "max": 718
-                },
-                "boosted": {
-                    "min": 835,
-                    "max": 898
-                }
-            },
-            "boostedWeather": [
-                {
-                    "name": "rainy",
-                    "image": "https://leekduck.com/assets/img/weather/rainy.png"
-                },
-                {
-                    "name": "fog",
-                    "image": "https://leekduck.com/assets/img/weather/foggy.png"
-                }
-            ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm592.fFEMALE.icon.png"
-        },
-        {
-            "name": "沙丘娃",
-            "englishName": "Sandygast",
-            "tier": "1-Star Raids",
-            "canBeShiny": true,
-            "types": [
-                {
-                    "name": "ghost",
-                    "image": "https://leekduck.com/assets/img/types/ghost.png"
+                    "name": "dragon",
+                    "image": "https://leekduck.com/assets/img/types/dragon.png"
                 },
                 {
                     "name": "ground",
@@ -129,54 +142,54 @@
             ],
             "combatPower": {
                 "normal": {
-                    "min": 655,
-                    "max": 705
+                    "min": 2174,
+                    "max": 2264
                 },
                 "boosted": {
-                    "min": 819,
-                    "max": 881
+                    "min": 2718,
+                    "max": 2830
                 }
             },
             "boostedWeather": [
                 {
-                    "name": "fog",
-                    "image": "https://leekduck.com/assets/img/weather/foggy.png"
+                    "name": "windy",
+                    "image": "https://leekduck.com/assets/img/weather/windy.png"
                 },
                 {
                     "name": "sunny",
                     "image": "https://leekduck.com/assets/img/weather/sunny.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm769.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm445.icon.png"
         },
         {
-            "name": "拳海參",
-            "englishName": "Pyukumuku",
+            "name": "轟擂金剛猩",
+            "englishName": "Rillaboom",
             "tier": "3-Star Raids",
             "canBeShiny": true,
             "types": [
                 {
-                    "name": "water",
-                    "image": "https://leekduck.com/assets/img/types/water.png"
+                    "name": "grass",
+                    "image": "https://leekduck.com/assets/img/types/grass.png"
                 }
             ],
             "combatPower": {
                 "normal": {
-                    "min": 729,
-                    "max": 784
+                    "min": 1817,
+                    "max": 1899
                 },
                 "boosted": {
-                    "min": 912,
-                    "max": 980
+                    "min": 2272,
+                    "max": 2374
                 }
             },
             "boostedWeather": [
                 {
-                    "name": "rainy",
-                    "image": "https://leekduck.com/assets/img/weather/rainy.png"
+                    "name": "sunny",
+                    "image": "https://leekduck.com/assets/img/weather/sunny.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm771.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm812.icon.png"
         },
         {
             "name": "雷吉鐸拉戈",
