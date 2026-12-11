@@ -7132,6 +7132,23 @@ const POKEDEX = [
     }
   },
   {
+    "id": "swalotm",
+    "dexNumber": 317,
+    "name": "吞食獸",
+    "stats": {
+      "atk": 140,
+      "def": 159,
+      "sta": 225
+    },
+    "types": [
+      "poison"
+    ],
+    "family": {
+      "id": "gulpin",
+      "stage": 2
+    }
+  },
+  {
     "id": "carvanha",
     "dexNumber": 318,
     "name": "利牙魚",
