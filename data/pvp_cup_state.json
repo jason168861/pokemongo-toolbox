@@ -8,8 +8,8 @@
     "hash": "a1390c8967721671"
   },
   "euic-cup": {
-    "date": "2026-12-11",
-    "hash": "5bbc0ab4a454472b"
+    "date": "2026-12-14",
+    "hash": "32b3404124d29801"
   },
   "fantasy-cup": {
     "date": "2026-11-08",
@@ -22,6 +22,10 @@
   "halloween-cup": {
     "date": "2026-11-08",
     "hash": "7d95d868f46f73cd"
+  },
+  "holiday-cup": {
+    "date": "2026-12-14",
+    "hash": "d5d9a48596acd52c"
   },
   "laic-cup": {
     "date": "2026-12-06",

@@ -1,5 +1,5 @@
 {
-  "lastUpdated": "2026年12月13日20時",
+  "lastUpdated": "2026年12月14日14時",
   "pokemon": [
     {
       "eggDistance": 1,
@@ -332,9 +332,9 @@
     {
       "eggDistance": 5,
       "source": "adventure_sync",
-      "name": "無畏小子",
-      "cpRange": "281",
-      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm236.icon.png",
+      "name": "鈴鐺響",
+      "cpRange": "574",
+      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm433.icon.png",
       "isShiny": true
     },
     {
@@ -343,6 +343,22 @@
       "name": "小福蛋",
       "cpRange": "212",
       "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm440.icon.png",
+      "isShiny": true
+    },
+    {
+      "eggDistance": 5,
+      "source": "adventure_sync",
+      "name": "勾魂眼",
+      "cpRange": "843",
+      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm302.icon.png",
+      "isShiny": true
+    },
+    {
+      "eggDistance": 5,
+      "source": "adventure_sync",
+      "name": "無畏小子",
+      "cpRange": "281",
+      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm236.icon.png",
       "isShiny": true
     },
     {
@@ -503,6 +519,22 @@
       "name": "圓陸鯊",
       "cpRange": "635",
       "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm443.icon.png",
+      "isShiny": true
+    },
+    {
+      "eggDistance": 10,
+      "source": "adventure_sync",
+      "name": "毒電嬰",
+      "cpRange": "415",
+      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm848.icon.png",
+      "isShiny": true
+    },
+    {
+      "eggDistance": 10,
+      "source": "adventure_sync",
+      "name": "赤面龍",
+      "cpRange": "1561",
+      "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm621.icon.png",
       "isShiny": true
     },
     {
