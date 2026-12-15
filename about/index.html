@@ -46,6 +46,10 @@ a{color:var(--blue)}
 /* Buy Me a Coffee 按鈕:用對方的品牌黃,一眼認得出是贊助連結而不是站內頁面 */
 .support-btn{display:inline-block;background:#ffdd00;color:#1c1e21;font-weight:700;text-decoration:none;padding:9px 18px;border-radius:999px;font-size:15px;line-height:1.4}
 .support-btn:hover{filter:brightness(.95)}
+/* 贊助名單:名字由下方 script 從 trade-list/data/supporters.json 讀進來 */
+.supporters h3{font-size:15px;margin:18px 0 8px;font-weight:700;color:var(--ink)}
+.supporter-list{list-style:none;padding:0;margin:0 0 12px;display:flex;flex-wrap:wrap;gap:8px}
+.supporter-list li{margin:0;padding:2px 12px;border-radius:999px;background:#fff6bf;border:1px solid #f1d600;font-size:14px;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -103,6 +107,10 @@ a{color:var(--blue)}
     <h2 id="support">支持本站</h2>
     <p>如果這些工具幫你省了一點時間，也歡迎請我喝杯咖啡。贊助完全自由，不會解鎖任何功能，所有工具都維持免費。</p>
     <p><a class="support-btn" href="https://buymeacoffee.com/pogokit" target="_blank" rel="noopener">☕ 在 Buy Me a Coffee 支持本站</a></p>
+    <div class="supporters" id="supporters" hidden>
+      <h3>感謝贊助者</h3>
+      <ul class="supporter-list" id="supporterList"></ul>
+    </div>
 
     <h2>非官方聲明</h2>
     <p>本站是玩家自製的非官方工具，<strong>與 Niantic、The Pokémon Company、任天堂均無隸屬關係，也未經其認可</strong>。Pokémon 及其相關商標為 &copy;1995-2026 Nintendo、Creatures Inc.、GAME FREAK inc. 所有。本站僅整理公開資訊供玩家參考，實際內容一律以遊戲內顯示為準。</p>
@@ -121,6 +129,22 @@ a{color:var(--blue)}
     <a href="https://buymeacoffee.com/pogokit" target="_blank" rel="noopener">☕ 請我喝杯咖啡</a>
   </p>
 </div>
+<script>
+/* 贊助名單:和交易清單共用 trade-list/data/supporters.json(手動維護,例:[{"name":"暱稱"}]);名單是空的就整段不顯示 */
+(function(){
+  var box=document.getElementById('supporters'), ul=document.getElementById('supporterList');
+  if(!box||!ul||!window.fetch) return;
+  fetch('../trade-list/data/supporters.json',{cache:'no-cache'})
+    .then(function(r){ return r.ok?r.json():[]; })
+    .then(function(j){
+      var names=(Array.isArray(j)?j:[]).map(function(x){
+        return String((x&&typeof x==='object')?(x.name||''):(x||'')).trim(); }).filter(Boolean);
+      if(!names.length) return;
+      names.forEach(function(s){ var li=document.createElement('li'); li.textContent=s; ul.appendChild(li); });
+      box.hidden=false;
+    }).catch(function(){});
+})();
+</script>
 <script src="../js/ads.js" defer></script>
 </body>
 </html>
