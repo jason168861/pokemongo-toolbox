@@ -82,6 +82,9 @@ MANUAL_MOVES = {
     "神秘之劍": {"en": "Secret Sword", "ja": "しんぴのつるぎ", "ko": "신비의칼", "fr": "Lame Ointe", "de": "Mystoschwert", "es": "Sable Místico"},
     "驚爆大頭": {"en": "Mind Blown", "ja": "ビックリヘッド", "ko": "빅리헤드", "fr": "Caboche-Kaboum", "de": "Knallkopf", "es": "Cabeza Sorpresa"},
     "鳥嘴加農炮": {"en": "Beak Blast", "ja": "くちばしキャノン", "ko": "부리캐논", "fr": "Bec-Canon", "de": "Schnabelkanone", "es": "Pico Cañón"},
+    # 2026-12 PvP 排名資料新出現（仆斬將軍、拳海參）；GO 文字檔（APK 與 Remote）都還沒有，譯名對照 PokéAPI 的本傳官方名稱
+    "仆斬": {"en": "Kowtow Cleave", "ja": "ドゲザン", "ko": "도각참", "fr": "Génusection", "de": "Kniefallspalter", "es": "Genufendiente"},
+    "浸水": {"en": "Soak", "ja": "みずびたし", "ko": "물붓기", "fr": "Détrempage", "de": "Überflutung", "es": "Empapar"},
 }
 # 全部寶可夢（給各語言 CP 查詢的搜尋）：地區型態的官方名稱 key，以及不顯示型態的幾筆
 REGION_TOK = {"ALOLA": "alola_pokedex_header", "GALARIAN": "galarian_pokedex_header",
