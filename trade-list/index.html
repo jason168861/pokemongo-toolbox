@@ -276,7 +276,7 @@
   .cell img.cbg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:1}
   .cell .bd{position:absolute;right:2px;top:2px;width:32%;height:32%;object-fit:contain;z-index:3}
   /* 特殊型態(data/special_forms.json):
-     .fb = 進化徽章(黃昏岩狗狗 → 右上角放黃昏鬃岩狼人);跟極巨化徽章同一角,兩個都有時往下排
+     .fb = 右上角圓形徽章:進化徽章(黃昏岩狗狗 → 黃昏鬃岩狼人)或花紋放大(複製寶可夢);跟極巨化徽章同一角,兩個都有時往下排
      .fx-apex = 至尊:圖本身已烘好金色光暈與星光(gen_special_forms.py),這裡只加緩慢的呼吸光 */
   .cell .fb,.mixCard .fb{position:absolute;right:2px;top:2px;width:38%;height:38%;object-fit:contain;z-index:3;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
   .li .fb{position:absolute;right:4%;top:4%;width:36%;height:36%;z-index:3;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
@@ -2845,7 +2845,7 @@ async function drawCard(x,cx,cy,c,T,noteH,noteCol,ring){
   x.restore();
   if(T.line&&!/,\s*0\)$/.test(T.line)){x.strokeStyle=T.line;x.lineWidth=2;rrPath(x,cx,cy,S,S,S*0.16);x.stroke();}
   if(c.badge){const b=await loadImg(c.badge);if(b)x.drawImage(b,cx+S*0.63,cy+S*0.04,S*0.33,S*0.33);}
-  { const sp=specOf(c.url);   // 特殊型態的進化徽章:右上角;已經有極巨化等徽章就排在它下面
+  { const sp=specOf(c.url);   // 特殊型態的圓形徽章(進化 / 花紋放大):右上角;已經有極巨化等徽章就排在它下面
     if(sp&&sp.badge){ const b=await loadImg(sp.badge);
       if(b){ const D=S*0.36; x.save(); x.shadowColor='rgba(0,0,0,.5)'; x.shadowBlur=Math.max(1,S*0.02);
         x.drawImage(b, cx+S*0.96-D, cy+S*(c.badge?0.38:0.03), D, D); x.restore(); } } }
@@ -4330,7 +4330,7 @@ function monUrl(p,mon,shiny){
   const v=mon.costume?costVar(p,mon.costume,shiny):(mon.form?formVar(p,mon.form,shiny):baseVar(p,shiny));
   return v&&v.url;
 }
-/* ===== 特殊型態:至尊(Apex)/ 黃昏岩狗狗… =====
+/* ===== 特殊型態:至尊(Apex)/ 黃昏岩狗狗 / 複製寶可夢(花紋放大徽章)… =====
    設定在 data/special_forms.json(手動維護),素材由 gen_special_forms.py 產生。
    以「sprite 檔名」為鍵:卡片只存 url,不存型態代碼,檔名是唯一對得回去的東西 ——
    而且清單裡存的仍是原本的 sprite url,只有「顯示」換成帶特效的圖 → 既有清單、分享連結、查價規則都不受影響。
@@ -4368,6 +4368,8 @@ async function loadSpecialForms(){
         const ev=q&&q.variants.find(x=>(x.form||null)===(e.badge_evo.form||null)&&!!x.shiny===!!v.shiny&&!x.gender);
         if(ev){ const b='assets/badge_evo_'+fileOf(ev.url); checks.push(exists(b).then(ok=>{ if(ok) s.badge=b; })); }
       }
+      // badge_zoom(複製寶可夢):花紋那一塊放大的圓形徽章,從這張 sprite 自己裁出來(異色/母各一張)
+      if(e.badge_zoom){ const b='assets/badge_zoom_'+file; checks.push(exists(b).then(ok=>{ if(ok) s.badge=b; })); }
       SPECIAL[file]=s;
     }
   }
