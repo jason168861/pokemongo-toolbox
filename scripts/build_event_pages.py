@@ -837,7 +837,7 @@ def header_html(prefix, events_active=True):
     act = ' active' if events_active else ''
     return f'''<header class="site-header-main">
   <a class="site-brand" href="{p}" aria-label="Pokémon Go 工具箱 首頁"><span class="site-brand-mark">🧰</span><span class="site-brand-name">Pokémon Go 工具箱</span></a>
-  <a class="header-support" href="https://buymeacoffee.com/pogokit" target="_blank" rel="noopener" aria-label="請我喝杯咖啡 (Buy Me a Coffee)">☕ 支持</a>
+  <a class="header-support" href="https://portaly.cc/pogokit" target="_blank" rel="noopener" aria-label="請我喝杯咖啡（贊助本站）">☕ 支持</a>
   <div id="auth-container"><span id="user-info" style="display:none;"></span><button id="auth-button">登入</button></div>
   <nav class="app-nav">
     <button class="hamburger-button" aria-label="開啟選單" aria-expanded="false"><span></span><span></span><span></span></button>
@@ -863,7 +863,7 @@ def header_html(prefix, events_active=True):
           </div>
         </div>
       </div>
-        <a class="tab-button tab-support" href="https://buymeacoffee.com/pogokit" target="_blank" rel="noopener">☕ 支持本站</a>
+        <a class="tab-button tab-support" href="https://portaly.cc/pogokit" target="_blank" rel="noopener">☕ 支持本站</a>
     </div>
   </nav>
 </header>'''
@@ -874,7 +874,7 @@ def footer_html(p):
   <p>&copy; <span id="copyright-year">{datetime.now().year}</span> Pokémon Go 工具箱. All rights reserved by their respective owners.</p>
   <p>This website is an unofficial fan-made tool, is not officially affiliated with Pokémon GO, and is intended to fall under Fair Use doctrine, similar to any other informational site such as a wiki.</p>
   <p>Pokémon and its trademarks are &copy;1995-2025 Nintendo, Creatures, and GAME FREAK.</p>
-  <p class="footer-links"><a href="{p}about/">關於本站</a> · <a href="{p}contact/">聯絡我們</a> · <a href="{p}privacy/">隱私權政策</a> · <a href="{p}disclaimer/">免責聲明</a> · <a href="https://buymeacoffee.com/pogokit" target="_blank" rel="noopener">☕ 請我喝杯咖啡</a></p>
+  <p class="footer-links"><a href="{p}about/">關於本站</a> · <a href="{p}contact/">聯絡我們</a> · <a href="{p}privacy/">隱私權政策</a> · <a href="{p}disclaimer/">免責聲明</a> · <a href="https://portaly.cc/pogokit" target="_blank" rel="noopener">☕ 請我喝杯咖啡</a></p>
 </footer>'''
 
 

@@ -1112,7 +1112,7 @@ a.tab-button {
 }
 .app-nav .tab-button-hot { font-weight: 700; }
 
-/* 導覽列的「支持本站」(Buy Me a Coffee 外部連結)。
+/* 導覽列的「支持本站」(外部贊助頁 Portaly)。
    沿用 .tab-button:手機漢堡選單裡會自動排成跟其他項目一樣的整列。
    沒有 data-target,main.js 不會攔截(見 main.js「沒有 data-target = 真正跳頁的連結」),照常開新分頁。
    用琥珀色跟一般分頁區隔,但不做成醒目的色塊 —— 這是同好站,不要搶走工具本身的注意力。 */
@@ -1144,7 +1144,7 @@ a.tab-button {
         box-sizing: border-box;
         padding: 5px 10px;
         border-radius: 999px;
-        background: #ffdd00;   /* Buy Me a Coffee 品牌黃,一眼認得出是贊助 */
+        background: #ffdd00;   /* 醒目的黃色,一眼認得出是贊助 */
         color: #1c1e21;
         font-size: 13px;
         font-weight: 700;
