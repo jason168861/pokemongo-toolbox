@@ -288,6 +288,19 @@
   img.fx-apex{animation:fxApex 2.6s ease-in-out infinite}
   @keyframes fxApex{50%{filter:brightness(1.12) drop-shadow(0 0 5px rgba(255,200,80,.7))}}
   @media (prefers-reduced-motion:reduce){ img.fx-apex{animation:none} }
+  /* 彩蛋:選到烈空坐時天上掉綠毛蟲(見 caterpieRain)。不擋點擊、不推版面,播完就移除 */
+  .egg-rain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1000}
+  .egg-c,.egg-sh{position:absolute;left:0;top:0;will-change:transform,opacity}
+  .egg-b{width:100%;height:100%;transform-origin:55% 77.5%}   /* 動作圖裡牠的腳在 77.5% 高:壓扁、拉長都以腳為準 */
+  .egg-s{width:100%;height:100%;background:url(assets/fx/caterpie-3d.webp) no-repeat}
+  .egg-sh{height:10px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.45),rgba(0,0,0,0))}
+  /* 反過來的彩蛋:選到綠毛蟲時烈空坐衝向螢幕(見 rayquazaCharge) */
+  .egg-ray{position:absolute;left:0;top:0;will-change:transform,opacity}
+  .egg-ray-s,.egg-ray-n{position:absolute;inset:0}
+  .egg-ray-s{background:url(assets/fx/rayquaza-3d.webp) no-repeat}   /* 遠到中距離:12 格動作圖 */
+  .egg-ray-n{background:no-repeat center/100% 100%;opacity:0}       /* 靠近之後:同一個姿勢的高解析大臉 */
+  .egg-flash{position:absolute;inset:0;opacity:0;background:radial-gradient(circle at 50% 45%,#fff,rgba(255,255,255,.97) 45%,rgba(225,255,210,.92))}
+  @media (prefers-reduced-motion:reduce){ .egg-rain{display:none} }
   .cell .sh{position:absolute;left:3px;top:2px;font-size:11px;z-index:3}
   .li .sh{position:absolute;left:4%;top:2%;font-size:12px;z-index:3}
   .cell .gn{position:absolute;left:3px;bottom:3px;width:13px;height:13px;z-index:3;color:#ff9ec7;
@@ -1920,7 +1933,7 @@ async function loadNames(lang){ try{const r=await fetch('data/names/'+lang+'.jso
 const SK=s=>window.searchKey?window.searchKey(s):zhLower(s);
 const SQ=q=>{ if(window.searchTokens) return window.searchTokens(q); const t=zhLower(String(q==null?'':q).trim()); return t?[t]:[]; };
 let ALLNAMES={};   // dex -> 所有語言名稱串接(小寫),供跨語言搜尋
-const SUGV={names:[],mon:[],form:[],bg:[],alt:[]}; let SUGCACHE={};   // 詞庫快取(名稱、別名載好後清掉重建)   // 「你是不是要找」的詞庫原文(未正規化,猜到後才顯示得出原本的寫法)
+const SUGV={names:[],mon:[],form:[],bg:[],alt:[],sug:[]}; let SUGCACHE={};   // 詞庫快取(名稱、別名載好後清掉重建)   // 「你是不是要找」的詞庫原文(未正規化,猜到後才顯示得出原本的寫法)
 async function loadAllNames(){
   // 中文拼音(pikaqiu)、日文羅馬字(fushigidane)、韓文初聲(ㅍㅋㅊ):不進一般搜尋(短字母會多出一堆不相干的結果),
   // 只在 0 筆時給「你是不是要找」用,建議顯示目前語言的名字。由 scripts/build_zh_table.py 產生
@@ -1955,6 +1968,15 @@ async function loadAliases(){
     for(const t of (e.targets||[])) put(map,t,terms);
   }
   SUGCACHE={};
+}
+/* 只給「你是不是要找」用的猜測詞(data/suggest.json):搜尋 0 筆、而且打的詞跟 terms 一樣或很像時,
+   建議那隻寶可夢目前語言的名字。不進一般搜尋 —— 這些是推測(凤凰 → 鳳王),直接列結果太武斷。
+   跟 aliases.json 分開放,因為 alias-editor 存檔時只留 kind/terms/targets/note,混在一起會被當成一般別名 */
+async function loadSuggest(){
+  try{ const r=await fetch('data/suggest.json'); if(!r.ok)return; const d=await r.json();
+    SUGV.sug=[]; for(const e of ((d&&d.entries)||[])) for(const t of (e.terms||[])) if(e.dex) SUGV.sug.push([String(t),String(e.dex)]);
+    SUGCACHE={};
+  }catch(e){}
 }
 const aliasHit=(map,key,q)=> !!key && (map[key]||'').includes(q);
 function matchName(dex,q){ return (ALLNAMES[dex]||'').includes(q) || aliasHit(ALIAS.mon,dex,q); }
@@ -2182,6 +2204,7 @@ async function boot(){
   $('#langSel').innerHTML=LANGS.map(([c,n])=>`<option value="${c}">${n}</option>`).join('');
   $('#langSel').value=LANG; $('#langSel').onchange=()=>applyLang($('#langSel').value); syncHdrFaces();
   NAMES=await loadNames(LANG);
+  loadSuggest();   // 只有搜尋 0 筆時才用得到,不擋初始化
   await Promise.all([loadAllNames(),loadAliases()]);
   // trim.json 沒有 .local 版本,直接抓;抓不到就讓 trimBBox 退回即時掃描(功能一樣,只是比較慢)
   [POKE,BG,TRIM,BGREDIR]=await Promise.all([loadData('pokemon'),loadData('backgrounds'),
@@ -4502,7 +4525,7 @@ function mixAppendBatch(){
     const m=MIXHIT[i];
     const d=mixCell(m, MIX.mon&&MIX.mon.url===m.url, false);
     // 點選只換 class,不整份重畫 —— 重畫會把已經捲出來的批次全部收回去,還會跳回頂端
-    d.onclick=()=>{ MIX.mon=m;
+    d.onclick=()=>{ if(!(MIX.mon&&MIX.mon.url===m.url)) eggCheck(m.dex,m.shiny); MIX.mon=m;
       g.querySelectorAll('.cell.sel').forEach(x=>x.classList.remove('sel'));
       d.classList.add('sel'); syncMix(); };
     frag.appendChild(d); made.push(d);
@@ -4553,7 +4576,7 @@ function renderMixBgs(){
    kind:mon = 寶可夢分頁、bg = 背卡組合分頁(寶可夢 + 背卡)、bgonly = 自由搭配的背卡欄 */
 function sugVocab(kind){
   if(SUGCACHE[kind]) return SUGCACHE[kind];
-  const v=[...SUGV.names, ...SUGV.mon, ...SUGV.form, ...SUGV.alt.map(([s,dex])=>({s, show:nameOf(dex)}))];
+  const v=[...SUGV.names, ...SUGV.mon, ...SUGV.form, ...[...SUGV.alt, ...SUGV.sug].map(([s,dex])=>({s, show:nameOf(dex)}))];
   const codes=new Set();
   for(const t of THUMBS){ if(t.form)codes.add(t.form); if(t.costume)codes.add(t.costume); }
   for(const c of codes) v.push(String(c).replace(/_/g,' '));   // HALLOWEEN_2023 → 「HALLOWEEN 2023」(打 haloween 也猜得到)
@@ -4948,7 +4971,7 @@ function gridCellState(cell){ return cell.classList.contains('added'); }
 function setGridCell(cell,on){   // 直接改 LIST[TARGET] 與格子外觀(不逐格重畫,批次結束再統一 sync)
   const it=cell._it; if(!it || gridCellState(cell)===on) return;
   const arr=LIST[TARGET], c={url:it.url,badge:it.badge||null,zh:it.zh,shiny:!!it.shiny,tag:it.tag||'',bg:it.bg||null,gender:it.gender||null,dex:it.dex};
-  if(on){ arr.push(c); loadImg(it.url); if(it.bg)loadExport(it.bg); if(it.badge)loadImg(it.badge); }
+  if(on){ eggCheck(it.dex,it.shiny); arr.push(c); loadImg(it.url); if(it.bg)loadExport(it.bg); if(it.badge)loadImg(it.badge); }
   else { const i=arr.findIndex(x=>keyOf(x)===keyOf(c)); if(i>=0)arr.splice(i,1); }
   cell.classList.toggle('added',on);
   let ok=cell.querySelector('.ok');
@@ -5031,11 +5054,164 @@ function scheduleToggleSync(){ clearTimeout(_toggleSyncTimer); _toggleSyncTimer=
 // 關閉浮層時務必做一次完整重畫(此時 picking 已移除,runToggleSync 會走完整路徑),
 // 不論當下是否還有待處理的 timer,確保清單與匯出預覽反映所有選取。
 function flushToggleSync(){ clearTimeout(_toggleSyncTimer); _toggleSyncTimer=null; runToggleSync(); }
+/* 彩蛋:選到烈空坐時,從天上掉一陣綠毛蟲(烈空坐 ↔ 綠毛蟲的梗;搜尋那邊見 aliases.json 的「彩蛋」)。
+   純裝飾:position:fixed + pointer-events:none,不擋點擊也不推版面,播完就移除。
+   系統設定「減少動態效果」時不播;拖曳一次選很多隻或連點時,7 秒內只下一場(落地後會爬 3～4.5 秒)。
+   動作圖 assets/fx/caterpie-3d.webp(110KB,第一次觸發才載):用 pogo_assets「3D Assets」裡綠毛蟲的模型
+   (pm0010_00_Rig.fbx,一般與異色貼圖)以 three.js 算出來的畫面 —— 網站上只有圖,沒有模型檔。
+   產生方式見 .private/tools/caterpie-3d/(本機)。
+     每種顏色 60 格(每列 10 格、佔 6 列;一般色在上、異色在下):
+       0–25、26–51 兩種掉法:一開始歪著、身體扭動掙扎,慢慢轉回來、越來越穩,最後一格正好站正
+         (旋轉只用側翻和轉身,不會轉出肚子朝天;光一直從上方打)
+       52–59 爬行(轉動脊椎、尾巴、觸角的骨頭,身體一節一節拱起);第 52 格跟掉法的最後一格同一個姿勢
+     牠側面朝右,腳在格子 77.5% 高、身體中心在 55% 寬。
+   另外的立體感:遠的小、略糊、偏暗,落在畫面比較上面(遠處地面);近的大、清楚,落在下面;
+     越掉越快 → 著地壓扁、彈一下 → 往前爬 → 淡出;地上有影子,牠越接近地面影子越大越深。
+   不要再對整張圖加平面旋轉 —— 圖裡的光會跟著轉,看起來就假了 */
+const EGG_SP={src:'assets/fx/caterpie-3d.webp',cols:10,rows:6,fall:26,ways:2,crawl:8,foot:.775,cx:.55};
+let _rainAt=0, _eggImg=null;
+function caterpieRain(){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if(!Element.prototype.animate) return;
+  const now=Date.now(); if(now-_rainAt<7000) return; _rainAt=now;
+  if(!_eggImg){ _eggImg=new Image(); _eggImg.src=EGG_SP.src; }
+  // 動作圖載好(或本來就在快取裡)才下;載不到就算了,不影響任何功能
+  (_eggImg.decode?_eggImg.decode():Promise.resolve()).then(rainNow,()=>{});
+}
+function rainNow(){
+  const P=EGG_SP, box=document.createElement('div'); box.className='egg-rain'; box.setAttribute('aria-hidden','true');
+  const W=innerWidth, H=innerHeight, small=W<600, n=small?10:16, R=(a,b)=>a+Math.random()*(b-a);
+  const zs=Array.from({length:n},()=>Math.random()).sort((a,b)=>a-b);   // 由遠到近,近的蓋在遠的上面
+  let last=0;
+  for(const z of zs){   // z:0 最遠 → 1 最近
+    const s=(small?64:72)+z*(small?100:140);   // 一格的大小;牠本身大約佔六成
+    const ground=H*(0.62+0.34*z), y1=ground-s*P.foot, top=-s-R(10,80);
+    // 落地後慢慢爬 3～4.5 秒;速度:近的看起來快、遠的慢(每秒約 11～83px)
+    const crawl=R(3000,4500), dir=Math.random()<.5?-1:1, cx=R(22,55)*(0.5+z)*crawl/1000*dir;
+    const x0=R(-0.1,0.95)*W, xL=x0+R(-60,60), xB=xL+dir*R(5,15), xE=xB+cx;
+    const fall=(700+Math.sqrt((y1-top)/H)*900)*(1.15-z*0.3), bounce=420, fade=380, delay=R(0,900);
+    const T=fall+bounce+crawl+fade, o=t=>Math.min(1,t/T); last=Math.max(last,delay+T);
+    const el=document.createElement('div'); el.className='egg-c';
+    el.style.cssText=`width:${s|0}px;height:${s|0}px;z-index:${(z*100)|0};`+(z<.3?'filter:blur(1.2px) brightness(.8)':z<.55?'filter:brightness(.9)':'');
+    const b=document.createElement('div'); b.className='egg-b';
+    const sp=document.createElement('div'); sp.className='egg-s';
+    const shiny=Math.random()<0.1?1:0;   // 十隻裡大約一隻是異色
+    sp.style.backgroundSize=`${P.cols*s}px ${P.rows*2*s}px`;
+    if(cx<0) sp.style.transform='scaleX(-1)';   // 圖裡牠面向右;往左爬就左右翻過來
+    b.appendChild(sp); el.appendChild(b);
+    const sh=document.createElement('div'), sw=s*0.55; sh.className='egg-sh';
+    sh.style.cssText=`width:${sw|0}px;z-index:${(z*100)|0};`+(z<.3?'filter:blur(1px)':'');
+    box.appendChild(sh); box.appendChild(el);
+    const opt={duration:T,delay,fill:'both'}, tr=(x,y)=>`translate(${x|0}px,${y|0}px)`;
+    // 換格:隨機挑一種掉法、從前幾格裡隨機一格開始(每隻扭的樣子才不一樣),落地那一刻剛好播到最後一格(站正)
+    //   → 著地站著 → 爬行格輪播
+    const pos=i=>`-${(i%P.cols)*s}px -${((shiny*P.rows)+Math.floor(i/P.cols))*s}px`;
+    const way=(Math.random()*P.ways)|0, j0=(Math.random()*6)|0, nf=P.fall-1-j0, c0=P.fall*P.ways, fk=[];
+    for(let j=0;j<=nf;j++) fk.push({backgroundPosition:pos(way*P.fall+j0+j),offset:o(fall*j/nf),easing:'steps(1,end)'});
+    const cs=105; let t=fall+bounce, k=0;
+    fk.push({backgroundPosition:pos(c0),offset:o(fall+1),easing:'steps(1,end)'});
+    while(t<fall+bounce+crawl){ fk.push({backgroundPosition:pos(c0+(k++%P.crawl)),offset:o(t),easing:'steps(1,end)'}); t+=cs; }
+    fk.push({backgroundPosition:fk[fk.length-1].backgroundPosition,offset:1});
+    sp.animate(fk,opt);
+    // 位置:掉落(越掉越快)→ 彈一下 → 爬 → 淡出
+    el.animate([
+      {transform:tr(x0,top),offset:0,easing:'cubic-bezier(.45,0,1,1)'},
+      {transform:tr(xL,y1),offset:o(fall),easing:'cubic-bezier(0,.6,.4,1)'},
+      {transform:tr((xL+xB)/2,y1-s*0.22),offset:o(fall+bounce/2),easing:'cubic-bezier(.6,0,1,.4)'},
+      {transform:tr(xB,y1),offset:o(fall+bounce),easing:'linear'},
+      {transform:tr(xE,y1),opacity:1,offset:o(fall+bounce+crawl)},
+      {transform:tr(xE,y1),opacity:0,offset:1}],opt);
+    // 著地壓扁 → 彈起拉長 → 再著地;空中的轉動與爬的時候身體的動作都在動作圖裡,這裡只管落地的彈性
+    b.animate([
+      {transform:'scale(1,1)',offset:0},
+      {transform:'scale(1,1)',offset:o(fall-60)},
+      {transform:'scale(1.18,.82)',offset:o(fall)},
+      {transform:'scale(.95,1.06)',offset:o(fall+bounce/2)},
+      {transform:'scale(1.08,.92)',offset:o(fall+bounce)},
+      {transform:'scale(1,1)',offset:o(fall+bounce+120)},
+      {transform:'scale(1,1)',offset:1}],opt);
+    // 影子:貼在地上,牠越接近地面越大越深,彈起時變小變淡
+    const st=(x,k)=>`translate(${(x+s*(cx<0?1-P.cx:P.cx)-sw/2)|0}px,${(ground-5)|0}px) scale(${k})`;   // 影子對準身體中心(翻面時中心也跟著翻)
+    sh.animate([
+      {transform:st(x0,.2),opacity:0,offset:0,easing:'cubic-bezier(.45,0,1,1)'},
+      {transform:st(xL,1.15),opacity:1,offset:o(fall)},
+      {transform:st((xL+xB)/2,.8),opacity:.6,offset:o(fall+bounce/2)},
+      {transform:st(xB,1),opacity:1,offset:o(fall+bounce),easing:'linear'},
+      {transform:st(xE,1),opacity:1,offset:o(fall+bounce+crawl)},
+      {transform:st(xE,1),opacity:0,offset:1}],opt);
+  }
+  document.body.appendChild(box);
+  setTimeout(()=>box.remove(),last+200);
+}
+/* 反過來的彩蛋:選到綠毛蟲時,一隻烈空坐從遠處衝向螢幕,撞上的瞬間閃白光、面板震一下。
+   動作圖 assets/fx/rayquaza-3d.webp(100KB):pogo_assets「3D Assets」的 pm0384_00_Rig.fbx
+   (一般與異色;黃色花紋用模型附的發光貼圖)以 three.js 算出的 12 格 —— 從側面一路轉成正對鏡頭、尾巴像蛇一樣擺。
+     每格 320px,每列 4 格、每種顏色 3 列(一般在上、黑色在下);頭在格子 (46.4%, 46.3%),以頭為中心放大才像正面衝過來。
+   每格只有 320px,衝到眼前會糊 —— 最後一格的姿勢另外拍了 1024px 的高解析版(rayquaza-3d-near[-shiny].webp,各約 22KB),
+     靠近之後換成那張;撞上的一瞬間白光幾乎全白,蓋住最後放大的那一下。三張圖都是第一次觸發才載。
+   選的是異色綠毛蟲就衝出黑色烈空坐,其他時候約十次一次。規則跟綠毛蟲雨一樣:不擋點擊、5 秒一次、減少動態效果時不播。
+   震動只震選取面板 / 自由搭配視窗(用 translate 屬性,不蓋掉面板本身置中的 transform),不震整頁 —— 整頁一動,固定位置的東西會跳 */
+const EGG_RAY={src:'assets/fx/rayquaza-3d.webp',near:'assets/fx/rayquaza-3d-near.webp',nearShiny:'assets/fx/rayquaza-3d-near-shiny.webp',
+  cols:4,rows:3,n:12,hx:.464,hy:.463};
+let _chargeAt=0;
+const _rayImgs={};
+function rayImg(src){ if(!_rayImgs[src]){ const im=new Image(); im.src=src; _rayImgs[src]=im; } return _rayImgs[src]; }
+function rayquazaCharge(shinyPick){
+  if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  if(!Element.prototype.animate) return;
+  const now=Date.now(); if(now-_chargeAt<5000) return; _chargeAt=now;
+  const shiny=!!shinyPick||Math.random()<0.1;
+  const ims=[rayImg(EGG_RAY.src), rayImg(shiny?EGG_RAY.nearShiny:EGG_RAY.near)];
+  Promise.all(ims.map(im=>im.decode?im.decode():Promise.resolve())).then(()=>chargeNow(shiny),()=>{});
+}
+function chargeNow(shiny){
+  // D:衝過來(到 SW 換成高解析大臉);I:撞上的一瞬間 —— 白光在這段亮到幾乎全白,牠在白光後面繼續放大、淡掉
+  const P=EGG_RAY, W=innerWidth, H=innerHeight, S=Math.min(W,H)*0.5, D=1300, SW=D*0.8, I=110, END=D+I+380;
+  const box=document.createElement('div'); box.className='egg-rain'; box.setAttribute('aria-hidden','true');
+  const r=document.createElement('div'); r.className='egg-ray';
+  r.style.cssText=`width:${S|0}px;height:${S|0}px;transform-origin:${P.hx*100}% ${P.hy*100}%`;
+  const rs=document.createElement('div'); rs.className='egg-ray-s'; rs.style.backgroundSize=`${P.cols*S}px ${P.rows*2*S}px`;
+  const rn=document.createElement('div'); rn.className='egg-ray-n'; rn.style.backgroundImage=`url(${shiny?P.nearShiny:P.near})`;
+  r.appendChild(rs); r.appendChild(rn);
+  const fl=document.createElement('div'); fl.className='egg-flash';
+  box.appendChild(r); box.appendChild(fl); document.body.appendChild(box);
+  // 頭的位置:遠處(上方、偏一邊)→ 畫面中央;越近越快(透視:遠的時候幾乎不動,最後一瞬間衝到眼前)
+  const ox=P.hx*S, oy=P.hy*S, sx=W*(0.25+Math.random()*0.5), sy=H*0.2, ex=W/2, ey=H*0.45;
+  const at=(t,k)=>`translate(${(sx+(ex-sx)*t-ox)|0}px,${(sy+(ey-sy)*t-oy)|0}px) scale(${k})`, o=t=>t/END;
+  r.animate([
+    {transform:at(0,.12),opacity:0,filter:'brightness(.8)',offset:0},
+    {transform:at(.15,.16),opacity:1,filter:'brightness(.9)',offset:o(D*.12)},
+    {transform:at(.5,.3),opacity:1,filter:'brightness(1)',offset:o(D*.5),easing:'cubic-bezier(.5,0,1,1)'},
+    {transform:at(.85,.72),opacity:1,filter:'brightness(1.05)',offset:o(D*.82),easing:'cubic-bezier(.6,0,1,1)'},
+    {transform:at(1,1.5),opacity:1,filter:'brightness(1.12)',offset:o(D),easing:'cubic-bezier(.5,0,1,1)'},   // 大臉、清楚
+    {transform:at(1,2.6),opacity:1,filter:'brightness(1.4)',offset:o(D+I)},
+    {transform:at(1,2.8),opacity:0,filter:'brightness(1.5)',offset:o(D+I+60)},
+    {transform:at(1,2.8),opacity:0,filter:'brightness(1.5)',offset:1}],{duration:END,fill:'both'});
+  // 換格:12 格在 SW 之前播完(從側面轉成正對你),之後換成同一個姿勢的高解析大臉
+  const pos=i=>`-${(i%P.cols)*S}px -${((shiny?P.rows:0)+Math.floor(i/P.cols))*S}px`, fk=[];
+  for(let i=0;i<P.n;i++) fk.push({backgroundPosition:pos(i),offset:o(SW*i/(P.n-1)),easing:'steps(1,end)'});
+  fk.push({backgroundPosition:pos(P.n-1),offset:1});
+  rs.animate(fk,{duration:END,fill:'both'});
+  rs.animate([{opacity:1,offset:0},{opacity:1,offset:o(SW),easing:'steps(1,end)'},{opacity:0,offset:o(SW+1)},{opacity:0,offset:1}],{duration:END,fill:'both'});
+  rn.animate([{opacity:0,offset:0},{opacity:0,offset:o(SW),easing:'steps(1,end)'},{opacity:1,offset:o(SW+1)},{opacity:1,offset:1}],{duration:END,fill:'both'});
+  // 撞上:白光 + 震一下
+  fl.animate([{opacity:0,offset:0},{opacity:0,offset:o(D-20)},{opacity:.97,offset:o(D+I-30)},{opacity:.97,offset:o(D+I+50)},{opacity:0,offset:1}],{duration:END,fill:'both'});
+  const tg=[...document.querySelectorAll('#mixMask .mixPanel,#selPanel')].find(e=>e.getClientRects().length);
+  if(tg) setTimeout(()=>tg.animate([{translate:'0 0'},{translate:'-12px 7px'},{translate:'10px -8px'},{translate:'-8px 5px'},{translate:'6px -3px'},{translate:'-3px 2px'},{translate:'0 0'}],{duration:420,easing:'ease-out'}),D+I/2);
+  setTimeout(()=>box.remove(),END+100);
+}
+// 選到(加入)烈空坐 → 下綠毛蟲;選到綠毛蟲 → 烈空坐衝過來(選異色綠毛蟲就是黑色烈空坐)。
+// 先讓這次點擊的✓畫出去再開始,不拖慢點擊回應。setGridCell(拖曳選取)、自由搭配也會呼叫
+function eggCheck(dex,shiny){
+  dex=String(dex);
+  if(dex==='384') afterPaint(caterpieRain);
+  else if(dex==='10') afterPaint(()=>rayquazaCharge(shiny));
+}
 function toggleItem(it,cell){
   const c={url:it.url,badge:it.badge||null,zh:it.zh,shiny:!!it.shiny,tag:it.tag||'',bg:it.bg||null,gender:it.gender||null,dex:it.dex};
   const arr=LIST[TARGET];const idx=arr.findIndex(x=>keyOf(x)===keyOf(c));
   if(idx>=0){arr.splice(idx,1);cell&&cell.classList.remove('added');cell&&cell.querySelector('.ok')?.remove();}
-  else{arr.push(c);if(cell){cell.classList.add('added');if(!cell.querySelector('.ok')){const s=document.createElement('span');s.className='ok';s.textContent='✓';cell.appendChild(s);}}
+  else{eggCheck(it.dex,it.shiny);arr.push(c);if(cell){cell.classList.add('added');if(!cell.querySelector('.ok')){const s=document.createElement('span');s.className='ok';s.textContent='✓';cell.appendChild(s);}}
     loadImg(c.url); if(c.bg)loadExport(c.bg); if(c.badge)loadImg(c.badge);}   // 加入時就先把匯出用圖抓進快取,之後製圖免等
   scheduleToggleSync();
 }

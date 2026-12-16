@@ -82,6 +82,20 @@ python preview.py       # → http://127.0.0.1:8797/alias-editor.html
 
 `build_data.py` / `fetch_assets.py` **不會碰** `aliases.json` —— 它是純手工維護的,更新資料不會蓋掉。
 
+### 只用來「你是不是要找」的猜測詞
+
+`data/suggest.json` 放的是**推測**的寫法(俗稱、太短規則猜不到的詞,例如「黑烈」→ 烈空坐)。
+搜尋 0 筆時才拿來猜,建議顯示那隻寶可夢在目前語言的名字;不會直接出現在搜尋結果。
+交易清單與 `/backgrounds/` 都會讀。同音字、拼法差一點的不用建 —— `js/zh-search.js` 本來就會猜
+(中文同音與模糊音、日文濁音、韓文發音相同的母音)。
+
+```jsonc
+{"terms":["黑烈","黑烈空"],"dex":"384","note":"異色烈空坐的俗稱（推測）"}
+```
+
+**不要放進 `aliases.json`**:alias-editor 存檔時只留 kind/terms/targets/note,會把它變成一般別名。
+要找新的猜測詞,看 GA4 的 `search_no_result`(參數 term)。
+
 ## 背卡資料的人工修正
 
 兩個 wiki 的資料會有錯(列錯寶可夢、漏掉組合、造型對不到圖、同一張卡被兩邊各收一次)。

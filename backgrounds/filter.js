@@ -74,10 +74,14 @@
         var langs = ['zh', 'en', 'ja', 'ko', 'fr', 'de', 'es'];
         // 中文拼音（pikaqiu）、日文羅馬字（fushigidane）、韓文初聲（ㅍㅋㅊ）：不進一般搜尋，只在 0 筆時拿來猜，建議顯示中文名
         var alts = ['zh-py', 'ja-ro', 'ko-cho'];
-        Promise.all(langs.concat(alts).map(function (l) { return get(DATA + 'names/' + l + '.json'); }).concat([get(DATA + 'aliases.json')])).then(function (res) {
-            var al = res.pop(), idx = {}, d, zh = res[0] || {};
+        // suggest.json：只給「你是不是要找」用的猜測詞（黑烈 → 烈空坐），跟拼音一樣不進一般搜尋
+        Promise.all(langs.concat(alts).map(function (l) { return get(DATA + 'names/' + l + '.json'); }).concat([get(DATA + 'aliases.json'), get(DATA + 'suggest.json')])).then(function (res) {
+            var sg = res.pop(), al = res.pop(), idx = {}, d, zh = res[0] || {};
             res.splice(langs.length).forEach(function (m) {
                 if (m) for (var k in m) if (zh[k]) VOCX.push({ s: m[k], show: zh[k] });
+            });
+            ((sg && sg.entries) || []).forEach(function (e) {
+                (e.terms || []).forEach(function (t) { if (zh[e.dex]) VOCX.push({ s: t, show: zh[e.dex] }); });
             });
             res.forEach(function (m) { if (m) for (var k in m) { (idx[k] = idx[k] || []).push(m[k]); VOCX.push(m[k]); } });
             ((al && al.entries) || []).forEach(function (e) {

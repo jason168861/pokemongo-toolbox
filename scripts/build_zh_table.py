@@ -120,15 +120,19 @@ LOOSE = r'''
     (document.head||document.documentElement).appendChild(sc);
   }
   // 「模糊音」：台灣口音常分不清的音也當同音 —— 捲舌 zh/z、ch/c、sh/s，r/l（然/蘭：藏瑪然特 → 藏馬蘭特），
-  // n/l（年/連），後鼻音 eng/en、ing/in（風/分、星/新）。讀音先折成同一個寫法再比
+  // n/l（年/連），後鼻音 eng/en、ing/in（風/分、星/新），hu/w（黃/王、胡/吳：凤凰 → 鳳王）。讀音先折成同一個寫法再比
   function fuzzy(py){
-    return py.replace(/^([zcs])h/,'$1').replace(/^[rn](?!g)/,'l').replace(/([ei])ng$/,'$1n');
+    return py.replace(/^([zcs])h/,'$1').replace(/^[rn](?!g)/,'l').replace(/([ei])ng$/,'$1n')
+             .replace(/^hu(ang)?$/,function(m,a){ return a?'wang':'wu'; });
   }
+  // 常被「讀半邊」唸錯的字，多給一個讀音（伊裴爾塔爾的「裴」常被唸成 fei → 打伊斐、伊菲也猜得到）
+  var MISREAD={'裴':'fei'};
   function pyOf(ch){   // 一個字的讀音（模糊音折過）；沒有表或不認得 → null
     if(!PYM){
       if(!window.ZH_PY) return null;
       PYM={}; var t=window.ZH_PY, k, f, i, c;
       for(k in t){ f=fuzzy(k); for(i=0;i<t[k].length;i++){ c=t[k].charAt(i); (PYM[c]=PYM[c]||[]).push(f); } }
+      for(c in MISREAD) (PYM[c]=PYM[c]||[]).push(fuzzy(MISREAD[c]));
     }
     return PYM[ch]||null;
   }
@@ -145,16 +149,28 @@ LOOSE = r'''
   function hg(c){   // 韓文一個字拆成 [子音, 母音, 收尾音]
     var x=c.charCodeAt(0)-0xac00; return x>=0&&x<11172?[(x/588)|0,((x%588)/28)|0,x%28]:null;
   }
+  // 韓文母音裡現代發音一樣的，折成同一個（v = 母音編號，c = 子音編號）：
+  //   ㅐ/ㅔ、ㅒ/ㅖ、ㅙ/ㅚ/ㅞ（메시 → 매시붕、래쿠 → 레쿠쟈）；
+  //   ㅈ ㅉ ㅊ 後面的 ㅑ/ㅏ、ㅕ/ㅓ、ㅛ/ㅗ、ㅠ/ㅜ、ㅒ/ㅐ、ㅖ/ㅔ（레쿠자 → 레쿠쟈、프리저 → 프리져、피카추 → 피카츄）
+  function kv(v,c){
+    if(c>=12&&c<=14){ if(v===2)v=0; else if(v===6)v=4; else if(v===12)v=8; else if(v===17)v=13; else if(v===3)v=1; else if(v===7)v=5; }
+    if(v===5)v=1; else if(v===7)v=3; else if(v===11||v===15)v=10;
+    return v;
+  }
   // 兩個字「很像」（算 1 分，一般錯字 3 分）：
   //   中文同音或模糊音；日文只差濁音（カ/ガ、ハ/バ/パ）、長音「ー」打成母音（カイリュー/カイリュウ）；
-  //   韓文只差一個子音或母音（개/게 這種 ㅐ/ㅔ 分不清、收尾音打錯）
+  //   韓文只差一個發音一樣的母音（見 kv）
   // 回傳換掉這個字的分數（1 或 2），不像就回 0（一般錯字 3 分）
-  //   韓文差一個子音或母音算 2 分：韓文一個字三個部分，每個字都差一點的（피카추 → 지라치）不該猜
+  //   韓文其他只差一個子音或母音的（收尾音打錯）算 2 分：韓文一個字三個部分，每個字都差一點的（피카추 → 지라치）不該猜
   function sim(a,b){
     var x, y, i, d;
     if((x=kb(a))&&(y=kb(b))) return x===y?1:0;
     if(a==='ー'||b==='ー') return 'アイウエオ'.indexOf(a==='ー'?b:a)!==-1?1:0;
-    if((x=hg(a))&&(y=hg(b))){ for(d=0,i=0;i<3;i++) if(x[i]!==y[i]) d++; return d===1?2:0; }
+    if((x=hg(a))&&(y=hg(b))){
+      for(d=0,i=0;i<3;i++) if(x[i]!==y[i]) d++;
+      if(d!==1) return 0;
+      return x[1]!==y[1]&&kv(x[1],x[0])===kv(y[1],y[0])?1:2;
+    }
     return homo(a,b)?1:0;
   }
 
