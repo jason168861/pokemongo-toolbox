@@ -4,8 +4,8 @@
   "lastmod": "2026-11-02"
  },
  "https://pogokit.com/de/cp/": {
-  "fp": "1ce372b3db6247d1",
-  "lastmod": "2026-12-15"
+  "fp": "ded6a888b7b1d859",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/de/cp/abomasnow/": {
   "fp": "082417d6250a1ae4",
@@ -108,8 +108,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/de/cp/banette/": {
-  "fp": "369f516f458e4b3c",
-  "lastmod": "2026-12-15"
+  "fp": "a182fe561e74f3c0",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/de/cp/barraskewda/": {
   "fp": "4f3b418b99d544a3",
@@ -170,6 +170,10 @@
  "https://pogokit.com/de/cp/bramblin/": {
   "fp": "741643e028603c10",
   "lastmod": "2026-12-08"
+ },
+ "https://pogokit.com/de/cp/braviary_hisuian/": {
+  "fp": "980bdfd23cc0d713",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/de/cp/brionne/": {
   "fp": "b8ddfec82935d67e",
@@ -246,6 +250,10 @@
  "https://pogokit.com/de/cp/chespin/": {
   "fp": "c4efe74a871150a5",
   "lastmod": "2026-12-15"
+ },
+ "https://pogokit.com/de/cp/chimecho/": {
+  "fp": "dbd6cfe27b032129",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/de/cp/cinderace/": {
   "fp": "b005b330181ea7e3",
@@ -344,8 +352,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/de/cp/deino/": {
-  "fp": "6511e1a6e9bec104",
-  "lastmod": "2026-12-08"
+  "fp": "78ee535f08a0e063",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/de/cp/delibird/": {
   "fp": "f9f33e0e877951d6",
@@ -452,8 +460,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/de/cp/druddigon/": {
-  "fp": "a0feaf9c1365d6b7",
-  "lastmod": "2026-12-15"
+  "fp": "93d558bc1b02b7cd",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/de/cp/duraludon/": {
   "fp": "e28d7566781f5096",
@@ -644,8 +652,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/de/cp/gligar/": {
-  "fp": "460ccfdb1158e560",
-  "lastmod": "2026-12-15"
+  "fp": "cddef2f079544286",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/de/cp/gliscor/": {
   "fp": "488a6c72291191a1",
@@ -1300,8 +1308,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/de/cp/porygon2/": {
-  "fp": "b6454e720eba8962",
-  "lastmod": "2026-12-15"
+  "fp": "2849e8876de7f0b5",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/de/cp/porygon_z/": {
   "fp": "68a0b3ed8be0b73a",
@@ -1576,8 +1584,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/de/cp/slowking_galarian/": {
-  "fp": "8e6bc59de05cfcff",
-  "lastmod": "2026-12-15"
+  "fp": "27cf45c9223a3bc4",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/de/cp/slowpoke/": {
   "fp": "c75b70ad8db65460",
@@ -1604,8 +1612,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/de/cp/snorunt/": {
-  "fp": "7b06dc9ced9e29be",
-  "lastmod": "2026-12-08"
+  "fp": "11b3b5483ab86bc4",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/de/cp/snover/": {
   "fp": "4ff7c5be76bbd70b",
@@ -1630,6 +1638,10 @@
  "https://pogokit.com/de/cp/squirtle/": {
   "fp": "e14500e76eab161c",
   "lastmod": "2026-12-08"
+ },
+ "https://pogokit.com/de/cp/stantler/": {
+  "fp": "9c39672a1a53a25b",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/de/cp/staraptor/": {
   "fp": "02f57a2ddc8c0ed6",
@@ -1788,8 +1800,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/de/cp/tyrogue/": {
-  "fp": "337f734d962c4f09",
-  "lastmod": "2026-12-08"
+  "fp": "d0b56755588e3d8b",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/de/cp/umbreon/": {
   "fp": "5eb6cade2315a263",
@@ -1886,6 +1898,10 @@
  "https://pogokit.com/de/cp/wimpod/": {
   "fp": "42d3502a008ab0e2",
   "lastmod": "2026-12-08"
+ },
+ "https://pogokit.com/de/cp/wobbuffet/": {
+  "fp": "5ccd41d69bef9644",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/de/cp/wooper/": {
   "fp": "bf52303ed589d1cc",
@@ -1984,12 +2000,12 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/en/": {
-  "fp": "329b452d73aceb54",
-  "lastmod": "2026-11-02"
+  "fp": "72bb81b194433935",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/en/cp/": {
-  "fp": "dfc684878c9412dc",
-  "lastmod": "2026-12-15"
+  "fp": "5ebd94968a6bec90",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/en/cp/abomasnow/": {
   "fp": "0bafa9f4b59fe9df",
@@ -2092,8 +2108,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/en/cp/banette/": {
-  "fp": "7714289483c880d2",
-  "lastmod": "2026-12-15"
+  "fp": "3991aec492be5517",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/en/cp/barraskewda/": {
   "fp": "ec499349c8e814e3",
@@ -2154,6 +2170,10 @@
  "https://pogokit.com/en/cp/bramblin/": {
   "fp": "527b230b2727b6f0",
   "lastmod": "2026-12-08"
+ },
+ "https://pogokit.com/en/cp/braviary_hisuian/": {
+  "fp": "dceeb3323e1818ab",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/en/cp/brionne/": {
   "fp": "b70f2cd0429f6842",
@@ -2230,6 +2250,10 @@
  "https://pogokit.com/en/cp/chespin/": {
   "fp": "36a6c2fccf258388",
   "lastmod": "2026-12-15"
+ },
+ "https://pogokit.com/en/cp/chimecho/": {
+  "fp": "ed6ea64d1b0b8ce1",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/en/cp/cinderace/": {
   "fp": "98af97983f4c94e9",
@@ -2328,8 +2352,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/en/cp/deino/": {
-  "fp": "bde4399a2226457f",
-  "lastmod": "2026-12-08"
+  "fp": "0b0ea2108a1822aa",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/en/cp/delibird/": {
   "fp": "c06b2e28e4a4d975",
@@ -2436,8 +2460,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/en/cp/druddigon/": {
-  "fp": "13e42315924cd3aa",
-  "lastmod": "2026-12-15"
+  "fp": "81fc736d25268d17",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/en/cp/duraludon/": {
   "fp": "9b2abcd38e4662b6",
@@ -2628,8 +2652,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/en/cp/gligar/": {
-  "fp": "7b1c17fa878da3a7",
-  "lastmod": "2026-12-15"
+  "fp": "50c6fa0256299cc7",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/en/cp/gliscor/": {
   "fp": "f3738100ffc448a0",
@@ -3284,8 +3308,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/en/cp/porygon2/": {
-  "fp": "05a7f56de5cfc73f",
-  "lastmod": "2026-12-15"
+  "fp": "16b225d56c73a6b4",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/en/cp/porygon_z/": {
   "fp": "ce34744cb23ee79e",
@@ -3560,8 +3584,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/en/cp/slowking_galarian/": {
-  "fp": "324cca23ad5515b7",
-  "lastmod": "2026-12-15"
+  "fp": "15fa4b6a7bc7ccae",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/en/cp/slowpoke/": {
   "fp": "dbd8a6782606aa7a",
@@ -3588,8 +3612,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/en/cp/snorunt/": {
-  "fp": "95eafc85b0ab7aa5",
-  "lastmod": "2026-12-08"
+  "fp": "3d29fc29e5989b55",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/en/cp/snover/": {
   "fp": "5250b1ce1970907c",
@@ -3614,6 +3638,10 @@
  "https://pogokit.com/en/cp/squirtle/": {
   "fp": "93532bdd99f84948",
   "lastmod": "2026-12-08"
+ },
+ "https://pogokit.com/en/cp/stantler/": {
+  "fp": "9b14e556811bc4d0",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/en/cp/staraptor/": {
   "fp": "dc3b86bc52e8b05a",
@@ -3772,8 +3800,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/en/cp/tyrogue/": {
-  "fp": "335cd0077f29c368",
-  "lastmod": "2026-12-08"
+  "fp": "cbb2a23bb7bfeb72",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/en/cp/umbreon/": {
   "fp": "7b04e04e923801b1",
@@ -3870,6 +3898,10 @@
  "https://pogokit.com/en/cp/wimpod/": {
   "fp": "00e95c06292cc753",
   "lastmod": "2026-12-08"
+ },
+ "https://pogokit.com/en/cp/wobbuffet/": {
+  "fp": "e9028d35408bade6",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/en/cp/wooper/": {
   "fp": "e8e3b209b802daf4",
@@ -3972,8 +4004,8 @@
   "lastmod": "2026-11-02"
  },
  "https://pogokit.com/es/cp/": {
-  "fp": "93e55f4a0ef82a97",
-  "lastmod": "2026-12-15"
+  "fp": "82cfe749bc50af62",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/es/cp/abomasnow/": {
   "fp": "1948d4d32bb89cd7",
@@ -4076,8 +4108,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/es/cp/banette/": {
-  "fp": "d6d2a6d8293ab53a",
-  "lastmod": "2026-12-15"
+  "fp": "3b955453fc205509",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/es/cp/barraskewda/": {
   "fp": "3d9341280550540b",
@@ -4138,6 +4170,10 @@
  "https://pogokit.com/es/cp/bramblin/": {
   "fp": "d6bd6348bf564390",
   "lastmod": "2026-12-08"
+ },
+ "https://pogokit.com/es/cp/braviary_hisuian/": {
+  "fp": "be85eaae5b13d5cb",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/es/cp/brionne/": {
   "fp": "98114f111b3af9a9",
@@ -4214,6 +4250,10 @@
  "https://pogokit.com/es/cp/chespin/": {
   "fp": "0ec27761141d977f",
   "lastmod": "2026-12-15"
+ },
+ "https://pogokit.com/es/cp/chimecho/": {
+  "fp": "d1b2655261fffb31",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/es/cp/cinderace/": {
   "fp": "0b22f2aa2a357122",
@@ -4312,8 +4352,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/es/cp/deino/": {
-  "fp": "a48ff60eb1ba3f7b",
-  "lastmod": "2026-12-08"
+  "fp": "9ff211aebfd3b48f",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/es/cp/delibird/": {
   "fp": "00df34f9a9930cb9",
@@ -4420,8 +4460,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/es/cp/druddigon/": {
-  "fp": "6b6b17c89dafa625",
-  "lastmod": "2026-12-15"
+  "fp": "ca92141f41c30020",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/es/cp/duraludon/": {
   "fp": "324ac386c60e7e58",
@@ -4612,8 +4652,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/es/cp/gligar/": {
-  "fp": "9d9b7c99443ac63f",
-  "lastmod": "2026-12-15"
+  "fp": "14c2783426ed03b2",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/es/cp/gliscor/": {
   "fp": "9c7746229e03701c",
@@ -5268,8 +5308,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/es/cp/porygon2/": {
-  "fp": "992b36ee2c5d0f8f",
-  "lastmod": "2026-12-15"
+  "fp": "db812c746a4a5604",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/es/cp/porygon_z/": {
   "fp": "fa063d1629dd7892",
@@ -5544,8 +5584,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/es/cp/slowking_galarian/": {
-  "fp": "386278afc0917ec5",
-  "lastmod": "2026-12-15"
+  "fp": "031c45c83de1c074",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/es/cp/slowpoke/": {
   "fp": "26200dbcbbb23c87",
@@ -5572,8 +5612,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/es/cp/snorunt/": {
-  "fp": "75811e91ca9b1e3f",
-  "lastmod": "2026-12-08"
+  "fp": "c75ad8673db1452f",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/es/cp/snover/": {
   "fp": "f222f2bd2d200cf0",
@@ -5598,6 +5638,10 @@
  "https://pogokit.com/es/cp/squirtle/": {
   "fp": "b0bc7677de473c6e",
   "lastmod": "2026-12-08"
+ },
+ "https://pogokit.com/es/cp/stantler/": {
+  "fp": "136e81b9375d5462",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/es/cp/staraptor/": {
   "fp": "a7741385e3a099fd",
@@ -5756,8 +5800,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/es/cp/tyrogue/": {
-  "fp": "b6ee5a5be4cc872e",
-  "lastmod": "2026-12-08"
+  "fp": "8fb51adf728bf5f5",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/es/cp/umbreon/": {
   "fp": "acfbdbd859763a93",
@@ -5854,6 +5898,10 @@
  "https://pogokit.com/es/cp/wimpod/": {
   "fp": "ca9146b678ced9c3",
   "lastmod": "2026-12-08"
+ },
+ "https://pogokit.com/es/cp/wobbuffet/": {
+  "fp": "bc5e66fc0831363f",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/es/cp/wooper/": {
   "fp": "34ed03cac9c4933f",
@@ -5956,8 +6004,8 @@
   "lastmod": "2026-11-02"
  },
  "https://pogokit.com/fr/cp/": {
-  "fp": "543d56f3b483e77f",
-  "lastmod": "2026-12-15"
+  "fp": "0c3837e90af5361f",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/fr/cp/abomasnow/": {
   "fp": "85c95c7392683049",
@@ -6060,8 +6108,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/fr/cp/banette/": {
-  "fp": "0a623aae7dd8ca72",
-  "lastmod": "2026-12-15"
+  "fp": "b7080ba1d89cea2c",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/fr/cp/barraskewda/": {
   "fp": "6233634ed4484021",
@@ -6122,6 +6170,10 @@
  "https://pogokit.com/fr/cp/bramblin/": {
   "fp": "78bb008dee7e7adb",
   "lastmod": "2026-12-08"
+ },
+ "https://pogokit.com/fr/cp/braviary_hisuian/": {
+  "fp": "17090cfcde464b23",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/fr/cp/brionne/": {
   "fp": "13551e1df3647ae0",
@@ -6198,6 +6250,10 @@
  "https://pogokit.com/fr/cp/chespin/": {
   "fp": "e31b16ad761a7cf5",
   "lastmod": "2026-12-15"
+ },
+ "https://pogokit.com/fr/cp/chimecho/": {
+  "fp": "b477354de706dc5e",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/fr/cp/cinderace/": {
   "fp": "2f8e061b102ef07e",
@@ -6296,8 +6352,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/fr/cp/deino/": {
-  "fp": "05de5c06700650b1",
-  "lastmod": "2026-12-08"
+  "fp": "9219b60c4459aa41",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/fr/cp/delibird/": {
   "fp": "2f5082f6da21abfd",
@@ -6404,8 +6460,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/fr/cp/druddigon/": {
-  "fp": "37ff8425b9f53178",
-  "lastmod": "2026-12-15"
+  "fp": "bafb9d1b0942e9fb",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/fr/cp/duraludon/": {
   "fp": "f2b8d7a1ef81b8ea",
@@ -6596,8 +6652,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/fr/cp/gligar/": {
-  "fp": "daf327ce3478156d",
-  "lastmod": "2026-12-15"
+  "fp": "50b3abdf6f8010de",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/fr/cp/gliscor/": {
   "fp": "be91080f4182ad0b",
@@ -7252,8 +7308,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/fr/cp/porygon2/": {
-  "fp": "5f168fc26fe349ca",
-  "lastmod": "2026-12-15"
+  "fp": "455686482a5924b7",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/fr/cp/porygon_z/": {
   "fp": "d1360b93fa4724f6",
@@ -7528,8 +7584,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/fr/cp/slowking_galarian/": {
-  "fp": "65589f979251cda3",
-  "lastmod": "2026-12-15"
+  "fp": "eda0eb1063ab4b30",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/fr/cp/slowpoke/": {
   "fp": "82778a73dd3b4a61",
@@ -7556,8 +7612,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/fr/cp/snorunt/": {
-  "fp": "6085ae2d26b413bd",
-  "lastmod": "2026-12-08"
+  "fp": "175ab875d58d94b2",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/fr/cp/snover/": {
   "fp": "5b7d668a31e53362",
@@ -7582,6 +7638,10 @@
  "https://pogokit.com/fr/cp/squirtle/": {
   "fp": "611783d024f72e80",
   "lastmod": "2026-12-08"
+ },
+ "https://pogokit.com/fr/cp/stantler/": {
+  "fp": "26853257bfb6bf4f",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/fr/cp/staraptor/": {
   "fp": "1c86203957bb9a6e",
@@ -7740,8 +7800,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/fr/cp/tyrogue/": {
-  "fp": "158321ad965c0c30",
-  "lastmod": "2026-12-08"
+  "fp": "f02989bec4789e05",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/fr/cp/umbreon/": {
   "fp": "71c91b97efb52748",
@@ -7838,6 +7898,10 @@
  "https://pogokit.com/fr/cp/wimpod/": {
   "fp": "ea11dd1b3c0211f3",
   "lastmod": "2026-12-08"
+ },
+ "https://pogokit.com/fr/cp/wobbuffet/": {
+  "fp": "49779c7c914e5d34",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/fr/cp/wooper/": {
   "fp": "79ff818c4a872f98",
@@ -7940,8 +8004,8 @@
   "lastmod": "2026-11-02"
  },
  "https://pogokit.com/ja/cp/": {
-  "fp": "1043cca85054a61e",
-  "lastmod": "2026-12-15"
+  "fp": "5c921166ced0347e",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ja/cp/abomasnow/": {
   "fp": "1d3b92bfbbafcbd0",
@@ -8044,8 +8108,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/ja/cp/banette/": {
-  "fp": "976ea03429109881",
-  "lastmod": "2026-12-15"
+  "fp": "d62057cb833efb26",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ja/cp/barraskewda/": {
   "fp": "d9720659c2a3fe59",
@@ -8106,6 +8170,10 @@
  "https://pogokit.com/ja/cp/bramblin/": {
   "fp": "74eb526e227217d9",
   "lastmod": "2026-12-08"
+ },
+ "https://pogokit.com/ja/cp/braviary_hisuian/": {
+  "fp": "d880cd86e1b540b5",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ja/cp/brionne/": {
   "fp": "d108273857655bca",
@@ -8182,6 +8250,10 @@
  "https://pogokit.com/ja/cp/chespin/": {
   "fp": "b2e23f9081c4fe10",
   "lastmod": "2026-12-15"
+ },
+ "https://pogokit.com/ja/cp/chimecho/": {
+  "fp": "0cb294c681a9492e",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ja/cp/cinderace/": {
   "fp": "a696517810d03001",
@@ -8280,8 +8352,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/ja/cp/deino/": {
-  "fp": "3556b86f865f9ecf",
-  "lastmod": "2026-12-08"
+  "fp": "b69fd17fe44ba6cd",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ja/cp/delibird/": {
   "fp": "8208579b04727fa1",
@@ -8388,8 +8460,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/ja/cp/druddigon/": {
-  "fp": "72af6cc262490bce",
-  "lastmod": "2026-12-15"
+  "fp": "149c3430180c7648",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ja/cp/duraludon/": {
   "fp": "1abcde789e402b33",
@@ -8580,8 +8652,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/ja/cp/gligar/": {
-  "fp": "544d577c0c1b629b",
-  "lastmod": "2026-12-15"
+  "fp": "961fe962967b282a",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ja/cp/gliscor/": {
   "fp": "240c2d7c701891ad",
@@ -9236,8 +9308,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/ja/cp/porygon2/": {
-  "fp": "914fe822228fd5be",
-  "lastmod": "2026-12-15"
+  "fp": "cd6d5dea1fe0e056",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ja/cp/porygon_z/": {
   "fp": "64445088c26247f7",
@@ -9512,8 +9584,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/ja/cp/slowking_galarian/": {
-  "fp": "2e44a3a90158d85b",
-  "lastmod": "2026-12-15"
+  "fp": "f9f4a1b3870c0a0a",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ja/cp/slowpoke/": {
   "fp": "c1ea7542801cfb86",
@@ -9540,8 +9612,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/ja/cp/snorunt/": {
-  "fp": "b25709a9d79e957a",
-  "lastmod": "2026-12-08"
+  "fp": "9ed7db382044fde3",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ja/cp/snover/": {
   "fp": "2a433ecfcfea7a45",
@@ -9566,6 +9638,10 @@
  "https://pogokit.com/ja/cp/squirtle/": {
   "fp": "4a3f44c57e3ee954",
   "lastmod": "2026-12-08"
+ },
+ "https://pogokit.com/ja/cp/stantler/": {
+  "fp": "6f4fb4d54ca35670",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ja/cp/staraptor/": {
   "fp": "72b648b9dae79688",
@@ -9724,8 +9800,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/ja/cp/tyrogue/": {
-  "fp": "fefdb2ea690bd746",
-  "lastmod": "2026-12-08"
+  "fp": "fa830bf6ab8544f4",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ja/cp/umbreon/": {
   "fp": "f3f72b5df05d6ea2",
@@ -9822,6 +9898,10 @@
  "https://pogokit.com/ja/cp/wimpod/": {
   "fp": "a0cbc9d2c65e3925",
   "lastmod": "2026-12-08"
+ },
+ "https://pogokit.com/ja/cp/wobbuffet/": {
+  "fp": "05c523b91602dd5b",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ja/cp/wooper/": {
   "fp": "1c53f89a40ba312a",
@@ -9924,8 +10004,8 @@
   "lastmod": "2026-11-02"
  },
  "https://pogokit.com/ko/cp/": {
-  "fp": "38a46aa8d550ccd6",
-  "lastmod": "2026-12-15"
+  "fp": "b7fc420dc8b16e50",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ko/cp/abomasnow/": {
   "fp": "d4a42c177c75d0fd",
@@ -10028,8 +10108,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/ko/cp/banette/": {
-  "fp": "48d799f1e20226fd",
-  "lastmod": "2026-12-15"
+  "fp": "9fb4632375282d54",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ko/cp/barraskewda/": {
   "fp": "8a8f716264d30254",
@@ -10090,6 +10170,10 @@
  "https://pogokit.com/ko/cp/bramblin/": {
   "fp": "c1c01d2d1ed75c27",
   "lastmod": "2026-12-08"
+ },
+ "https://pogokit.com/ko/cp/braviary_hisuian/": {
+  "fp": "bf6490a70c562cca",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ko/cp/brionne/": {
   "fp": "b30643694fa806ee",
@@ -10166,6 +10250,10 @@
  "https://pogokit.com/ko/cp/chespin/": {
   "fp": "d427f5fa0ed2990e",
   "lastmod": "2026-12-15"
+ },
+ "https://pogokit.com/ko/cp/chimecho/": {
+  "fp": "24d2bd94272275bb",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ko/cp/cinderace/": {
   "fp": "46a43f2ffe6e8685",
@@ -10264,8 +10352,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/ko/cp/deino/": {
-  "fp": "e261d41bf68c3ec1",
-  "lastmod": "2026-12-08"
+  "fp": "be8930a572464009",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ko/cp/delibird/": {
   "fp": "1bdff8995685a702",
@@ -10372,8 +10460,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/ko/cp/druddigon/": {
-  "fp": "070a2250f9333146",
-  "lastmod": "2026-12-15"
+  "fp": "747b00c800b31353",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ko/cp/duraludon/": {
   "fp": "212eb97766a91776",
@@ -10564,8 +10652,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/ko/cp/gligar/": {
-  "fp": "9940fd51be64fcf5",
-  "lastmod": "2026-12-15"
+  "fp": "b914bc53187edbb1",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ko/cp/gliscor/": {
   "fp": "44d51360b26410d9",
@@ -11220,8 +11308,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/ko/cp/porygon2/": {
-  "fp": "cd8187423e99dcfb",
-  "lastmod": "2026-12-15"
+  "fp": "fecbced0c4d2b54f",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ko/cp/porygon_z/": {
   "fp": "20c25695ad9c8864",
@@ -11496,8 +11584,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/ko/cp/slowking_galarian/": {
-  "fp": "3c2d4f46bef54461",
-  "lastmod": "2026-12-15"
+  "fp": "9ffda188557ee758",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ko/cp/slowpoke/": {
   "fp": "6e6b8107b55ad9eb",
@@ -11524,8 +11612,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/ko/cp/snorunt/": {
-  "fp": "2cbea3796f20b78b",
-  "lastmod": "2026-12-08"
+  "fp": "35b71f5ef7f0f3fc",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ko/cp/snover/": {
   "fp": "8db66eed9ede9ab9",
@@ -11550,6 +11638,10 @@
  "https://pogokit.com/ko/cp/squirtle/": {
   "fp": "754205576080378c",
   "lastmod": "2026-12-08"
+ },
+ "https://pogokit.com/ko/cp/stantler/": {
+  "fp": "f81f9f4e6f829df1",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ko/cp/staraptor/": {
   "fp": "dbab28ac6b08d7c5",
@@ -11708,8 +11800,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/ko/cp/tyrogue/": {
-  "fp": "666cbcd3518403e7",
-  "lastmod": "2026-12-08"
+  "fp": "abed461677fa8ca9",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ko/cp/umbreon/": {
   "fp": "f3b6264c4ce650b3",
@@ -11806,6 +11898,10 @@
  "https://pogokit.com/ko/cp/wimpod/": {
   "fp": "2054d366ffc93129",
   "lastmod": "2026-12-08"
+ },
+ "https://pogokit.com/ko/cp/wobbuffet/": {
+  "fp": "1a3512e9c69c81d5",
+  "lastmod": "2026-12-16"
  },
  "https://pogokit.com/ko/cp/wooper/": {
   "fp": "bc11b15cf61aa05f",

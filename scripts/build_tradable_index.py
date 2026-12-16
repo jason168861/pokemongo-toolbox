@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""產生 tradable/index.html —— 哪些寶可夢不能交換。
+"""產生 tradable/index.html —— 哪些寶可夢不能交換；同一份資料也產生英文版 en/tradable/index.html。
 
 資料來源是 PokeMiners 鏡像的 GAME_MASTER（遊戲本身的設定檔），
 判斷邏輯跟 trade-list/build_data.py 的 _trad() / tradable() 一致。
@@ -12,12 +12,16 @@
 
     python scripts/build_tradable_index.py
 """
-import json, os, re, html, glob, collections, urllib.request
+import json, os, re, html, glob, collections, urllib.request, sys
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from i18n_header import site_header   # 英文版用 /en/ 共用表頭（與 /en/cp/ 相同）
 TL = os.path.join(HERE, "trade-list")
 OUT_DIR = os.path.join(HERE, "tradable")
 OUT = os.path.join(OUT_DIR, "index.html")
+EN_OUT_DIR = os.path.join(HERE, "en", "tradable")
+EN_OUT = os.path.join(EN_OUT_DIR, "index.html")
 GM_URL = "https://raw.githubusercontent.com/PokeMiners/game_masters/master/latest/latest.json"
 ASSET = "../trade-list/"
 
@@ -28,6 +32,20 @@ CLASS_ZH = {
     "POKEMON_CLASS_LEGENDARY": "傳說寶可夢",
     "POKEMON_CLASS_ULTRA_BEAST": "究極異獸",
 }
+# 英文版用遊戲官方英文（pogo_assets Texts：filter_label_mythical／filter_label_legendary；Ultra Beast 為本傳官方用語）
+CLASS_EN = {
+    "POKEMON_CLASS_MYTHIC": "Mythical",
+    "POKEMON_CLASS_LEGENDARY": "Legendary",
+    "POKEMON_CLASS_ULTRA_BEAST": "Ultra Beast",
+}
+# 型態的官方英文（pogo_assets Texts：form_kyurem_black、form_necrozma_dusk_mane…）。出現新的型態代碼時會印警告
+FORM_EN = {
+    (646, "BLACK"): "Black Kyurem", (646, "WHITE"): "White Kyurem",
+    (800, "DUSK_MANE"): "Dusk Mane", (800, "DAWN_WINGS"): "Dawn Wings", (800, "ULTRA"): "Ultra Necrozma",
+}
+ALTERNATES = ('<link rel="alternate" hreflang="zh-Hant" href="https://pogokit.com/tradable/">\n'
+              '<link rel="alternate" hreflang="en" href="https://pogokit.com/en/tradable/">\n'
+              '<link rel="alternate" hreflang="x-default" href="https://pogokit.com/en/tradable/">')
 
 
 # --- 以下兩個函式與 build_data.py 同步 -------------------------------------
@@ -110,9 +128,9 @@ def sprite_path(dex):
     return os.path.relpath(cands[0], TL).replace(os.sep, "/") if cands else None
 
 
-def row(dex, name, note=""):
+def row(dex, name, note="", asset=ASSET):
     sp = sprite_path(dex)
-    img = (f'<img src="{e(ASSET + sp)}" alt="{e(name)}" width="56" height="56" loading="lazy" decoding="async">'
+    img = (f'<img src="{e(asset + sp)}" alt="{e(name)}" width="56" height="56" loading="lazy" decoding="async">'
            if sp else '<span class="noimg">—</span>')
     return (f'<li>{img}<span class="dex">#{dex}</span>'
             f'<span class="nm">{e(name)}</span>'
@@ -191,6 +209,7 @@ def build():
 <title>Pokémon GO 哪些寶可夢不能交換？完整清單與例外｜Pokémon Go 工具箱</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="https://pogokit.com/tradable/">
+{ALTERNATES}
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Pokémon GO 哪些寶可夢不能交換？完整清單與例外">
@@ -294,6 +313,165 @@ def build():
     nopic = [d for d in blocked if not sprite_path(d)]
     if nopic:
         print(f"  ⚠ 沒有圖示的:{[nm(d) for d in nopic]}")
+
+    build_en(blocked, myth_ok, form_blocked, len(mons), cls, nm)
+
+
+def build_en(blocked, myth_ok, form_blocked, n_mons, cls, nm_zh):
+    """英文版 /en/tradable/：同一份判斷結果，內容照中文版改寫（不加中文版沒有的說法）。
+    表頭用 /en/ 共用的 site_header；廣告載入與中文版相同（head 的 adsbygoogle + 頁尾 ads.js，單一單元在表頭之後）。"""
+    with open(os.path.join(TL, "data", "names", "en.json"), encoding="utf-8") as f:
+        en = json.load(f)
+
+    def nm(dex):
+        n = en.get(str(dex))
+        return n if n and n != "--" else nm_zh(dex)
+
+    def form_en(dex, code):
+        v = FORM_EN.get((dex, code))
+        if not v:
+            print(f"  ⚠ 英文版缺型態名稱：#{dex} {code}（補 FORM_EN）")
+        return v or code.replace("_", " ").title()
+
+    asset = "../../trade-list/"
+    blocked_html = "\n".join(row(d, nm(d), CLASS_EN.get(cls.get(d), ""), asset) for d in blocked)
+    myth_html = "\n".join(row(d, nm(d), "", asset) for d in myth_ok)
+    form_html = "\n".join(
+        f'<li><span class="dex">#{d}</span><span class="nm">{e(nm(d))}</span>'
+        f'<span class="note">{e(", ".join(form_en(d, b) for b in bad))}: can’t be traded</span></li>'
+        for d, bad in form_blocked)
+    n_myth = sum(1 for d in blocked if cls.get(d) == "POKEMON_CLASS_MYTHIC")
+    n_other = len(blocked) - n_myth
+    other = (f" The other {n_other} {'is a Legendary Pokémon' if n_other == 1 else 'are Legendary Pokémon'}."
+             if n_other and all(cls.get(d) == "POKEMON_CLASS_LEGENDARY" for d in blocked
+                                if cls.get(d) != "POKEMON_CLASS_MYTHIC") else "")
+
+    title = "Which Pokémon Can’t Be Traded in Pokémon GO? Full List & Exceptions"
+    desc = (f"{len(blocked)} Pokémon can’t be traded at all in Pokémon GO, and {len(form_blocked)} more can’t be traded "
+            f"in certain forms. Built from the isTradable field in the game’s GAME_MASTER file, "
+            f"plus the exceptions people often get wrong.")
+    ld = json.dumps({
+        "@context": "https://schema.org", "@type": "Article",
+        "headline": "Which Pokémon can’t be traded in Pokémon GO",
+        "description": desc, "inLanguage": "en",
+        "mainEntityOfPage": "https://pogokit.com/en/tradable/",
+    }, ensure_ascii=False).replace("</", "<\\/")
+    header = site_header("en", "../", "", {"zh": "../../tradable/", "en": "./"})
+
+    page = f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8866689605007086" crossorigin="anonymous"></script>
+<script src="../../js/analytics.js"></script>
+<script src="../../config.js"></script>
+<script src="../../js/pageview-counter.js" defer></script>
+<link rel="icon" type="image/png" sizes="192x192" href="../../img/masterball.png">
+<title>{e(title)} | Pokémon GO Toolbox</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="https://pogokit.com/en/tradable/">
+{ALTERNATES}
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Pokémon GO Toolbox">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="https://pogokit.com/en/tradable/">
+<meta property="og:locale" content="en_US">
+<script type="application/ld+json">{ld}</script>
+<link rel="stylesheet" href="../../backgrounds/style.css">
+<link rel="stylesheet" href="../../tradable/style.css">
+<link rel="stylesheet" href="../../css/site-i18n.css">
+</head>
+<body>
+{header}
+
+<main>
+  <article class="page">
+    <h1>Which Pokémon can’t be traded in Pokémon GO?</h1>
+
+    <p class="lede">Almost every Pokémon can be traded, so instead of memorizing what can be traded,
+    it’s easier to remember <strong>the {len(blocked)} that can’t</strong>. This page is that list,
+    plus a few exceptions that people often assume can’t be traded.</p>
+
+    <p>The list comes from the <code>isTradable</code> field that every Pokémon has in the game’s settings file
+    (GAME_MASTER), not from a list kept by players, so it follows game updates automatically.
+    The <a href="../../trade-list/?lang=en">Trade List Generator</a> uses the same check —
+    if a Pokémon can’t be added there, it can’t be traded.</p>
+
+    <div class="stats">
+      <div><b>{len(blocked)}</b><span>can’t be traded</span></div>
+      <div><b>{len(form_blocked)}</b><span>untradable in some forms</span></div>
+      <div><b>{len(myth_ok)}</b><span>Mythical Pokémon you can trade</span></div>
+      <div><b>{n_mons:,}</b><span>tradable (incl. forms &amp; costumes)</span></div>
+    </div>
+
+    <section>
+      <h2>Pokémon that can’t be traded at all</h2>
+      <p>Almost all of them are Mythical Pokémon — these are only available through Special Research
+      or events, and trading is locked for all of them.{other}</p>
+      <ul class="mlist">
+{blocked_html}
+      </ul>
+    </section>
+
+    <section>
+      <h2>Exceptions: these Mythical Pokémon can be traded</h2>
+      <p>“Mythical Pokémon can’t be traded” is a common misconception. In the game’s settings file,
+      the Pokémon below are open for trading — if you have extras, you can use them in trades.</p>
+      <ul class="mlist">
+{myth_html}
+      </ul>
+    </section>
+
+    <section>
+      <h2>Untradable only in certain forms</h2>
+      <p>These Pokémon can be traded, but their fused forms can’t. To trade one, unfuse it first.</p>
+      <ul class="mlist plain">
+{form_html}
+      </ul>
+    </section>
+
+    <h2>How this list is determined</h2>
+    <p>Every Pokémon has a set of settings in GAME_MASTER, and its <code>isTradable</code> field says directly
+    whether it can be traded. This page is generated by reading that field for each Pokémon. There is no
+    hand-maintained list, so it can’t go out of date because someone forgot to update it.</p>
+    <p>One detail can’t be read literally, though: <strong>some forms don’t have this field at all</strong>.
+    If a missing field were treated as “can’t be traded”, Zacian’s Crowned Sword form and Zamazenta’s
+    Crowned Shield form would be listed by mistake — their field is missing, but another field,
+    <code>isTransferable</code> (whether it can be transferred to the Professor), is on, and they can be
+    traded in the game. Forms that really are locked are missing both fields.
+    So the rule is: field missing but transferable → use the base form’s setting; both missing → can’t be traded.</p>
+    <p class="caveat">The data follows GAME_MASTER updates and may briefly differ from what’s in the game right now.
+    Pokémon that haven’t been released in Pokémon GO can’t be obtained yet, even if the settings file marks them as tradable.</p>
+
+    <section class="next">
+      <h2>Make a trade list</h2>
+      <p>Once you know the Pokémon you want can be traded, use the <a href="../../trade-list/?lang=en">Trade List Generator</a>
+      to put them in one image — split into “Looking For” and “For Trade” — and send it to your trade partner.
+      The generator already leaves out Pokémon that can’t be traded, so you won’t end up with a list of impossible trades.
+      For Stardust costs and the rules for Special Trades and Lucky Trades, see the <a href="../trade-guide/">trade guide</a>.
+      All special backgrounds and the Pokémon that come with them are in the <a href="../backgrounds/">background list</a>.</p>
+      <p><a class="bigcta" href="../../trade-list/?lang=en">🔴 Make a trade list</a></p>
+    </section>
+  </article>
+</main>
+
+<footer class="foot">
+  <p>Trade restrictions are based on the game’s settings file (GAME_MASTER). This is not official data and may briefly differ from the game.</p>
+  <p>Pokémon GO Toolbox is an unofficial fan-made tool and is not affiliated with Pokémon GO or Niantic.
+     Pokémon and its trademarks are &copy;1995-2026 Nintendo, Creatures, GAME FREAK.</p>
+  <p><a href="../">Pokémon GO Toolbox</a> · <a href="../../about/" hreflang="zh-Hant">About</a> · <a href="../../privacy/#en">Privacy</a> · <a href="../../disclaimer/" hreflang="zh-Hant">Disclaimer</a> · <a href="https://ko-fi.com/pogokit" target="_blank" rel="noopener">☕ Support on Ko-fi</a> · <a href="../../tradable/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></p>
+</footer>
+<script src="../../js/ads.js" defer></script>
+</body>
+</html>
+'''
+    os.makedirs(EN_OUT_DIR, exist_ok=True)
+    with open(EN_OUT, "w", encoding="utf-8", newline="\n") as f:
+        f.write(page)
+    print(f"已寫出 en/tradable/index.html（{os.path.getsize(EN_OUT):,} bytes）")
 
 
 if __name__ == "__main__":

@@ -493,5 +493,9 @@ export const CP_STATIC = new Map([
   ["席多藍恩", "heatran"],
   ["勾帕路翁", "cobalion"],
   ["代拉基翁", "terrakion"],
-  ["畢力吉翁", "virizion"]
+  ["畢力吉翁", "virizion"],
+  ["果然翁", "wobbuffet"],
+  ["風鈴鈴", "chimecho"],
+  ["勇士雄鷹 (洗翠形態)", "braviary_hisuian"],
+  ["驚角鹿", "stantler"]
 ]);

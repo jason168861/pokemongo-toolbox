@@ -274,7 +274,39 @@ def load_terms(targets):
         return terms
     print("（找不到 pogo_assets，改用已存的 data/cp_i18n_terms.json）")
     with open(TERMS_PATH, encoding="utf-8") as f:
-        return json.load(f)
+        terms = json.load(f)
+    missing = fill_from_cache(terms, targets)
+    names = [m for m in missing if m.startswith("name:")]
+    if names:
+        raise SystemExit("data/cp_i18n_terms.json 沒有這些寶可夢的官方名稱（要在有 pogo_assets 的本機重跑）：" + ", ".join(names))
+    if missing:
+        print("::warning::這些招式沒有官方文字，頁面會先顯示中文招式名：" + ", ".join(missing))
+    return terms
+
+
+def fill_from_cache(terms, targets):
+    """沒有 pogo_assets 時（CI），名單新加的寶可夢還不在 names／moves 裡：
+    名稱改用 all（全部 CP 資料的官方名稱，抽文字時一併存下），招式改用 pvp_moves（全部 PvP 招式）。
+    回傳補不到的項目；scripts/raid_cp_pages.py 用它先檢查新頭目能不能做多語頁。"""
+    missing = []
+    used = _used_moves(targets)
+    for l in LANGS:
+        T = terms[l]
+        for t in targets:
+            if t["slug"] not in T["names"]:
+                nm = T["all"].get(t["name"])
+                if nm:
+                    T["names"][t["slug"]] = nm
+                else:
+                    missing.append(f"name:{t['slug']}:{l}")
+        for mv in sorted(used):
+            if mv not in T["moves"]:
+                nm = T["pvp_moves"].get(mv)
+                if nm:
+                    T["moves"][mv] = nm
+                else:
+                    missing.append(f"move:{mv}:{l}")
+    return missing
 
 
 # ---------------- 內容 ----------------
@@ -684,7 +716,17 @@ def home_alternates():
 def build_home(lang):
     S = STR[lang]; H = HOME[lang]; R = "../"
     url = f"{ORIGIN}/{lang}/"
-    more = " · ".join(f'<a href="{R}{p}" hreflang="zh-Hant">{esc(n)}</a>' for p, n in zip(MORE_PATHS, H["more_links"]))
+    # 英文版已經有自己的交換相關頁（build_tradable_index／build_trade_guide／build_bg_index 產生），
+    # 英文首頁另外列一區，「只有中文」的連結就不再放背卡一覽
+    en_guides = ""
+    if lang == "en":
+        en_guides = f"""
+  <section class="card">
+    <h2>Trading guides</h2>
+    <p class="more" style="margin:0"><a href="tradable/">Pokémon that can’t be traded</a> · <a href="trade-guide/">Trade guide: Stardust costs, Special, Lucky &amp; Remote Trades</a> · <a href="backgrounds/">Backgrounds list</a></p>
+  </section>"""
+    more = " · ".join(f'<a href="{R}{p}" hreflang="zh-Hant">{esc(n)}</a>' for p, n in zip(MORE_PATHS, H["more_links"])
+                      if not (en_guides and p == "backgrounds/"))
     ld = json.dumps({"@context": "https://schema.org", "@type": "WebSite", "name": S["site"], "url": url,
                      "inLanguage": S["html_lang"]}, ensure_ascii=False).replace("</", "<\\/")
     return f"""<!doctype html>
@@ -729,7 +771,7 @@ def build_home(lang):
     <a class="tool t" href="{R}trade-list/?lang={lang}"><span class="ico">📋</span><b>{esc(H['c_trade_t'])}</b><span>{esc(H['c_trade_d'])}</span></a>
     <a class="tool c" href="cp/"><span class="ico">💯</span><b>{esc(H['c_cp_t'])}</b><span>{esc(H['c_cp_d'])}</span></a>
     <a class="tool p" href="pvp-ranker/"><span class="ico">⚔️</span><b>{esc(H['c_pvp_t'])}</b><span>{esc(H['c_pvp_d'])}</span></a>
-  </div>
+  </div>{en_guides}
   <section class="card">
     <h2>{esc(H['more_t'])}</h2>
     <p class="sub" style="margin:0 0 8px">{esc(H['more_d'])}</p>

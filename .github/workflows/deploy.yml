@@ -69,6 +69,10 @@ jobs:
           # Niantic 調平衡時會自動跟上,變動會列在這一步的 log 裡(「基礎數值有變動」)。
           # 要放在 build_cp_sitemap 之前 —— sitemap 的 ?mon= 網址是拿名稱組的。
           python scripts/refresh_cp_data.py
+          # 新的團體戰頭目（1 星以外）還沒有 /cp/<slug>/ 就自動加進名單並產生 7 種語言的 CP 頁，
+          # 並在 raids.json 寫入每個頭目的 cpUrl（團體戰頁的連結）。名單沒變時只更新 cpUrl。
+          # 要在 build_cp_sitemap 之前：有靜態頁的寶可夢要從 sitemap-cp.xml 排除。失敗只留警告，不擋部署。
+          python scripts/raid_cp_pages.py || echo "::warning::raid_cp_pages.py 失敗，團體戰的 CP 頁與連結維持上一版"
           python scripts/build_cp_sitemap.py   # 產生每隻寶可夢的 CP 深連結 sitemap
           # 三個聯盟的排名 Top 100 靜態頁（/pvp-ranker/*-league/）。要在 generate_pokemon_data /
           # refresh_cp_data 之後，用的是剛更新的排名與名稱。排名沒變就不改日期（data/pvp_league_state.json）。
@@ -134,7 +138,10 @@ jobs:
           # 聯盟排名頁（pvp-ranker/*-league/）與 sitemap.xml（只有那三個網址的 lastmod 會被改）也一起回寫。
           # （git add 的路徑不存在會整個失敗，所以用一定存在的 pvp-ranker/。）
           # 兌換碼頁 promo-codes/ 也回寫（內容只在代碼清單變動或有代碼過期時才會變）
-          git add data/ sitemap-cp.xml sitemap.xml pvp-ranker/ promo-codes/
+          # raid_cp_pages.py 加了新頭目時，CP 頁（cp/ 與 6 種語言的 cp/、列表頁、/<lang>/ 首頁、pvp-i18n.js）、
+          # js/cp-static-slugs.js、首頁熱門區塊（index.html）、共用 CSS/JS 也要回寫；沒加新頭目時這些檔案不會變。
+          git add data/ sitemap-cp.xml sitemap.xml pvp-ranker/ promo-codes/ \
+            cp/ en/ ja/ ko/ fr/ de/ es/ js/cp-static-slugs.js js/cp-reverse.js css/cp-static.css index.html
           # 沒有變更就直接結束
           if git diff --staged --quiet; then
             echo "No data changes to commit."

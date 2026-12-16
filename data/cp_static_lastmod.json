@@ -163,6 +163,10 @@
   "fp": "243c83aed6972634",
   "lastmod": "2026-12-08"
  },
+ "braviary_hisuian": {
+  "fp": "da68aedf82cf36b0",
+  "lastmod": "2026-12-16"
+ },
  "brionne": {
   "fp": "ceb523aa9e925ead",
   "lastmod": "2026-12-15"
@@ -238,6 +242,10 @@
  "chespin": {
   "fp": "ec0dc57aa0d508e3",
   "lastmod": "2026-12-15"
+ },
+ "chimecho": {
+  "fp": "ac4ee34eade93dee",
+  "lastmod": "2026-12-16"
  },
  "cinderace": {
   "fp": "6e9c5ca92485cda3",
@@ -1292,8 +1300,8 @@
   "lastmod": "2026-12-15"
  },
  "porygon2": {
-  "fp": "b0f732329b113243",
-  "lastmod": "2026-12-15"
+  "fp": "4865c77718f66cc0",
+  "lastmod": "2026-12-16"
  },
  "porygon_z": {
   "fp": "89586ccab56da8eb",
@@ -1623,6 +1631,10 @@
   "fp": "6959c8e381c49b01",
   "lastmod": "2026-12-08"
  },
+ "stantler": {
+  "fp": "c9d6f7cac9c1e60c",
+  "lastmod": "2026-12-16"
+ },
  "staraptor": {
   "fp": "ffc064667a6ec04f",
   "lastmod": "2026-12-15"
@@ -1878,6 +1890,10 @@
  "wimpod": {
   "fp": "baaafd4d232de4fd",
   "lastmod": "2026-12-08"
+ },
+ "wobbuffet": {
+  "fp": "2855708b5cd14ae2",
+  "lastmod": "2026-12-16"
  },
  "wooper": {
   "fp": "4dc64b4f61319587",

@@ -2,6 +2,33 @@
    所有背卡與寶可夢名單都已經在 HTML 裡（給 Google 看得到）；
    「寶可夢」檢視是第一次切過去時，從同一份 DOM 整理出來的，不另外載資料。 */
 (function () {
+    // 中文版（/backgrounds/）與英文版（/en/backgrounds/）共用這支，介面文字依 <html lang> 選
+    var EN = /^en/i.test(document.documentElement.lang);
+    var T = EN ? {
+        hit: 'Matches: ', sep: ', ', dot: ' · ', did: 'Did you mean: ', loc: 'en',
+        sugN: function (n) { return ' ' + n; },
+        countBg: function (s, t) { return s === t ? t + ' backgrounds' : s + ' of ' + t + ' backgrounds'; },
+        yearN: function (n) { return n + ' backgrounds'; },
+        monBgs: function (n) { return n + (n === 1 ? ' background' : ' backgrounds'); },
+        countMon: function (s, t) { return s === t ? t + ' Pokémon (incl. forms & costumes)' : s + ' of ' + t + ' Pokémon'; },
+        ph: function (bg) { return bg ? 'Search backgrounds or Pokémon (any language)' : 'Search Pokémon (any language)'; },
+        sheetSizes: 'List size',
+        appears: function (n, some) { return 'On ' + n + (n === 1 ? ' background' : ' backgrounds') + (some ? ' · some have no shiny yet' : ' · all can be shiny'); },
+        noShiny: ' · no shiny yet',
+        cardLabel: function (t) { return t + ' – see all Pokémon'; }
+    } : {
+        hit: '符合：', sep: '、', dot: '・', did: '你是不是要找：', loc: 'zh-Hant',
+        sugN: function (n, bg) { return n + (bg ? ' 張' : ' 種'); },
+        countBg: function (s, t) { return s === t ? '共 ' + t + ' 張背卡' : '符合 ' + s + ' 張・全部 ' + t + ' 張背卡'; },
+        yearN: function (n) { return n + ' 張'; },
+        monBgs: function (n) { return n + ' 張背卡'; },
+        countMon: function (s, t) { return s === t ? '共 ' + t + ' 種寶可夢（含造型）' : '符合 ' + s + ' 種・全部 ' + t + ' 種寶可夢'; },
+        ph: function (bg) { return bg ? '搜尋背卡或寶可夢（中英日韓都可以）' : '搜尋寶可夢（中英日韓都可以）'; },
+        sheetSizes: '名單顯示方式',
+        appears: function (n, some) { return '出現在 ' + n + ' 張背卡' + (some ? '・部分尚無異色' : '・都有異色'); },
+        noShiny: '・尚無異色',
+        cardLabel: function (t) { return t + '，看全部寶可夢'; }
+    };
     var q = document.getElementById('q');
     var grid = document.getElementById('grid');
     var mgrid = document.getElementById('mgrid');
@@ -37,7 +64,8 @@
     // ---- 多語言搜尋（跟交易清單同一套）：寶可夢 7 種語言名稱、寶可夢別名、造型代碼與造型別名 ----
     // 背卡名稱、背卡別名、寶可夢中文名已經在 data-q 裡；其他語言的名稱檔合計約 140KB，
     // 第一次點搜尋框才載。載好之前先用中文比對，載好後如果框裡有字就自動重跑一次。
-    var DATA = '../trade-list/data/';
+    // 相對於這支檔案（/backgrounds/filter.js），英文版頁面在 /en/backgrounds/ 也指得到同一個位置
+    var DATA = document.currentScript ? new URL('../trade-list/data/', document.currentScript.src).href : '../trade-list/data/';
     var DEXQ = null, FORMQ = {}, loadingQ = false, VOCX = [];   // VOCX：載入的各語言名稱與別名原文，給「你是不是要找」當詞庫
     function loadSearch() {
         if (DEXQ || loadingQ || !window.fetch || !window.Promise) return;
@@ -113,10 +141,10 @@
         var hit = monsOf(c).filter(function (x) { return monT.some(function (t) { return monHit(x, t); }); }).map(function (x) { return x.t; });
         if (!hit.length) return reset();
         var b = document.createElement('b');
-        b.textContent = '符合：';
+        b.textContent = T.hit;
         c._who.textContent = '';
         c._who.appendChild(b);
-        c._who.appendChild(document.createTextNode(hit.join('、')));
+        c._who.appendChild(document.createTextNode(hit.join(T.sep)));
         c._whoHit = true;
     }
 
@@ -143,7 +171,7 @@
                 m.bgs.push({ card: c, shiny: li.dataset.s === '1' });
             });
         });
-        list.sort(function (a, b) { return a.dex - b.dex || a.name.localeCompare(b.name, 'zh-Hant'); });
+        list.sort(function (a, b) { return a.dex - b.dex || a.name.localeCompare(b.name, T.loc); });
         var frag = document.createDocumentFragment();
         list.forEach(function (m) {
             var t = document.createElement('button');
@@ -222,13 +250,13 @@
             var rs = window.searchSuggest(q0, vocab(), countFor, run) || [];
             sugEl.hidden = !rs.length;
             if (!rs.length) return;
-            sugEl.textContent = '你是不是要找：';
+            sugEl.textContent = T.did;
             rs.forEach(function (r) {
                 var b = document.createElement('button');
                 b.type = 'button';
                 b.textContent = r.q;
                 var n = document.createElement('span');
-                n.textContent = r.n + (view === 'bg' ? ' 張' : ' 種');
+                n.textContent = T.sugN(r.n, view === 'bg');
                 b.appendChild(n);
                 b.addEventListener('click', function () {
                     q.value = r.q; apply(); q.focus();
@@ -249,13 +277,13 @@
                 c.hidden = !show;
                 if (show) { shown++; showWho(c, terms); }
             });
-            countEl.textContent = shown === total ? '共 ' + total + ' 張背卡' : '符合 ' + shown + ' 張・全部 ' + total + ' 張背卡';
+            countEl.textContent = T.countBg(shown, total);
             // 年份區塊：整區都沒有符合的就藏起來，標題上的張數改成符合的張數
             groups.forEach(function (g) {
                 var n = g.querySelectorAll('.bgcard:not([hidden])').length;
                 g.hidden = !n;
                 var sp = g.querySelector('.yh span');
-                if (sp) sp.textContent = n + ' 張';
+                if (sp) sp.textContent = T.yearN(n);
                 var a = yearNav && yearNav.querySelector('a[href="#' + g.id + '"]');
                 if (a) a.hidden = !n;
             });
@@ -269,10 +297,10 @@
                 if (hit) {
                     shown++;
                     m.cnt.textContent = hit;
-                    m.mc.textContent = hit + ' 張背卡';
+                    m.mc.textContent = T.monBgs(hit);
                 }
             });
-            countEl.textContent = shown === mons.length ? '共 ' + mons.length + ' 種寶可夢（含造型）' : '符合 ' + shown + ' 種・全部 ' + mons.length + ' 種寶可夢';
+            countEl.textContent = T.countMon(shown, mons.length);
         }
         emptyEl.hidden = shown !== 0;
         suggest(shown === 0 && terms.length > 0 && !loadingQ);   // 名稱還在載入時不猜（載好會自動重跑）
@@ -304,7 +332,7 @@
         grid.hidden = v !== 'bg';
         mgrid.hidden = v !== 'mon';
         listing.classList.toggle('mode-mon', v === 'mon');
-        q.placeholder = v === 'bg' ? '搜尋背卡或寶可夢（中英日韓都可以）' : '搜尋寶可夢（中英日韓都可以）';
+        q.placeholder = T.ph(v === 'bg');
         apply();
         if (!fromHash) {
             try { history.replaceState(null, '', v === 'mon' ? '#pokemon' : location.pathname + location.search); } catch (e) {}
@@ -375,7 +403,7 @@
     if (pageSizes) {
         var ss = pageSizes.cloneNode(true);
         ss.classList.add('sheet-sizes');
-        ss.setAttribute('aria-label', '名單顯示方式');
+        ss.setAttribute('aria-label', T.sheetSizes);
         sTools.appendChild(ss);
         ssBtns = [].slice.call(ss.querySelectorAll('.sz'));
         ssBtns.forEach(function (b) { b.addEventListener('click', function () { setSheetSize(b.dataset.s); }); });
@@ -415,10 +443,10 @@
         lis.slice(0, 4).forEach(function (li) { var im = li.querySelector('img'); if (im) { var c = cloneImg(im, ''); c.alt = ''; cast.appendChild(c); } });
         cast.className = 'cast c' + Math.min(cast.children.length, 4);
         sStage.appendChild(cast);
-        sKind.textContent = ((card.querySelector('.kind') || {}).textContent || '') + (card.dataset.date ? '・' + card.dataset.date : '');
+        sKind.textContent = ((card.querySelector('.kind') || {}).textContent || '') + (card.dataset.date ? T.dot + card.dataset.date : '');
         sTitle.textContent = card._title;
-        var meta = [].map.call(card.querySelectorAll('.meta span:not(.dt)'), function (x) { return x.textContent; }).join('・');
-        sMeta.textContent = (card._en ? card._en + '・' : '') + meta;
+        var meta = [].map.call(card.querySelectorAll('.meta span:not(.dt)'), function (x) { return x.textContent; }).join(T.dot);
+        sMeta.textContent = (card._en ? card._en + T.dot : '') + meta;
         sList.textContent = '';
         var ul = card.querySelector('.more .mons').cloneNode(true);
         [].forEach.call(ul.querySelectorAll('img'), function (im) { im.loading = 'lazy'; });
@@ -439,7 +467,7 @@
         var list = m.bgs.filter(function (x) { return okMode(x.card, x.shiny); });
         sKind.textContent = '#' + m.dex;
         sTitle.textContent = m.name;
-        sMeta.textContent = '出現在 ' + list.length + ' 張背卡' + (list.some(function (x) { return !x.shiny; }) ? '・部分尚無異色' : '・都有異色');
+        sMeta.textContent = T.appears(list.length, list.some(function (x) { return !x.shiny; }));
         sList.textContent = '';
         var box = el('div', 'bglist');
         list.forEach(function (x) {
@@ -452,7 +480,7 @@
             if (m.src) { var mi = el('img'); mi.src = m.src; mi.alt = ''; mi.loading = 'lazy'; mi.width = m.w; mi.height = m.h; c.appendChild(mi); }
             st.appendChild(c);
             var bt = el('span', 'bt', x.card._title);
-            bt.appendChild(el('small', '', ((x.card.querySelector('.kind') || {}).textContent || '') + (x.shiny ? '' : '・尚無異色')));
+            bt.appendChild(el('small', '', ((x.card.querySelector('.kind') || {}).textContent || '') + (x.shiny ? '' : T.noShiny)));
             b.appendChild(st); b.appendChild(bt);
             b.addEventListener('click', function () { openBg(x.card); });
             box.appendChild(b);
@@ -474,7 +502,7 @@
     cards.forEach(function (c) {
         c.tabIndex = 0;
         c.setAttribute('role', 'button');
-        c.setAttribute('aria-label', c._title + '，看全部寶可夢');
+        c.setAttribute('aria-label', T.cardLabel(c._title));
     });
     grid.addEventListener('click', function (e) {
         var card = e.target.closest('.bgcard');

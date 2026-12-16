@@ -32,7 +32,8 @@
                     "image": "https://leekduck.com/assets/img/weather/foggy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm302.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm302.icon.png",
+            "cpUrl": "cp/sableye/"
         },
         {
             "name": "瑪沙那",
@@ -69,7 +70,8 @@
                     "image": "https://leekduck.com/assets/img/weather/windy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm307.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm307.icon.png",
+            "cpUrl": "?tab=cp-checker-app&mon=%E7%91%AA%E6%B2%99%E9%82%A3"
         },
         {
             "name": "搬運小匠",
@@ -98,7 +100,8 @@
                     "image": "https://leekduck.com/assets/img/weather/cloudy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm532.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm532.icon.png",
+            "cpUrl": "?tab=cp-checker-app&mon=%E6%90%AC%E9%81%8B%E5%B0%8F%E5%8C%A0"
         },
         {
             "name": "哭哭面具",
@@ -127,7 +130,8 @@
                     "image": "https://leekduck.com/assets/img/weather/foggy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm562.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm562.icon.png",
+            "cpUrl": "?tab=cp-checker-app&mon=%E5%93%AD%E5%93%AD%E9%9D%A2%E5%85%B7"
         },
         {
             "name": "果然翁",
@@ -156,7 +160,8 @@
                     "image": "https://leekduck.com/assets/img/weather/windy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm202.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm202.icon.png",
+            "cpUrl": "cp/wobbuffet/"
         },
         {
             "name": "風鈴鈴",
@@ -185,7 +190,8 @@
                     "image": "https://leekduck.com/assets/img/weather/windy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm358.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm358.icon.png",
+            "cpUrl": "cp/chimecho/"
         },
         {
             "name": "洗翠 勇士雄鷹",
@@ -218,7 +224,8 @@
                     "image": "https://leekduck.com/assets/img/weather/windy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm628.fHISUIAN.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm628.fHISUIAN.icon.png",
+            "cpUrl": "cp/braviary_hisuian/"
         },
         {
             "name": "拉帝亞斯",
@@ -251,7 +258,8 @@
                     "image": "https://leekduck.com/assets/img/weather/windy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm380.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm380.icon.png",
+            "cpUrl": "cp/latias/"
         },
         {
             "name": "拉帝歐斯",
@@ -284,7 +292,8 @@
                     "image": "https://leekduck.com/assets/img/weather/windy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm381.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm381.icon.png",
+            "cpUrl": "cp/latios/"
         },
         {
             "name": "席多藍恩",
@@ -321,7 +330,8 @@
                     "image": "https://leekduck.com/assets/img/weather/snowy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm485.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm485.icon.png",
+            "cpUrl": "cp/heatran/"
         },
         {
             "name": "勾帕路翁",
@@ -358,7 +368,8 @@
                     "image": "https://leekduck.com/assets/img/weather/cloudy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm638.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm638.icon.png",
+            "cpUrl": "cp/cobalion/"
         },
         {
             "name": "代拉基翁",
@@ -395,7 +406,8 @@
                     "image": "https://leekduck.com/assets/img/weather/cloudy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm639.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm639.icon.png",
+            "cpUrl": "cp/terrakion/"
         },
         {
             "name": "畢力吉翁",
@@ -432,7 +444,8 @@
                     "image": "https://leekduck.com/assets/img/weather/cloudy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm640.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm640.icon.png",
+            "cpUrl": "cp/virizion/"
         },
         {
             "name": "雷吉艾勒奇",
@@ -461,7 +474,8 @@
                     "image": "https://leekduck.com/assets/img/weather/rainy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm894.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm894.icon.png",
+            "cpUrl": "cp/regieleki/"
         },
         {
             "name": "雷吉鐸拉戈",
@@ -490,7 +504,8 @@
                     "image": "https://leekduck.com/assets/img/weather/windy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm895.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm895.icon.png",
+            "cpUrl": "cp/regidrago/"
         },
         {
             "name": "超級 耿鬼",
@@ -527,7 +542,8 @@
                     "image": "https://leekduck.com/assets/img/weather/cloudy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm94.fMEGA.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm94.fMEGA.icon.png",
+            "cpUrl": "cp/gengar/"
         },
         {
             "name": "暗影 迷你龍",
@@ -556,7 +572,8 @@
                     "image": "https://leekduck.com/assets/img/weather/windy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm147.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm147.icon.png",
+            "cpUrl": "cp/dratini/"
         },
         {
             "name": "暗影 刺球仙人掌",
@@ -585,7 +602,8 @@
                     "image": "https://leekduck.com/assets/img/weather/sunny.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm331.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm331.icon.png",
+            "cpUrl": "cp/cacnea/"
         },
         {
             "name": "暗影 好啦魷",
@@ -622,7 +640,8 @@
                     "image": "https://leekduck.com/assets/img/weather/windy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm686.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm686.icon.png",
+            "cpUrl": "cp/inkay/"
         },
         {
             "name": "暗影 大岩蛇",
@@ -659,7 +678,8 @@
                     "image": "https://leekduck.com/assets/img/weather/sunny.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm95.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm95.icon.png",
+            "cpUrl": "cp/onix/"
         },
         {
             "name": "暗影 拉普拉斯",
@@ -696,7 +716,8 @@
                     "image": "https://leekduck.com/assets/img/weather/snowy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm131.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm131.icon.png",
+            "cpUrl": "cp/lapras/"
         },
         {
             "name": "暗影 驚角鹿",
@@ -725,7 +746,8 @@
                     "image": "https://leekduck.com/assets/img/weather/partlycloudy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm234.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm234.icon.png",
+            "cpUrl": "cp/stantler/"
         },
         {
             "name": "暗影 帝牙盧卡",
@@ -762,7 +784,8 @@
                     "image": "https://leekduck.com/assets/img/weather/windy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm483.icon.png"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm483.icon.png",
+            "cpUrl": "cp/dialga/"
         }
     ]
 }

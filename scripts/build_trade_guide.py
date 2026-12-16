@@ -19,11 +19,22 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import build_pvp_league as L  # noqa: E402   共用版面 CSS、縮圖、日期
 
+from i18n_header import site_header  # noqa: E402   英文版用 /en/ 共用表頭
+
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "trade-guide", "index.html")
+OUT_EN = os.path.join(ROOT, "en", "trade-guide", "index.html")
 URL = "https://pogokit.com/trade-guide/"
+URL_EN = "https://pogokit.com/en/trade-guide/"
 GM_URL = "https://raw.githubusercontent.com/PokeMiners/game_masters/master/latest/latest.json"
 NEWS_REMOTE = "https://pokemongo.com/zh_Hant/news/pgo-remote-trade-2025"
+NEWS_REMOTE_EN = "https://pokemongo.com/news/pgo-remote-trade-2025"
+ALTERNATES = (f'<link rel="alternate" hreflang="zh-Hant" href="{URL}">\n'
+              f'<link rel="alternate" hreflang="en" href="{URL_EN}">\n'
+              f'<link rel="alternate" hreflang="x-default" href="{URL_EN}">')
+# 英文版的友誼等級：遊戲官方英文（pogo_assets Texts friendship_level_1～4）；
+# 第 5 級取自官方英文公告 NEWS_REMOTE_EN 的「Forever Friends」（逐一等級用單數，與 Best Friend 一致）
+LEVELS_EN = {1: "Good Friend", 2: "Great Friend", 3: "Ultra Friend", 4: "Best Friend", 5: "Forever Friend"}
 UPDATED = "2026-11-09"   # 內容最後人工核對的日期
 e = lambda s: html.escape(str(s), quote=True)
 
@@ -189,6 +200,7 @@ def build():
 <title>{e(title)}｜Pokémon Go 工具箱</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{URL}">
+{ALTERNATES}
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="article">
 <meta property="og:title" content="{e(title)}">
@@ -332,6 +344,251 @@ def build():
         fh.write(page)
     print(f"已寫出 trade-guide/index.html（{os.path.getsize(OUT):,} bytes），交換進化 {len(evo)} 組，"
           f"折扣 {[disc[lv] for lv, _ in LEVELS]}，天數 {[days[lv] for lv, _ in LEVELS]}")
+    build_en(disc, days, atk, balls, lucky_disc, rts, trinket_lv, evo, forms, calc_data)
+
+
+def form_note_en(fs):
+    if any("ALOLA" in f for f in fs):
+        return "<small>(incl. Alolan Form)</small>"
+    if sum(1 for f in fs if f) > 2:
+        return "<small>(all sizes)</small>"
+    return ""
+
+
+def build_en(disc, days, atk, balls, lucky_disc, rts, trinket_lv, evo, forms, calc_data):
+    """英文版 /en/trade-guide/：同一份 GAME_MASTER 數字，內容照中文版改寫（不加中文版沒有的說法）。
+    名稱用官方英文：寶可夢名 trade-list/data/names/en.json；交換用語對 pogo_assets 英文文字與官方英文公告。
+    廣告載入與中文版相同（head 的 adsbygoogle + 頁尾 ads.js，單一單元在表頭之後）。"""
+    with open(os.path.join(ROOT, "trade-list", "data", "names", "en.json"), encoding="utf-8") as f:
+        en = json.load(f)
+    nm = lambda d: en.get(str(d)) or f"#{d}"
+    pct = lambda lv: round(disc[lv] * 100)
+    cols = [("reg_in", "Regular Pokémon", "in Pokédex"), ("reg_new", "Regular Pokémon", "not in Pokédex"),
+            ("sp_in", "Legendary / Shiny", "in Pokédex"), ("sp_new", "Legendary / Shiny", "not in Pokédex")]
+    head = "".join(f"<th>{e(a)}<small>{e(b)}</small></th>" for _, a, b in cols)
+    body = "".join(
+        f'<tr><th>{e(LEVELS_EN[lv])}<small>{"no discount" if not disc[lv] else f"Special Trade −{pct(lv)}%"}</small></th>'
+        + "".join(f'<td data-l="{e(a + " · " + b)}">{cost(k, lv, disc):,}</td>' for k, a, b in cols) + "</tr>"
+        for lv, _ in LEVELS)
+    cost_table = f'<div class="tw"><table class="ct"><thead><tr><th>Friendship level</th>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+    fbody = "".join(
+        f'<tr><th>{e(LEVELS_EN[lv])}</th><td data-l="Days needed">{days[lv]} days</td>'
+        f'<td data-l="Special Trade discount">{"—" if not disc[lv] else f"{pct(lv)}%"}</td>'
+        f'<td data-l="IV floor after trade*">{IV_FLOOR.get(lv, "not published")}</td><td data-l="Attack bonus">+{atk[lv]}%</td>'
+        f'<td data-l="Extra balls in raids">{balls[lv] or "—"}</td></tr>' for lv, _ in LEVELS)
+    friend_table = (f'<div class="tw"><table class="ft"><thead><tr><th>Friendship level</th><th>Days needed</th><th>Special Trade discount</th>'
+                    f'<th>IV floor after trade*</th><th>Attack bonus</th><th>Extra balls in raids</th></tr></thead><tbody>{fbody}</tbody></table></div>')
+    evo_html = "".join(
+        f'<li><span class="ev"><img src="../../trade-list/assets/thumb/pm{a}.icon.webp" alt="" width="52" height="52" loading="lazy">'
+        f'<b>{e(nm(a))}</b>{form_note_en(forms.get((a, t), set()))}</span><span class="ar">→</span>'
+        f'<span class="ev"><img src="../../trade-list/assets/thumb/pm{t}.icon.webp" alt="" width="52" height="52" loading="lazy">'
+        f'<b>{e(nm(t))}</b></span><span class="cc">normally {c} Candy</span></li>' for (a, t), c in evo)
+    calc_opts = "".join(f'<option value="{lv}">{e(LEVELS_EN[lv])}</option>' for lv, _ in LEVELS)
+    best_sp = cost("sp_new", 4, disc)
+    trinket = LEVELS_EN[trinket_lv]
+    faq = [
+        ("How much Stardust does a trade cost?",
+         f"Trading a regular Pokémon that the receiver already has in their Pokédex costs only 100 Stardust, whatever your friendship level. "
+         f"Special Trades (Pokémon not in the Pokédex, Legendary, Shiny and so on) cost more: a regular Pokémon that isn’t in the Pokédex "
+         f"costs 20,000 as Good Friends and drops to {cost('reg_new', 4, disc):,} as Best Friends; a Legendary or Shiny Pokémon that isn’t in the Pokédex "
+         f"is the most expensive — 1,000,000 as Good Friends and {best_sp:,} as Best Friends."),
+        ("What is a Special Trade?",
+         "From the in-game help: Legendary Pokémon, Mythical Pokémon, Ultra Beasts, Purified Pokémon, Shiny Pokémon and Pokémon that aren’t in "
+         "your Pokédex all need a Special Trade. You can make only one Special Trade per day (except during some events), and you need to be "
+         "at least Good Friends."),
+        ("Do IVs change after a trade?",
+         "Yes. The in-game help says a traded Pokémon’s base stats are randomly adjusted, so its IVs are rerolled. The higher your friendship "
+         "level, the higher the IV floor (community data: Good Friend 1, Great Friend 2, Ultra Friend 3, Best Friend 5), and a Lucky Trade "
+         "guarantees at least 12 in each stat."),
+        ("Can I trade a Pokémon I received in a trade again?", "No. Pokémon you received in a trade can’t be traded again."),
+        ("Which Pokémon can’t be traded?",
+         "Shadow Pokémon and Mythical Pokémon can’t be traded (with a few Mythical exceptions), and some specific forms can’t be traded either. "
+         "See the full list of Pokémon that can’t be traded."),
+        ("How do I get Lucky Pokémon?",
+         f"After you become Best Friends, keep interacting and you may become Lucky Friends — both Pokémon in your next trade are guaranteed "
+         f"to become Lucky Pokémon. From {trinket} up, a Lucky Trinket can also make you Lucky Friends right away. "
+         f"Powering up a Lucky Pokémon costs {lucky_disc}% less Stardust."),
+        ("What is a Remote Trade?",
+         "When your friendship reaches Forever Friends, you get Remote Trades, so you can trade without being nearby. "
+         "Remote Trades don’t count as Special Trades; Pokémon caught in the last 30 days, previously traded Pokémon, Shadow and "
+         "Mythical Pokémon and some others can’t be traded remotely."),
+        ("How much Candy do I get from a trade?",
+         "You get Candy when you trade. The farther apart the two Pokémon were caught (up to about 100 km), the more Candy you get."),
+    ]
+    faq_html = "\n".join(f'<details class="qa"><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in faq)
+    title = "Pokémon GO Trade Guide: Stardust Cost Chart, Special, Lucky & Remote Trades"
+    desc = (f"How much Stardust a Pokémon GO trade costs: 100 for a regular trade, 20,000 to 1,000,000 for a Special Trade, "
+            f"as low as {cost('reg_new', 4, disc):,} as Best Friends. Friendship discounts, IV floors after trading, Lucky Trades, "
+            f"Remote Trade rules and {len(evo)} trade evolutions.")
+    ld = [
+        {"@context": "https://schema.org", "@type": "Article", "headline": title, "description": desc,
+         "inLanguage": "en", "dateModified": UPDATED, "mainEntityOfPage": URL_EN},
+        {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Pokémon GO Toolbox", "item": "https://pogokit.com/en/"},
+            {"@type": "ListItem", "position": 2, "name": "Trade guide", "item": URL_EN}]},
+        {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faq]},
+    ]
+    toc = [("cost", "Stardust cost"), ("calc", "Calculator"), ("special", "Special Trades"), ("friend", "Friendship levels"),
+           ("lucky", "Lucky Trades"), ("remote", "Remote Trades"), ("evo", "Trade evolutions"), ("rules", "Trade rules"), ("faq", "FAQ")]
+    toc_html = "".join(f'<a href="#{a}">{e(b)}</a>' for a, b in toc)
+    header = site_header("en", "../", "", {"zh": "../../trade-guide/", "en": "./"})
+    ld_json = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
+    page = f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8866689605007086" crossorigin="anonymous"></script>
+<script src="../../js/analytics.js"></script>
+<script src="../../config.js"></script>
+<script src="../../js/pageview-counter.js" defer></script>
+<link rel="icon" type="image/png" sizes="192x192" href="../../img/masterball.png">
+<title>{e(title)} | Pokémon GO Toolbox</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="{URL_EN}">
+{ALTERNATES}
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Pokémon GO Toolbox">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="{URL_EN}">
+<meta property="og:locale" content="en_US">
+<script type="application/ld+json">{ld_json}</script>
+<style>{L.CSS}{CSS}{CSS_EN}</style>
+<link rel="stylesheet" href="../../css/site-i18n.css">
+</head>
+<body>
+{header}
+
+<main>
+  <nav class="crumb" aria-label="Breadcrumb"><a href="../">Pokémon GO Toolbox</a> › <span>Trade guide</span></nav>
+  <section class="hero">
+    <p class="eyebrow">Trading · Stardust · Friendship</p>
+    <h1><span class="nw">Pokémon GO</span> <span class="nw">Trade Guide</span></h1>
+    <p class="lede">How much Stardust a trade costs, what a Special Trade is, how friendship levels differ and how to get Lucky Pokémon — all on one page.
+    Costs, discounts and rules are checked against game data and official help text; numbers worked out by the community are marked.</p>
+    <ul class="chips"><li>Regular trade <b>100</b> Stardust</li><li>Special Trade <b>1 per day</b></li><li>Best Friend Special Trade <b>−{pct(4)}%</b></li><li>Checked <b>{UPDATED}</b></li></ul>
+  </section>
+
+  <div class="tiles">
+    <div class="tile"><b>100</b><span>Regular Pokémon already in the Pokédex<br>(any friendship level)</span></div>
+    <div class="tile"><b>20,000 → {cost("reg_new", 4, disc):,}</b><span>Pokémon not in the Pokédex<br>(Good Friend → Best Friend)</span></div>
+    <div class="tile"><b>1,000,000 → {best_sp:,}</b><span>Legendary / Shiny not in the Pokédex<br>(Good Friend → Best Friend)</span></div>
+    <div class="tile"><b>12/12/12</b><span>IV floor of a Lucky Trade<br>(community data)</span></div>
+  </div>
+
+  <nav class="toc" aria-label="On this page">{toc_html}</nav>
+
+  <section class="card" id="cost">
+    <h2><span class="ic">✨</span>Stardust cost chart</h2>
+    <p>Both Trainers pay Stardust to trade. The cost depends on two things: <b>whether it’s a Special Trade</b> and <b>your friendship level</b>. Friendship only makes Special Trades cheaper — a regular Pokémon already in the Pokédex always costs 100.</p>
+    {cost_table}
+    <p class="note">“Legendary / Shiny” means Special Trade Pokémon such as Legendary and Shiny Pokémon (see the definition below). “In / not in Pokédex” refers to the Pokédex of <b>the Trainer receiving the Pokémon</b>.
+    Trade costs may be discounted further during events (for example half or a quarter) — check the event announcement.</p>
+  </section>
+
+  <section class="card" id="calc">
+    <h2><span class="ic">🧮</span>Cost calculator</h2>
+    <div class="calc">
+      <label>Friendship level<select id="cLv">{calc_opts}</select></label>
+      <label>Pokémon to trade<select id="cKind"><option value="reg">Regular Pokémon</option><option value="sp">Legendary, Shiny or other Special Trade Pokémon</option></select></label>
+      <label>In the receiver’s Pokédex?<select id="cDex"><option value="in">Already registered</option><option value="new">Not yet</option></select></label>
+    </div>
+    <p class="out" id="cOut" aria-live="polite"></p>
+  </section>
+
+  <section class="card" id="special">
+    <h2><span class="ic">⭐</span>What is a Special Trade</h2>
+    <p>The in-game help lists these as Special Trades:</p>
+    <ul class="pills"><li>Legendary Pokémon</li><li>Mythical Pokémon</li><li>Ultra Beasts</li><li>Purified Pokémon</li><li>Shiny Pokémon</li><li>Pokémon not in your Pokédex</li></ul>
+    <ul class="dots">
+      <li>You can make <b>only 1 Special Trade per day</b> (except during some events).</li>
+      <li>You need to be at least <b>Good Friends</b> to make a Special Trade.</li>
+      <li>Most Mythical Pokémon can’t be traded at all; for the exceptions, see <a href="../tradable/">Pokémon that can’t be traded</a>.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="friend">
+    <h2><span class="ic">🤝</span>Friendship levels</h2>
+    <p>Interacting with a friend each day (sending Gifts, trading, battling together and so on) earns at most 1 friendship point per friend per day, so the days below are the fastest possible if you <b>interact every day</b>.</p>
+    {friend_table}
+    <p class="note">* The IV floor after a trade is not an official number — it’s community data collected from many trades (the minimum for each IV). The floor for Forever Friends has not been published.
+    The attack bonus applies when you battle raids and Gyms together with that friend.</p>
+  </section>
+
+  <section class="card" id="lucky">
+    <h2><span class="ic">🍀</span>Lucky Trades</h2>
+    <ul class="dots">
+      <li><b>Lucky Friends</b>: after you become Best Friends, keep interacting every day and you may become Lucky Friends. <b>Both Pokémon in your next trade are guaranteed to become Lucky Pokémon</b>; once the trade is done, you’re no longer Lucky Friends.</li>
+      <li><b>Lucky Trinket</b>: with a friend at {e(trinket)} or higher, you can use this item to become Lucky Friends right away.</li>
+      <li><b>Cheaper power-ups</b>: powering up a Lucky Pokémon costs {lucky_disc}% less Stardust.</li>
+      <li><b>Better IVs</b>: after a Lucky Trade, each IV is at least 12 (community data).</li>
+      <li>A regular trade can also turn out Lucky. The community widely reports that <b>Pokémon caught longer ago have a higher chance</b>; the exact odds have not been published.</li>
+    </ul>
+  </section>
+
+  <section class="card" id="remote">
+    <h2><span class="ic">🌏</span>Remote Trades (Forever Friends)</h2>
+    <p>Since December 2025 there is a new friendship level above Best Friends: Forever Friends. Once you reach it, you get <b>Remote Trades</b>, so you can trade without being nearby.</p>
+    <ul class="dots">
+      <li>You can have only 1 Remote Trade available with each Forever Friend at a time; the game data allows at most {rts.get("maxRemoteTradesPerDay", 1)} Remote Trade(s) per day.</li>
+      <li>Each Trainer first picks up to 3 of the Pokémon the other has marked with the Remote Trade tag, then each chooses 1 to send.</li>
+      <li><b>Remote Trades don’t count as Special Trades</b>. If you’re Lucky Friends, a Remote Trade is a Lucky Trade too.</li>
+      <li>Pokémon that can’t be in a Remote Trade: Pokémon caught in the last 30 days, previously traded Pokémon, Shadow Pokémon, Mythical Pokémon, Pokémon defending Gyms or Power Spots, your current buddy, actively Mega-Evolved Pokémon, Fused Pokémon, Crowned Sword Zacian and Crowned Shield Zamazenta, and Pokémon placed at Pokémon Playgrounds.</li>
+    </ul>
+    <p class="note">Rules summarized from the <a href="{NEWS_REMOTE_EN}" target="_blank" rel="noopener">official announcement</a>.</p>
+  </section>
+
+  <section class="card" id="evo">
+    <h2><span class="ic">🔁</span>Trade evolution: evolve for free after trading</h2>
+    <p>These Pokémon normally need a lot of Candy to evolve, but <b>if you got them in a trade</b> they evolve for 0 Candy (from game data).</p>
+    <ul class="evos">{evo_html}</ul>
+  </section>
+
+  <section class="card" id="rules">
+    <h2><span class="ic">📋</span>Basic trade rules</h2>
+    <ul class="dots">
+      <li>You need to be <b>Trainer level 10</b> or higher, and both Trainers need to be friends in the game.</li>
+      <li>For a regular trade, you need to be within <b>100 meters</b> of each other (except Remote Trades).</li>
+      <li>After a trade, the Pokémon’s <b>IVs are rerolled</b>; if the other Trainer’s level is lower, its CP and HP are lowered.</li>
+      <li><b>Pokémon you received in a trade can’t be traded again</b>.</li>
+      <li>You get Candy from trading — the <b>farther apart the two Pokémon were caught (up to about 100 km), the more Candy</b>.</li>
+      <li>A Pokémon that has Mega Evolved or Primal Reverted has its Mega Level (Primal Level) reset when traded; a former buddy also has its buddy level reset.</li>
+      <li>Trading with a friend often also raises your friendship level.</li>
+    </ul>
+  </section>
+
+  <section class="faq" id="faq">
+    <h2>Trading FAQ</h2>
+{faq_html}
+  </section>
+
+  <p class="src">Sources: discounts, friendship levels, the Lucky Pokémon power-up discount and trade evolutions are from Pokémon GO game data (GAME_MASTER); trade rules are from the in-game help text;
+  Remote Trades are from the <a href="{NEWS_REMOTE_EN}" target="_blank" rel="noopener">official announcement</a>; the base costs (100 / 20,000 / 1,000,000) and IV floors are community data. Last checked: {UPDATED}.</p>
+
+  <section class="next">
+    <div><h2>Ready to trade?</h2><p>Use the Trade List Generator to put your “Looking For” and “For Trade” Pokémon in one image and send it to friends or your group.</p></div>
+    <a class="bigcta" href="../../trade-list/?lang=en">Make a trade list →</a>
+  </section>
+  <p class="rel">Related: <a href="../tradable/">Pokémon that can’t be traded</a> · <a href="../backgrounds/">Background list</a> · <a href="../cp/">100% IV CP</a></p>
+</main>
+
+<footer class="foot">
+  <p>Pokémon GO Toolbox is an unofficial fan-made tool and is not affiliated with Pokémon GO or Niantic. Pokémon and its trademarks are &copy;1995-2026 Nintendo, Creatures, GAME FREAK.</p>
+  <p><a href="../">Pokémon GO Toolbox</a> · <a href="../../about/" hreflang="zh-Hant">About</a> · <a href="../../privacy/#en">Privacy</a> · <a href="../../disclaimer/" hreflang="zh-Hant">Disclaimer</a> · <a href="https://ko-fi.com/pogokit" target="_blank" rel="noopener">☕ Support on Ko-fi</a> · <a href="../../trade-guide/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></p>
+</footer>
+
+<script>var COST={calc_data};{JS_EN}</script>
+<script src="../../js/ads.js" defer></script>
+</body>
+</html>
+'''
+    os.makedirs(os.path.dirname(OUT_EN), exist_ok=True)
+    with open(OUT_EN, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(page)
+    print(f"已寫出 en/trade-guide/index.html（{os.path.getsize(OUT_EN):,} bytes）")
 
 
 JS = r"""
@@ -339,6 +596,19 @@ JS = r"""
 lv.value='4';function go(){var key=(k.value==='reg'?'reg_':'sp_')+(d.value==='in'?'in':'new'),n=COST[lv.value][key];
 o.innerHTML='每人需要 <b>'+n.toLocaleString('en-US')+'</b> 星星沙子'+(key==='reg_in'?'（一般交換）':'（特殊交換，一天 1 次）');}
 [lv,k,d].forEach(function(x){x.addEventListener('change',function(){go();if(window.track)track('trade_calc',{lv:lv.value,kind:k.value,dex:d.value});});});go();})();
+"""
+
+JS_EN = r"""
+(function(){var lv=document.getElementById('cLv'),k=document.getElementById('cKind'),d=document.getElementById('cDex'),o=document.getElementById('cOut');
+lv.value='4';function go(){var key=(k.value==='reg'?'reg_':'sp_')+(d.value==='in'?'in':'new'),n=COST[lv.value][key];
+o.innerHTML='Each Trainer needs <b>'+n.toLocaleString('en-US')+'</b> Stardust'+(key==='reg_in'?' (regular trade)':' (Special Trade, 1 per day)');}
+[lv,k,d].forEach(function(x){x.addEventListener('change',function(){go();if(window.track)track('trade_calc',{lv:lv.value,kind:k.value,dex:d.value,lang:'en'});});});go();})();
+"""
+
+# 英文版用 /en/ 共用表頭（css/site-i18n.css 的 .xh，手機上會換成兩行、高度不固定），
+# 目錄列不黏在表頭下方，免得被表頭蓋住
+CSS_EN = r"""
+.toc{position:static}
 """
 
 CSS = r"""

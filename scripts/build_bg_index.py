@@ -80,11 +80,47 @@ def parse_date(bg):
     return tuple(int(x) if x else 0 for x in m.groups())
 
 
-def date_label(d):
+MONTH_EN = ["", "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def date_label(d, lang="zh"):
     if not d:
         return ""
     y, mo, da = d
+    if lang == "en":
+        return (f"{MONTH_EN[mo]} {da}, {y}" if da else f"{MONTH_EN[mo]} {y}") if mo else str(y)
     return f"{y} 年" + (f" {mo} 月" if mo else "") + (f" {da} 日" if da else "")
+
+
+# ---- 英文版（/en/backgrounds/）用的名稱 ----
+_EN_NAMES = None
+
+
+def en_name(dex, fallback):
+    """寶可夢的官方英文名（trade-list/data/names/en.json，交易清單英文介面用的同一份）。"""
+    global _EN_NAMES
+    if _EN_NAMES is None:
+        with open(os.path.join(TL, "data", "names", "en.json"), encoding="utf-8") as f:
+            _EN_NAMES = json.load(f)
+    n = _EN_NAMES.get(str(dex))
+    return n if n and n != "--" else fallback
+
+
+# 地區型態用遊戲官方英文（pogo_assets Texts：alola_pokedex_header 等）；其他造型沒有官方名稱，用代碼整理成標籤
+REGION_EN = {"ALOLA": "Alolan Form", "ALOLAN": "Alolan Form", "GALARIAN": "Galarian Form",
+             "HISUIAN": "Hisuian Form", "PALDEA": "Paldean Form"}
+ACRONYM = {"PXP", "WCS", "GO", "TCG", "NPB", "MLB", "PVP", "GBL", "UK", "US", "NYC", "VS"}
+
+
+def variant_label_en(p):
+    for key in (p.get("costume"), p.get("form")):
+        if not key:
+            continue
+        if key in REGION_EN:
+            return REGION_EN[key]
+        k = re.sub(r"_NOEVOLVE$", "", key)
+        return " ".join(w if (w in ACRONYM or w.isdigit()) else w.capitalize() for w in k.split("_") if w)
+    return ""
 
 
 def zh_name(bg):
@@ -186,26 +222,40 @@ def big(url):
     return (t, 128, 128) if t else (None, 0, 0)
 
 
-def mon_img(src, w, h, alt, cls=""):
+def mon_img(src, w, h, alt, cls="", prefix=ASSET_PREFIX):
     c = f' class="{cls}"' if cls else ""
-    return (f'<img{c} src="{e(ASSET_PREFIX + src)}" alt="{e(alt)}" width="{w}" height="{h}" loading="lazy" decoding="async">'
+    return (f'<img{c} src="{e(prefix + src)}" alt="{e(alt)}" width="{w}" height="{h}" loading="lazy" decoding="async">'
             if src else "")
 
 
-def scene(bg, title, sizes):
+def scene(bg, title, sizes, prefix=ASSET_PREFIX, alt_fmt="{}背卡"):
     """背卡圖（舞台背景）：卡片用 220/384 兩種縮圖讓瀏覽器挑。"""
     a, b = bg_img(bg, "bgthumb"), bg_img(bg)
     if not b:
         return ""
-    srcset = f' srcset="{e(ASSET_PREFIX + a)} 220w, {e(ASSET_PREFIX + b)} 384w" sizes="{sizes}"' if a and a != b else ""
-    return (f'<img class="scene" src="{e(ASSET_PREFIX + b)}"{srcset} alt="{e(title)}背卡" '
+    srcset = f' srcset="{e(prefix + a)} 220w, {e(prefix + b)} 384w" sizes="{sizes}"' if a and a != b else ""
+    return (f'<img class="scene" src="{e(prefix + b)}"{srcset} alt="{e(alt_fmt.format(title))}" '
             f'width="384" height="384" loading="lazy" decoding="async">')
 
 
-def card_html(bg, mons, labels, alias):
+# 卡片上的文字：中文版與英文版（/en/backgrounds/）。英文用遊戲官方用語（Location／Special Background、Shiny、Dynamax…）
+CARD_TXT = {
+    "zh": dict(shiny="✨ 異色", none="尚無異色", dmax="極巨化", gmax="超極巨化", shadow="暗影",
+               special="特殊背卡", location="地區背卡", sep="、",
+               n_mon="{n} 隻寶可夢", n_ns="{n} 隻尚無異色", all="全部 {n} 隻", alt="{}背卡"),
+    "en": dict(shiny="✨ Shiny", none="No shiny yet", dmax="Dynamax", gmax="Gigantamax", shadow="Shadow",
+               special="Special", location="Location", sep=", ",
+               n_mon="{n} Pokémon", n_ns="{n} no shiny yet", all="All {n} Pokémon", alt="{} background"),
+}
+
+
+def card_html(bg, mons, labels, alias, lang="zh"):
     """一張背卡＝一個小舞台：背卡插畫當背景，寶可夢站在前面（像遊戲裡的寶可夢卡）。
-    完整名單收在 <details>（初始 HTML 就有，搜尋引擎讀得到；有 JS 時點卡片改開對話框）。"""
-    rows, cast, names = [], [], []
+    完整名單收在 <details>（初始 HTML 就有，搜尋引擎讀得到；有 JS 時點卡片改開對話框）。
+    lang="en" 時卡名、寶可夢名、標籤都換成英文（搜尋字串另外保留中文名，中文也搜得到）。"""
+    T = CARD_TXT[lang]
+    pre = ASSET_PREFIX if lang == "zh" else "../" + ASSET_PREFIX
+    rows, cast, names, zh_names = [], [], [], []
     shiny_n = 0
     for p in bg["pokemon"]:
         zh, url = sprite(mons, p)
@@ -213,37 +263,46 @@ def card_html(bg, mons, labels, alias):
             continue
         # 同一張卡上可能有同一隻的多個造型（皮卡丘 PXP_2026 / WCS_2026），
         # 不標出來的話會變成兩筆看起來一模一樣的東西
-        vlab = variant_label(labels, p)
-        disp = f"{zh}（{vlab}）" if vlab else zh
+        if lang == "zh":
+            vlab = variant_label(labels, p)
+            disp = f"{zh}（{vlab}）" if vlab else zh
+        else:
+            vlab = variant_label_en(p)
+            nm = en_name(p["dex"], zh)
+            disp = f"{nm} ({vlab})" if vlab else nm
+            zh_names.append(zh)
         names.append(disp)
         # 名單裡每隻都標異色狀態：只標例外（尚無異色）的話，全部有異色的卡
         # 看起來跟沒資料一樣，使用者反映看不出哪些有異色。其他特殊型態照標
         tags = []
         if p.get("shiny"):
             shiny_n += 1
-            tags.append('<span class="tag tag-shiny">✨ 異色</span>')
+            tags.append(f'<span class="tag tag-shiny">{T["shiny"]}</span>')
         else:
-            tags.append('<span class="tag tag-none">尚無異色</span>')
+            tags.append(f'<span class="tag tag-none">{T["none"]}</span>')
         if p.get("dynamax"):
-            tags.append('<span class="tag">極巨化</span>')
+            tags.append(f'<span class="tag">{T["dmax"]}</span>')
         if p.get("gmax"):
-            tags.append('<span class="tag">超極巨化</span>')
+            tags.append(f'<span class="tag">{T["gmax"]}</span>')
         if p.get("shadow"):
-            tags.append('<span class="tag">暗影</span>')
+            tags.append(f'<span class="tag">{T["shadow"]}</span>')
         src, w, h = big(url) if url else (None, 0, 0)
         key = f'{p["dex"]}|{p.get("form") or ""}|{p.get("costume") or ""}|{url or ""}'
         rows.append(f'<li data-k="{e(key)}" data-d="{p["dex"]}" data-s="{1 if p.get("shiny") else 0}">'
-                    f'{mon_img(src, w, h, disp) or "<span class=noimg>—</span>"}'
+                    f'{mon_img(src, w, h, disp, prefix=pre) or "<span class=noimg>—</span>"}'
                     f'<span class="mon-name">{e(disp)}</span>'
                     f'<span class="tags">{"".join(tags)}</span></li>')
         if len(cast) < CAST and src:
-            cast.append(mon_img(src, w, h, ""))
+            cast.append(mon_img(src, w, h, "", prefix=pre))
 
     n = len(rows)
-    kind = "特殊背卡" if bg["type"] == "special" else "地區背卡"
+    kind = T["special"] if bg["type"] == "special" else T["location"]
     en = display_name(bg)
-    title = zh_name(bg) or en
-    sub = en if zh_name(bg) and zh_name(bg) != en else ""
+    if lang == "zh":
+        title = zh_name(bg) or en
+        sub = en if zh_name(bg) and zh_name(bg) != en else ""
+    else:
+        title, sub = en, ""
     d = parse_date(bg)
     noshiny = n - shiny_n
     c = min(len(cast), CAST)
@@ -253,15 +312,17 @@ def card_html(bg, mons, labels, alias):
     # 搜尋比對：中英文卡名、來源原名（aka）、檔名、年份、別名（國家／城市／舊名）、寶可夢名
     # —— 跟交換清單的 hitBg() 同一組欄位，兩邊搜同一個字結果要一致
     hay = " ".join([title, sub, kind, str(d[0]) if d else "", alias.get(bg["image_name"], ""),
-                    bg.get("aka", ""), bg["image_name"]] + names)
-    dl = date_label(d)
+                    bg.get("aka", ""), bg["image_name"]] + names
+                   + ([zh_name(bg)] + zh_names if lang == "en" else []))
+    dl = date_label(d, lang)
+    sub_html = f'<p class="en" lang="en">{e(sub)}</p>' if sub else ''
     return f'''      <article class="bgcard" data-kind="{bg['type']}" data-noshiny="{1 if noshiny else 0}" data-q="{e(hay.lower())}"{f' data-date="{e(dl)}"' if dl else ''}>
-        <div class="stage">{scene(bg, title, "(max-width: 600px) 48vw, 280px")}<div class="cast c{c}" aria-hidden="true">{"".join(cast)}</div><span class="kind kind-{bg['type']}">{kind}</span>{plus}</div>
+        <div class="stage">{scene(bg, title, "(max-width: 600px) 48vw, 280px", pre, T["alt"])}<div class="cast c{c}" aria-hidden="true">{"".join(cast)}</div><span class="kind kind-{bg['type']}">{kind}</span>{plus}</div>
         <div class="bgbody" data-kind-label="{kind}">
-          <h3>{e(title)}</h3>{f'<p class="en" lang="en">{e(sub)}</p>' if sub else ''}
-          <p class="meta">{f'<span class="dt">{e(dl)}</span>' if dl else ''}<span>{n} 隻寶可夢</span>{f'<span class="ns">{noshiny} 隻尚無異色</span>' if noshiny else ''}</p>
-          <p class="who">{e("、".join(names))}</p>
-          <details class="more"><summary>全部 {n} 隻</summary><ul class="mons">{"".join(rows)}</ul></details>
+          <h3>{e(title)}</h3>{sub_html}
+          <p class="meta">{f'<span class="dt">{e(dl)}</span>' if dl else ''}<span>{T["n_mon"].format(n=n)}</span>{f'<span class="ns">{T["n_ns"].format(n=noshiny)}</span>' if noshiny else ''}</p>
+          <p class="who">{e(T["sep"].join(names))}</p>
+          <details class="more"><summary>{T["all"].format(n=n)}</summary><ul class="mons">{"".join(rows)}</ul></details>
         </div>
       </article>'''
 
@@ -334,10 +395,18 @@ def arrange(bgs, order):
     return out
 
 
-def group_html(g, mons, labels, alias, titled):
+def group_label_en(gid):
+    return "Other backgrounds" if gid == "y-other" else gid[1:]
+
+
+def group_html(g, mons, labels, alias, titled, lang="zh"):
     gid, label, items = g
-    head = (f'<h2 class="yh">{e(label)}<span>{len(items)} 張</span></h2>' if titled else "")
-    body = "\n".join(card_html(b, mons, labels, alias) for b in items)
+    if lang == "en":
+        label, unit = group_label_en(gid), f"{len(items)} backgrounds"
+    else:
+        unit = f"{len(items)} 張"
+    head = (f'<h2 class="yh">{e(label)}<span>{unit}</span></h2>' if titled else "")
+    body = "\n".join(card_html(b, mons, labels, alias, lang) for b in items)
     return f'''      <section class="ygroup" id="{gid}">{head}
         <div class="ygrid">
 {body}
@@ -410,6 +479,7 @@ def build():
 <title>Pokémon GO 活動背卡一覽 — {len(bgs)} 張背卡與異色對照｜Pokémon Go 工具箱</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="https://pogokit.com/backgrounds/">
+{ALTERNATES}
 <meta name="robots" content="index,follow">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Pokémon GO 活動背卡一覽 — {len(bgs)} 張背卡與異色對照">
@@ -532,7 +602,216 @@ def build():
     if miss:
         print(f"  ⚠ 有 {miss} 個寶可夢找不到圖示（會顯示成 —）")
     print("  ⚠ 別忘了補 PROSE_TOP / PROSE_NOTES 裡標「請補上」的段落 —— 那才是這頁的價值")
+    build_en(groups, bgs, mons, labels, alias, n_loc, n_spe, n_combo, n_mon, pick)
     sync_home_count(len(bgs))
+
+
+ALTERNATES = ('<link rel="alternate" hreflang="zh-Hant" href="https://pogokit.com/backgrounds/">\n'
+              '<link rel="alternate" hreflang="en" href="https://pogokit.com/en/backgrounds/">\n'
+              '<link rel="alternate" hreflang="x-default" href="https://pogokit.com/en/backgrounds/">')
+
+# 英文版的說明文字：照中文版 PROSE_* 改寫，不加中文版沒有的說法（中文的「背卡」俗稱那句不翻）
+PROSE_LEDE_EN = """
+      <p class="lede">Pokémon caught at certain events or in certain places in Pokémon GO come with a special card background.
+      The background stays with that Pokémon, even after a trade —
+      so for collectors, the same Pokémon with a different background is a completely different thing.</p>
+"""
+
+PROSE_TOP_EN = """
+      <p class="intro">This page lists the <strong>{total} backgrounds</strong> known so far ({loc} Location Backgrounds and {spe} Special Backgrounds),
+      which Pokémon can appear with each one, and which of them can be shiny.
+      The data is the same as the <a href="../../trade-list/?lang=en">Trade List Generator</a>’s,
+      so any combination you see here can go straight into a trade list image.</p>
+
+"""
+
+PROSE_NOTES_EN = """
+      <h3>How this list was put together</h3>
+
+      <p>There is no official complete list of backgrounds. This data was compiled from community wikis and then checked card by card by hand.
+      Along the way, a few kinds of problems in the source data were fixed, which is why this list differs from a straight copy:</p>
+
+      <ul class="notes">
+        <li><strong>Missing evolutions.</strong> Source data often lists only the first stage. But shiny status and backgrounds are kept when a Pokémon evolves,
+            so if a first stage can have a shiny background, its evolutions should be listed too. These were added back along the evolution chain.</li>
+        <li><strong>Duplicate backgrounds.</strong> The data comes from two sources, so the same background could appear twice under different names.
+            These were found by comparing images and merged.</li>
+        <li><strong>Wrong shiny images for costumed Pokémon.</strong> Some costumed Pokémon used the regular version’s image for their shiny.
+            These were replaced with the correct images one by one.</li>
+        <li><strong>Pokémon that can’t be traded.</strong> These are filtered out using the tradable flag in the game data —
+            listing Pokémon you can’t get in a trade would only waste your time.</li>
+      </ul>
+
+      <p class="caveat">Even so, this list may still have gaps or mistakes — new backgrounds keep arriving with events,
+      and the data for some older events was incomplete to begin with. If you spot a problem, please let us know.</p>
+
+"""
+
+
+def build_en(groups, bgs, mons, labels, alias, n_loc, n_spe, n_combo, n_mon, pick):
+    """英文版 /en/backgrounds/：同一份背卡資料與排列，卡名用來源的英文名、寶可夢用官方英文名。
+    互動共用 backgrounds/filter.js（依 <html lang> 換介面文字）。表頭沿用中文版的 .topbar 版型
+    （篩選列黏在固定高度的表頭下方），廣告載入與中文版相同（head 的 adsbygoogle + 頁尾 ads.js）。"""
+    pre = "../" + ASSET_PREFIX
+    cards = "\n".join(group_html(g, mons, labels, alias, len(groups) > 1, "en") for g in groups)
+    year_nav = ("".join(f'<a href="#{gid}">{e(group_label_en(gid))}</a>' for gid, _, _ in groups)
+                if len(groups) > 1 else "")
+    fan = []
+    for i, b in enumerate(pick):
+        ims = []
+        for p in b["pokemon"]:
+            zh, url = sprite(mons, p)
+            src, w, h = big(url) if url else (None, 0, 0)
+            if src and len(ims) < (3 if i == 0 else 1):
+                ims.append(f'<img src="{e(pre + src)}" alt="" width="{w}" height="{h}" decoding="async">')
+        fan.append(f'<div class="fan f{i}"><img class="scene" src="{e(pre + bg_img(b))}" alt="" width="384" height="384" decoding="async">'
+                   f'<div class="cast c{len(ims)}">{"".join(ims)}</div><span class="fan-t">{e(display_name(b))}</span></div>')
+    showcase = "".join(reversed(fan))
+    desc = (f"Every Pokémon GO background in one list: {len(bgs)} backgrounds ({n_loc} Location, {n_spe} Special), "
+            f"which Pokémon appear with each one, which can be shiny — and turn them into a trade list.")
+    title = f"Pokémon GO Backgrounds List — All {len(bgs)} Location & Special Backgrounds with Shiny Info"
+    ld = json.dumps({
+        "@context": "https://schema.org", "@type": "Article",
+        "headline": "Pokémon GO backgrounds list", "description": desc, "inLanguage": "en",
+        "mainEntityOfPage": "https://pogokit.com/en/backgrounds/",
+    }, ensure_ascii=False).replace("</", "<\\/")
+    years_html = (f'''
+        <nav class="years" id="years" aria-label="Jump to year">{year_nav}</nav>''' if year_nav else "")
+    page = f'''<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8866689605007086" crossorigin="anonymous"></script>
+<script src="../../js/zh-search.js"></script>
+<script src="../../js/analytics.js"></script>
+<script src="../../config.js"></script>
+<script src="../../js/pageview-counter.js" defer></script>
+<link rel="icon" type="image/png" sizes="192x192" href="../../img/masterball.png">
+<title>{e(title)} | Pokémon GO Toolbox</title>
+<meta name="description" content="{e(desc)}">
+<link rel="canonical" href="https://pogokit.com/en/backgrounds/">
+{ALTERNATES}
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Pokémon GO Toolbox">
+<meta property="og:title" content="{e(title)}">
+<meta property="og:description" content="{e(desc)}">
+<meta property="og:url" content="https://pogokit.com/en/backgrounds/">
+<meta property="og:locale" content="en_US">
+<script type="application/ld+json">{ld}</script>
+<link rel="stylesheet" href="../../backgrounds/style.css">
+<script>document.documentElement.classList.add("js");try{{var s=localStorage.getItem("bgSize");if(/^(l|s|list)$/.test(s))document.documentElement.setAttribute("data-bgsize",s)}}catch(e){{}}</script>
+</head>
+<body>
+<header class="topbar">
+  <a class="home" href="../"><span class="logo" aria-hidden="true">🧰</span><span>Pokémon GO Toolbox</span></a>
+  <nav class="tnav" aria-label="Related tools">
+    <a href="../tradable/">Can’t be traded</a>
+    <a href="../trade-guide/">Trade guide</a>
+    <a href="../../backgrounds/" hreflang="zh-Hant" lang="zh-Hant">中文</a>
+  </nav>
+  <a class="cta" href="../../trade-list/?lang=en">Make a trade list</a>
+</header>
+
+<main>
+  <article class="page">
+    <section class="hero">
+      <div class="hero-text">
+        <p class="eyebrow">Background collection</p>
+        <h1>Pokémon GO Backgrounds List</h1>
+{PROSE_LEDE_EN}
+        <ul class="chips">
+          <li><b>{len(bgs)}</b> backgrounds</li>
+          <li><b>{n_loc}</b> Location</li>
+          <li><b>{n_spe}</b> Special</li>
+          <li><b>{n_combo:,}</b> combinations</li>
+        </ul>
+      </div>
+      <div class="showcase" aria-hidden="true">{showcase}</div>
+    </section>
+
+    <section class="listing" id="all">
+      <div class="controls">
+        <div class="views" role="tablist" aria-label="View">
+          <button class="v on" role="tab" aria-selected="true" data-v="bg">🖼️ Backgrounds <span>{len(bgs)}</span></button>
+          <button class="v" role="tab" aria-selected="false" data-v="mon">⚡ Pokémon <span>{n_mon}</span></button>
+        </div>
+        <label class="search">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="q" type="search" placeholder="Search backgrounds or Pokémon (any language)" autocomplete="off" aria-label="Search backgrounds or Pokémon">
+        </label>
+        <div class="filters" role="group" aria-label="Filter">
+          <button class="f on" data-f="all" aria-pressed="true">All</button>
+          <button class="f" data-f="special" aria-pressed="false">Special</button>
+          <button class="f" data-f="location" aria-pressed="false">Location</button>
+          <button class="f" data-f="noshiny" aria-pressed="false">No shiny</button>
+        </div>{years_html}
+      </div>
+      <div class="bar">
+        <p class="count" id="count" aria-live="polite"></p>
+        <div class="sizes" role="group" aria-label="Display size">
+          <button class="sz" type="button" data-s="l" aria-pressed="false" title="Large"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="3"/></svg><span>Large</span></button>
+          <button class="sz on" type="button" data-s="m" aria-pressed="true" title="Medium"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="7" height="7" rx="2"/><rect x="11" y="2" width="7" height="7" rx="2"/><rect x="2" y="11" width="7" height="7" rx="2"/><rect x="11" y="11" width="7" height="7" rx="2"/></svg><span>Medium</span></button>
+          <button class="sz" type="button" data-s="s" aria-pressed="false" title="Small"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="4" height="4" rx="1"/><rect x="8" y="2" width="4" height="4" rx="1"/><rect x="14" y="2" width="4" height="4" rx="1"/><rect x="2" y="8" width="4" height="4" rx="1"/><rect x="8" y="8" width="4" height="4" rx="1"/><rect x="14" y="8" width="4" height="4" rx="1"/><rect x="2" y="14" width="4" height="4" rx="1"/><rect x="8" y="14" width="4" height="4" rx="1"/><rect x="14" y="14" width="4" height="4" rx="1"/></svg><span>Small</span></button>
+          <button class="sz" type="button" data-s="list" aria-pressed="false" title="List"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="4" height="4" rx="1"/><rect x="8" y="4" width="10" height="2" rx="1"/><rect x="2" y="9" width="4" height="4" rx="1"/><rect x="8" y="10" width="10" height="2" rx="1"/><rect x="2" y="15" width="4" height="3" rx="1"/><rect x="8" y="15.5" width="10" height="2" rx="1"/></svg><span>List</span></button>
+        </div>
+      </div>
+      <div class="grid" id="grid">
+{cards}
+      </div>
+      <div class="mgrid" id="mgrid" hidden></div>
+      <p class="empty" id="empty" hidden>No results. Try another keyword or a shorter Pokémon name.</p>
+    </section>
+
+    <section class="notes-sec">
+      <h2>About this background list</h2>
+{PROSE_TOP_EN.format(total=len(bgs), loc=n_loc, spe=n_spe)}
+{PROSE_NOTES_EN}
+    </section>
+
+    <section class="next">
+      <div>
+        <h2>Turn the backgrounds you want into a trade list</h2>
+        <p>Once you find combinations you want, pick them in the <a href="../../trade-list/?lang=en">Trade List Generator</a>,
+        split them into “Looking For” and “For Trade”, and export one image to send —
+        no need to type them out one by one, and nothing gets misread.
+        Before you trade, check <a href="../tradable/">which Pokémon can’t be traded</a> and the <a href="../trade-guide/">Stardust costs</a>.</p>
+      </div>
+      <p><a class="bigcta" href="../../trade-list/?lang=en">Start a trade list →</a></p>
+    </section>
+  </article>
+</main>
+
+<dialog class="sheet" id="sheet" aria-labelledby="sheet-title">
+  <div class="sheet-stage" id="sheet-stage"></div>
+  <button class="sheet-x" type="button" aria-label="Close">✕</button>
+  <div class="sheet-body" tabindex="-1">
+    <p class="sheet-kind" id="sheet-kind"></p>
+    <h3 id="sheet-title"></h3>
+    <p class="sheet-meta" id="sheet-meta"></p>
+    <div id="sheet-list"></div>
+  </div>
+  <div class="sheet-foot"><a class="bigcta" href="../../trade-list/?lang=en">Make a trade list →</a></div>
+</dialog>
+
+<footer class="foot">
+  <p>Compiled from community wikis and checked by hand. This is not official data and may contain errors or be out of date.</p>
+  <p>Pokémon GO Toolbox is an unofficial fan-made tool and is not affiliated with Pokémon GO or Niantic.
+     Pokémon and its trademarks are &copy;1995-2026 Nintendo, Creatures, GAME FREAK.</p>
+  <p><a href="../">Pokémon GO Toolbox</a> · <a href="../../about/" hreflang="zh-Hant">About</a> · <a href="../../privacy/#en">Privacy</a> · <a href="../../disclaimer/" hreflang="zh-Hant">Disclaimer</a> · <a href="https://ko-fi.com/pogokit" target="_blank" rel="noopener">☕ Support on Ko-fi</a> · <a href="../../backgrounds/" hreflang="zh-Hant" lang="zh-Hant">繁體中文</a></p>
+</footer>
+
+<script src="../../backgrounds/filter.js" defer></script>
+<script src="../../js/ads.js" defer></script>
+</body>
+</html>
+'''
+    out = os.path.join(HERE, "en", "backgrounds", "index.html")
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8", newline="\n") as f:
+        f.write(page)
+    print(f"已寫出 en/backgrounds/index.html（{os.path.getsize(out):,} bytes）")
 
 
 # 首頁（index.html）的背卡卡片和介紹段落也寫了背卡張數，用 <span data-bg-count> 標記。

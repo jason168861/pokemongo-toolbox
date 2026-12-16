@@ -62,7 +62,11 @@ export function initializeRaidsApp() {
                     const weatherHtml = boss.boostedWeather.map(weather =>
                         `<img src="${weather.image}" alt="${weather.name}" class="weather-icon">`
                     ).join('');
-                    
+
+                    // cpUrl 由 scripts/raid_cp_pages.py 寫入（相對網站根目錄）：有靜態頁連 /cp/<slug>/，沒有就連 CP 查詢
+                    const cpHref = boss.cpUrl ? new URL('../' + boss.cpUrl, import.meta.url).href : '';
+                    const cpLinkHtml = cpHref ? `<a class="raid-cp-link" href="${cpHref}">IV100 CP 表 →</a>` : '';
+
                     // 組合完整的卡片 HTML
                     card.innerHTML = `
                         <div class="raid-card-header">
@@ -91,8 +95,13 @@ export function initializeRaidsApp() {
                                 <strong>天氣加成:</strong>
                                 <div class="weather-icons-wrapper">${weatherHtml}</div>
                             </div>
+                            ${cpLinkHtml}
                         </div>
                     `;
+                    const cpLink = card.querySelector('.raid-cp-link');
+                    if (cpLink) cpLink.addEventListener('click', () => {
+                        if (window.track) window.track('raid_cp_click', { boss: boss.englishName || '', tier: boss.tier || '' });
+                    });
                     container.appendChild(card);
                 }
             });
