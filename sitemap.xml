@@ -2905,6 +2905,11 @@
     <lastmod>2026-12-16</lastmod>
     <priority>0.6</priority>
   </url>
+  <url>
+    <loc>https://pogokit.com/cp/magneton/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <priority>0.6</priority>
+  </url>
   <!-- CP 多語言頁：由 scripts/build_cp_static_i18n.py 自動產生，勿手改此區塊 -->
   <url>
     <loc>https://pogokit.com/en/cp/garchomp/</loc>
@@ -3288,7 +3293,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/en/cp/gastly/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -4628,7 +4633,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/en/cp/slowbro_galarian/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -5392,8 +5397,13 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://pogokit.com/en/cp/magneton/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://pogokit.com/en/cp/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -5783,7 +5793,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/ja/cp/gastly/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -7123,7 +7133,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/ja/cp/slowbro_galarian/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -7887,8 +7897,13 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://pogokit.com/ja/cp/magneton/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://pogokit.com/ja/cp/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -8278,7 +8293,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/ko/cp/gastly/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -9618,7 +9633,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/ko/cp/slowbro_galarian/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -10382,8 +10397,13 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://pogokit.com/ko/cp/magneton/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://pogokit.com/ko/cp/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -10773,7 +10793,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/fr/cp/gastly/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -12113,7 +12133,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/fr/cp/slowbro_galarian/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -12877,8 +12897,13 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://pogokit.com/fr/cp/magneton/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://pogokit.com/fr/cp/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -13268,7 +13293,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/de/cp/gastly/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -14608,7 +14633,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/de/cp/slowbro_galarian/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -15372,8 +15397,13 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://pogokit.com/de/cp/magneton/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://pogokit.com/de/cp/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -15763,7 +15793,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/es/cp/gastly/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -17103,7 +17133,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/es/cp/slowbro_galarian/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -17867,8 +17897,13 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://pogokit.com/es/cp/magneton/</loc>
+    <lastmod>2026-12-17</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://pogokit.com/es/cp/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-17</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
