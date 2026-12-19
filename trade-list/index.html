@@ -1913,18 +1913,39 @@ function syncLangMeta(lang, isVariant){
   const c=document.getElementById('canonicalLink');
   if(c) c.href = isVariant ? BASEURL+'?lang='+lang : BASEURL;   // 變體自我參照,基底=x-default
 }
-/* 道具卡（目前只有「亮晶晶首飾」）：編號 0，跟寶可夢一樣放在選取網格、加進清單、印在匯出圖上。
-   名稱是官方遊戲文字（holoholo-text 的 item_lucky_friend_applicator_name）；圖跟「常用圖片」那張同一個檔。
-   性別、球種、複製、查價對道具沒有意義，清單卡片上不放那幾顆鈕（makeCard）。 */
-const ITEM_DEX=0, ITEM_URL='assets/sticker/lucky.webp';
-const ITEM_NAMES={zh:'亮晶晶首飾',en:'Lucky Trinket',ja:'キラチャーム',ko:'반짝이 참',fr:'Bibelot Chance',de:'Glücks-Klimbim',es:'Recuerdo Suerte'};
-// 搜尋用：各語言官方名稱，加上常見說法（首飾、打錯的手飾、亮晶晶、亮晶晶好朋友 = Lucky Friend 等）
-// 簡體另外列（「飾」不在 zh-search.js 的繁簡表裡，那張表只收資料檔用到的字）
-const ITEM_TERMS=[...Object.values(ITEM_NAMES),'首飾','手飾','亮晶晶','亮晶晶好朋友','亮晶晶首饰','首饰','手饰','lucky','trinket','lucky friend',
-  'キラフレンド','반짝반짝 프렌드','ami chanceux','Glücksfreund','amistad con suerte'];
-const isItem=c=>!!c&&(c.dex===ITEM_DEX||c.dex==='0');
+/* 道具卡：跟寶可夢一樣放在選取網格、加進清單、印在匯出圖上，依下面的順序排在網格最前面。
+   用不會跟寶可夢撞號的編號（0 與負數）。清單存的是整張卡（含 url），編號一旦用了就不能改，
+   不然存檔／分享連結裡的舊卡會對不到名字。
+   - 0 亮晶晶首飾：名稱是官方遊戲文字（holoholo-text 的 item_lucky_friend_applicator_name）
+   - -1 ~ -4 現金：不是遊戲道具，名稱是站上自訂的；圖是 Google Noto Emoji（CC BY 4.0）
+   圖都跟「常用圖片」同一個檔。性別、球種、複製、查價對道具沒有意義，清單卡片上不放那幾顆鈕（makeCard）。
+   terms 是搜尋用的別名（名稱本身會自動加進去）。簡體另外列：zh-search.js 的繁簡表只收資料檔用到的字。 */
+const MONEY_TERMS=['錢','钱','金錢','金钱','現金','现金','美金','台幣','台币','money','お金','円','돈','argent','Geld','dinero'];
+const ITEMS=[
+  {dex:0, url:'assets/sticker/lucky.webp',
+   names:{zh:'亮晶晶首飾',en:'Lucky Trinket',ja:'キラチャーム',ko:'반짝이 참',fr:'Bibelot Chance',de:'Glücks-Klimbim',es:'Recuerdo Suerte'},
+   // 常見說法：首飾、打錯的手飾、亮晶晶、亮晶晶好朋友 = Lucky Friend 等
+   terms:['首飾','手飾','亮晶晶','亮晶晶好朋友','亮晶晶首饰','首饰','手饰','lucky','trinket','lucky friend',
+          'キラフレンド','반짝반짝 프렌드','ami chanceux','Glücksfreund','amistad con suerte']},
+  {dex:-1, url:'assets/sticker/cash.webp',          // 💵
+   names:{zh:'現金',en:'Cash',ja:'現金',ko:'현금',fr:'Espèces',de:'Bargeld',es:'Efectivo'},
+   terms:[...MONEY_TERMS,'鈔票','钞票','紙鈔','纸钞','bill','banknote']},
+  {dex:-2, url:'assets/sticker/money_bag.webp',     // 💰
+   names:{zh:'錢袋',en:'Money Bag',ja:'お金の袋',ko:'돈주머니',fr:"Sac d'argent",de:'Geldsack',es:'Bolsa de dinero'},
+   terms:[...MONEY_TERMS,'钱袋','錢包','钱包','bag']},
+  {dex:-3, url:'assets/sticker/money_wings.webp',   // 💸
+   names:{zh:'飛走的錢',en:'Money with Wings',ja:'飛んでいくお金',ko:'날아가는 돈',fr:"Argent qui s'envole",de:'Fliegendes Geld',es:'Dinero volando'},
+   terms:[...MONEY_TERMS,'飞走的钱','wings']},
+  {dex:-4, url:'assets/sticker/dollar.webp',        // 💲
+   names:{zh:'錢符號',en:'Dollar Sign',ja:'ドル記号',ko:'달러 기호',fr:'Signe dollar',de:'Dollarzeichen',es:'Signo de dólar'},
+   terms:[...MONEY_TERMS,'钱符号','dollar','ドル','달러','dólar']},
+];
+const ITEM_BY_DEX={}; for(const it of ITEMS) ITEM_BY_DEX[String(it.dex)]=it;   // 編號可能是字串（舊資料），一律用字串查
+const itemOf=dex=>dex==null?null:ITEM_BY_DEX[String(dex)]||null;
+const itemTerms=it=>[...Object.values(it.names),...it.terms];
+const isItem=c=>!!c&&!!itemOf(c.dex);
 function nameOf(dex){
-  if(dex===ITEM_DEX||dex==='0') return ITEM_NAMES[LANG]||ITEM_NAMES.en;
+  const it=itemOf(dex); if(it) return it.names[LANG]||it.names.en;
   return NAMES[dex]||(POKE[dex]&&POKE[dex].zh)||('#'+dex);}
 async function loadNames(lang){ try{const r=await fetch('data/names/'+lang+'.json');if(r.ok)return await r.json();}catch(e){} return {}; }
 /* 寬鬆搜尋:js/zh-search.js 的 searchKey(去空白/標點/重音、全形轉半形、小寫、繁簡)與 searchTokens(空白分詞)。
@@ -1942,9 +1963,9 @@ async function loadAllNames(){
   const maps=await Promise.all(LANGS.map(([c])=>loadNames(c)));
   const idx={};
   for(const m of maps) for(const dex in m){ (idx[dex]=idx[dex]||[]).push(m[dex]); }
-  SUGV.names=[].concat(...Object.values(idx), ITEM_TERMS); SUGCACHE={};
+  SUGV.names=[].concat(...Object.values(idx), ...ITEMS.map(itemTerms)); SUGCACHE={};
   ALLNAMES={}; for(const dex in idx) ALLNAMES[dex]=idx[dex].map(SK).join('|');   // 每個名稱各自正規化(繁簡、空白標點)再串起來
-  ALLNAMES[ITEM_DEX]=ITEM_TERMS.map(SK).join('|');   // 道具卡（亮晶晶首飾）
+  for(const it of ITEMS) ALLNAMES[it.dex]=itemTerms(it).map(SK).join('|');   // 道具卡（亮晶晶首飾、現金）
 }
 /* ===== 別名搜尋 =====
    官方譯名以外,社群大量使用別的叫法:舊譯名(大比鳥→比雕)、造型俗稱(HALLOWEEN_2025→萬聖節)、
@@ -2269,7 +2290,9 @@ async function boot(){
     // 名稱明確給,避免用到舊的 SETS 算編號
     undoableSetsEdit(tr('deleted'), ()=>{ SETS=[newSet(tr('set_default')+' 1')]; switchSet(SETS[0].id); persist(); }); };
   $('#sortBtn').onclick=()=>{ const r=t=>(t.tag==='超極巨化'?3:t.tag==='極巨化'?2:t.tag==='淨化'?1:0)*2+(t.shiny?1:0);
-    for(const k of ['want','have']) LIST[k].sort((a,b)=>(a.dex||0)-(b.dex||0)||r(a)-r(b)); drawLists();renderBase(); };
+    // 道具卡依 ITEMS 的順序排在最前面（編號是負數，直接比會倒過來）
+    const o=t=>{ const it=itemOf(t.dex); return it ? ITEMS.indexOf(it)-ITEMS.length : (+t.dex||0); };
+    for(const k of ['want','have']) LIST[k].sort((a,b)=>o(a)-o(b)||r(a)-r(b)); drawLists();renderBase(); };
   $('#showBall').onchange=()=>{ applyShowBall($('#showBall').checked); };
   $('#canfly').onchange=()=>{ LIST.canfly=$('#canfly').checked; TEXTS=TEXTS.filter(t=>t.id!=='canfly'); renderBase(); persist(); };
   $('#trainerLabel').oninput=()=>{ LIST.trainerLabel=$('#trainerLabel').value; scheduleBase(); persist(); };
@@ -4417,8 +4440,8 @@ async function loadSpecialForms(){
 }
 function buildThumbs(){
   THUMBS=[];BGCOMBOS=[];
-  // 道具卡放最前面：不搜尋時網格第一格就是它；搜「首飾」「亮晶晶」「Lucky Trinket」等也找得到
-  THUMBS.push({url:ITEM_URL,dex:ITEM_DEX,zh:nameOf(ITEM_DEX),shiny:false,gender:null,badge:null,tag:'',cos:false,form:null,costume:null,untr:false,item:true});
+  // 道具卡放最前面：不搜尋時網格前幾格就是它們；搜「首飾」「亮晶晶」「錢」「Lucky Trinket」等也找得到
+  for(const it of ITEMS) THUMBS.push({url:it.url,dex:it.dex,zh:nameOf(it.dex),shiny:false,gender:null,badge:null,tag:'',cos:false,form:null,costume:null,untr:false,item:true});
   for(const p of Object.values(POKE)){
     // form / costume 一併帶進格子:讓選取網格也能用型態代碼與造型別名搜(自由搭配本來就可以)
     for(const v of p.variants) if(!hiddenShiny(v)) THUMBS.push({url:v.url,dex:p.id,zh:nameOf(p.id),shiny:v.shiny,gender:v.gender,badge:null,tag:'',cos:!!(v.form||v.costume),form:v.form||null,costume:v.costume||null,untr:!!v.untradable});
