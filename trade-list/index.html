@@ -291,8 +291,8 @@
   /* 彩蛋:選到烈空坐時天上掉綠毛蟲(見 caterpieRain)。不擋點擊、不推版面,播完就移除 */
   .egg-rain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1000}
   .egg-c,.egg-sh{position:absolute;left:0;top:0;will-change:transform,opacity}
-  .egg-b{width:100%;height:100%;transform-origin:55% 77.5%}   /* 動作圖裡牠的腳在 77.5% 高:壓扁、拉長都以腳為準 */
-  .egg-s{width:100%;height:100%;background:url(assets/fx/caterpie-3d.webp) no-repeat}
+  .egg-b{width:100%;height:100%;transform-origin:51% 77%}   /* 動作圖裡牠的腳在 77% 高:壓扁、拉長都以腳為準 */
+  .egg-s{width:100%;height:100%;background-repeat:no-repeat}   /* 圖(一般 / 異色)由程式指定 */
   .egg-sh{height:10px;border-radius:50%;background:radial-gradient(closest-side,rgba(0,0,0,.45),rgba(0,0,0,0))}
   /* 反過來的彩蛋:選到綠毛蟲時烈空坐衝向螢幕(見 rayquazaCharge) */
   .egg-ray{position:absolute;left:0;top:0;will-change:transform,opacity}
@@ -5086,32 +5086,38 @@ function flushToggleSync(){ clearTimeout(_toggleSyncTimer); _toggleSyncTimer=nul
 /* 彩蛋:選到烈空坐時,從天上掉一陣綠毛蟲(烈空坐 ↔ 綠毛蟲的梗;搜尋那邊見 aliases.json 的「彩蛋」)。
    純裝飾:position:fixed + pointer-events:none,不擋點擊也不推版面,播完就移除。
    系統設定「減少動態效果」時不播;拖曳一次選很多隻或連點時,7 秒內只下一場(落地後會爬 3～4.5 秒)。
-   動作圖 assets/fx/caterpie-3d.webp(110KB,第一次觸發才載):用 pogo_assets「3D Assets」裡綠毛蟲的模型
-   (pm0010_00_Rig.fbx,一般與異色貼圖)以 three.js 算出來的畫面 —— 網站上只有圖,沒有模型檔。
-   產生方式見 .private/tools/caterpie-3d/(本機)。
-     每種顏色 60 格(每列 10 格、佔 6 列;一般色在上、異色在下):
-       0–25、26–51 兩種掉法:一開始歪著、身體扭動掙扎,慢慢轉回來、越來越穩,最後一格正好站正
+   動作圖 assets/fx/caterpie-3d-n.webp(一般)、caterpie-3d-s.webp(異色),各約 210KB,第一次觸發才載;
+   異色那張只在「這一場有異色」(約三場一場)時才載。
+   用 pogo_assets「3D Assets」裡綠毛蟲的模型(pm0010_00_Rig.fbx,一般與異色貼圖)以 three.js 算出來的畫面
+   (每格先用兩倍大拍再縮成 256px,邊緣和貼圖才銳利)—— 網站上只有圖,沒有模型檔。產生方式見 .private/tools/caterpie-3d/(本機)。
+     每張 48 格(每列 8 格、6 列):
+       0–19、20–39 兩種掉法:一開始歪著、身體扭動掙扎,慢慢轉回來、越來越穩,最後一格正好站正
          (旋轉只用側翻和轉身,不會轉出肚子朝天;光一直從上方打)
-       52–59 爬行(轉動脊椎、尾巴、觸角的骨頭,身體一節一節拱起);第 52 格跟掉法的最後一格同一個姿勢
-     牠側面朝右,腳在格子 77.5% 高、身體中心在 55% 寬。
-   另外的立體感:遠的小、略糊、偏暗,落在畫面比較上面(遠處地面);近的大、清楚,落在下面;
+       40–47 爬行(轉動脊椎、尾巴、觸角的骨頭,身體一節一節拱起);第 40 格跟掉法的最後一格同一個姿勢
+     牠側面朝右,腳在格子 77% 高、身體中心在 51% 寬。
+   另外的立體感:遠的小、偏暗,落在畫面比較上面(遠處地面);近的大、亮,落在下面(不加模糊 —— 看起來像畫質差);
      越掉越快 → 著地壓扁、彈一下 → 往前爬 → 淡出;地上有影子,牠越接近地面影子越大越深。
    不要再對整張圖加平面旋轉 —— 圖裡的光會跟著轉,看起來就假了 */
-const EGG_SP={src:'assets/fx/caterpie-3d.webp',cols:10,rows:6,fall:26,ways:2,crawl:8,foot:.775,cx:.55};
-let _rainAt=0, _eggImg=null;
+const EGG_SP={src:'assets/fx/caterpie-3d-n.webp',srcShiny:'assets/fx/caterpie-3d-s.webp',cols:8,rows:6,fall:20,ways:2,crawl:8,foot:.773,cx:.514};
+let _rainAt=0;
+const _eggImgs={};
+function eggImg(src){ if(!_eggImgs[src]){ const im=new Image(); im.src=src; _eggImgs[src]=im; } return _eggImgs[src]; }
 function caterpieRain(){
   if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   if(!Element.prototype.animate) return;
   const now=Date.now(); if(now-_rainAt<7000) return; _rainAt=now;
-  if(!_eggImg){ _eggImg=new Image(); _eggImg.src=EGG_SP.src; }
-  // 動作圖載好(或本來就在快取裡)才下;載不到就算了,不影響任何功能
-  (_eggImg.decode?_eggImg.decode():Promise.resolve()).then(rainNow,()=>{});
+  const dec=im=>im.decode?im.decode():Promise.resolve();
+  const want=Math.random()<0.33;   // 這一場要不要混異色(要才載異色那張)
+  // 動作圖載好(或本來就在快取裡)才下;一般那張載不到就算了,異色那張載不到就這場不放異色
+  Promise.all([dec(eggImg(EGG_SP.src)), want?dec(eggImg(EGG_SP.srcShiny)).then(()=>true,()=>false):false])
+    .then(([,ok])=>rainNow(ok),()=>{});
 }
-function rainNow(){
+function rainNow(withShiny){
   const P=EGG_SP, box=document.createElement('div'); box.className='egg-rain'; box.setAttribute('aria-hidden','true');
   const W=innerWidth, H=innerHeight, small=W<600, n=small?10:16, R=(a,b)=>a+Math.random()*(b-a);
   const zs=Array.from({length:n},()=>Math.random()).sort((a,b)=>a-b);   // 由遠到近,近的蓋在遠的上面
-  let last=0;
+  const shinyAt=new Set(withShiny?[(Math.random()*n)|0,(Math.random()*n)|0]:[]);   // 有異色的場次:一到兩隻
+  let last=0, idx=0;
   for(const z of zs){   // z:0 最遠 → 1 最近
     const s=(small?64:72)+z*(small?100:140);   // 一格的大小;牠本身大約佔六成
     const ground=H*(0.62+0.34*z), y1=ground-s*P.foot, top=-s-R(10,80);
@@ -5121,11 +5127,12 @@ function rainNow(){
     const fall=(700+Math.sqrt((y1-top)/H)*900)*(1.15-z*0.3), bounce=420, fade=380, delay=R(0,900);
     const T=fall+bounce+crawl+fade, o=t=>Math.min(1,t/T); last=Math.max(last,delay+T);
     const el=document.createElement('div'); el.className='egg-c';
-    el.style.cssText=`width:${s|0}px;height:${s|0}px;z-index:${(z*100)|0};`+(z<.3?'filter:blur(1.2px) brightness(.8)':z<.55?'filter:brightness(.9)':'');
+    el.style.cssText=`width:${s|0}px;height:${s|0}px;z-index:${(z*100)|0};`+(z<.3?'filter:brightness(.82)':z<.55?'filter:brightness(.92)':'');
     const b=document.createElement('div'); b.className='egg-b';
     const sp=document.createElement('div'); sp.className='egg-s';
-    const shiny=Math.random()<0.1?1:0;   // 十隻裡大約一隻是異色
-    sp.style.backgroundSize=`${P.cols*s}px ${P.rows*2*s}px`;
+    const shiny=shinyAt.has(idx++);
+    sp.style.backgroundImage=`url(${shiny?P.srcShiny:P.src})`;
+    sp.style.backgroundSize=`${P.cols*s}px ${P.rows*s}px`;
     if(cx<0) sp.style.transform='scaleX(-1)';   // 圖裡牠面向右;往左爬就左右翻過來
     b.appendChild(sp); el.appendChild(b);
     const sh=document.createElement('div'), sw=s*0.55; sh.className='egg-sh';
@@ -5134,8 +5141,8 @@ function rainNow(){
     const opt={duration:T,delay,fill:'both'}, tr=(x,y)=>`translate(${x|0}px,${y|0}px)`;
     // 換格:隨機挑一種掉法、從前幾格裡隨機一格開始(每隻扭的樣子才不一樣),落地那一刻剛好播到最後一格(站正)
     //   → 著地站著 → 爬行格輪播
-    const pos=i=>`-${(i%P.cols)*s}px -${((shiny*P.rows)+Math.floor(i/P.cols))*s}px`;
-    const way=(Math.random()*P.ways)|0, j0=(Math.random()*6)|0, nf=P.fall-1-j0, c0=P.fall*P.ways, fk=[];
+    const pos=i=>`-${(i%P.cols)*s}px -${Math.floor(i/P.cols)*s}px`;
+    const way=(Math.random()*P.ways)|0, j0=(Math.random()*5)|0, nf=P.fall-1-j0, c0=P.fall*P.ways, fk=[];
     for(let j=0;j<=nf;j++) fk.push({backgroundPosition:pos(way*P.fall+j0+j),offset:o(fall*j/nf),easing:'steps(1,end)'});
     const cs=105; let t=fall+bounce, k=0;
     fk.push({backgroundPosition:pos(c0),offset:o(fall+1),easing:'steps(1,end)'});
