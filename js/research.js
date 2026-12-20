@@ -12,9 +12,10 @@ export function initializeResearchApp() {
     function simpleHash(str) { let hash = 0; for (let i = 0; i < str.length; i++) { const char = str.charCodeAt(i); hash = (hash << 5) - hash + char; hash |= 0; } return Math.abs(hash); }
     function generateCategoryColors(categoryName) { const hash = simpleHash(categoryName); const hue = hash % 360; return { mainColor: `hsl(${hue}, 65%, 50%)`, lightColor: `hsl(${hue}, 80%, 94%)` }; }
 
-    function createRewardBubble(reward) {
+    // showAll:整類任務都只給道具時(例如 Choose Your Path),「精簡」模式也要照樣顯示,不然整類只剩一個標題
+    function createRewardBubble(reward, showAll) {
         const bubble = document.createElement('div');
-        bubble.className = `reward-bubble ${reward.isFeatured ? 'featured' : ''}`;
+        bubble.className = `reward-bubble ${reward.isFeatured || showAll ? 'featured' : ''}`;
         bubble.innerHTML = `
             <img src="${reward.imageUrl}" alt="${reward.name}">
             ${reward.isShiny ? `<img class="shiny-icon" src="${SHINY_ICON}">` : ''}
@@ -23,9 +24,9 @@ export function initializeResearchApp() {
         return bubble;
     }
 
-    function createRewardDetailRow(reward) {
+    function createRewardDetailRow(reward, showAll) {
         const row = document.createElement('div');
-        row.className = `reward-detail-row ${reward.isFeatured ? 'featured' : ''}`;
+        row.className = `reward-detail-row ${reward.isFeatured || showAll ? 'featured' : ''}`;
         const hasPokemonIcon = reward.pokemonIconUrl;
         let rewardHTML = '';
         if (reward.type === 'encounter') {
@@ -79,12 +80,14 @@ export function initializeResearchApp() {
             const categoryTitle = document.createElement('h2');
             categoryTitle.textContent = category.category;
             categoryDiv.appendChild(categoryTitle);
+            // 整類都沒有「主要獎勵」(全是道具) → 精簡模式也不藏;不然這一類在預設畫面是空的
+            const showAll = !category.tasks.some(t => t.rewards.some(r => r.isFeatured));
 
             category.tasks.forEach(task => {
                 if (task.rewards.length === 0) return;
                 const taskItemDiv = document.createElement('div');
                 taskItemDiv.className = 'task-item';
-                if (!task.rewards.some(r => r.isFeatured)) {
+                if (!showAll && !task.rewards.some(r => r.isFeatured)) {
                     taskItemDiv.classList.add('has-no-featured-rewards');
                 }
                 const taskHeader = document.createElement('div');
@@ -93,7 +96,7 @@ export function initializeResearchApp() {
                 const rewardPreview = document.createElement('div');
                 rewardPreview.className = 'reward-preview';
                 task.rewards.forEach(reward => {
-                    rewardPreview.appendChild(createRewardBubble(reward));
+                    rewardPreview.appendChild(createRewardBubble(reward, showAll));
                 });
                 rewardPreview.innerHTML += '<span class="expand-arrow">▼</span>';
                 taskHeader.appendChild(rewardPreview);
@@ -103,7 +106,7 @@ export function initializeResearchApp() {
                 const detailsContent = document.createElement('div');
                 detailsContent.className = 'possible-rewards-content';
                 task.rewards.forEach(reward => {
-                    detailsContent.appendChild(createRewardDetailRow(reward));
+                    detailsContent.appendChild(createRewardDetailRow(reward, showAll));
                 });
                 detailsContainer.appendChild(detailsContent);
 

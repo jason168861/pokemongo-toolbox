@@ -463,7 +463,9 @@ def scrape_research_data_full():
                     name = reward_li.find("span", class_="reward-label").find("span").text.strip()
                     reward_info['name'] = translate_name(name, pokemon_name_map, GENERAL_TRANSLATIONS)
                     reward_info['imageUrl'] = urljoin(BASE_URL, reward_li.find("img", class_="reward-image")['src'])
-                    reward_info['isShiny'] = reward_li.find("img", class_="shiny-icon") is not None
+                    # 2026-09 起 LeekDuck 的異色標記從 <img class="shiny-icon"> 改成 <span class="shiny-badge"><svg class="shiny-icon">,
+                    # 只找 img 會全部判成不是異色 → 不限標籤,兩種 class 都認
+                    reward_info['isShiny'] = reward_li.find(class_=["shiny-icon", "shiny-badge"]) is not None
                     
                     max_cp_tag = reward_li.find("span", class_="max-cp")
                     min_cp_tag = reward_li.find("span", class_="min-cp")
