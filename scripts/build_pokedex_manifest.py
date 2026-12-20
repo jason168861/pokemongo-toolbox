@@ -18,7 +18,8 @@ import requests
 from PIL import Image
 
 LOCAL_DIR = r"C:\Users\qian\Desktop\poke_web\pogo_assets\Images\Pokemon - 256x256\Addressable Assets"
-IMAGE_BASE = "https://cdn.jsdelivr.net/gh/PokeMiners/pogo_assets@master/Images/Pokemon%20-%20256x256/Addressable%20Assets/"
+# 掃的是本機 clone(JabLuszko 的 fork)，網址前綴也用同一份，fork 才有的新圖才不會 404
+IMAGE_BASE = "https://cdn.jsdelivr.net/gh/JabLuszko/pogo_assets@master/Images/Pokemon%20-%20256x256/Addressable%20Assets/"
 OUTPUT = "./data/pokedex_manifest.json"
 REPORT = "./scripts/pokedex_untranslated_forms.json"
 

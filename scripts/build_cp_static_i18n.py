@@ -100,6 +100,8 @@ def form_text(l, v):
     return v
 
 
+# 上游 pogo_assets 的圖示前綴。all.json 只存去掉這段的檔名；上游沒有、改用 fork 的新圖(見 refresh_cp_data.py 的 ASSET_REPOS)
+# 去不掉前綴，會留下完整網址 —— js/cp-hub.js 遇到完整網址就直接用。
 IMG_PREFIX = "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/"
 WEATHER_KEY = {"clear": "weather_sunny", "rain": "weather_rainy", "partlycloudy": "weather_partly_cloudy",
                "cloudy": "weather_overcast", "windy": "weather_windy", "snow": "weather_snow", "fog": "weather_fog"}

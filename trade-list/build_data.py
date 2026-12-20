@@ -20,7 +20,9 @@ POGO_ASSETS = os.environ.get("POGO_ASSETS", r"C:\Users\qian\Desktop\poke_web\pog
 HERE = os.path.dirname(os.path.abspath(__file__))
 os.makedirs(os.path.join(HERE, "data"), exist_ok=True)
 UA = {"User-Agent": "Mozilla/5.0 build"}
-ADDR_URL = "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets"
+# 本機 clone 追的是 JabLuszko 的 fork(PokeMiners 上游從 2026-10 起沒再合併新圖)，下載網址也要用同一份，
+# 不然 fork 才有的新圖會 404。這個網址只給 fetch_assets.py 下載到 assets/img/，前端與使用者存的清單都只用檔名。
+ADDR_URL = "https://raw.githubusercontent.com/JabLuszko/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets"
 BULBA_API = "https://bulbapedia.bulbagarden.net/w/api.php"
 scraper = cloudscraper.create_scraper()
 # Mega / Primal 是不可交換的暫時形態 → sprite 一律不列。

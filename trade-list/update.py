@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""交易清單一鍵更新:pull PokeMiners → build_data → fetch_assets → gen_special_forms → 提示 commit。
+"""交易清單一鍵更新:pull pogo_assets → build_data → fetch_assets → gen_special_forms → 提示 commit。
 
 遊戲更新後(新寶可夢/造型/異色/背卡/可極巨化名單…)跑這支就好,不用記順序。
 
 用法:
     python update.py              # 完整流程,結尾印出 git 指令讓你自己 commit
     python update.py --commit     # 跑完自動 git add/commit/push(trade-list/data 與 assets)
-    python update.py --skip-pull  # 跳過更新本機 PokeMiners(離線或剛 pull 過時用)
+    python update.py --skip-pull  # 跳過更新本機 pogo_assets(離線或剛 pull 過時用)
 
 環境:
-    POGO_ASSETS  本機 PokeMiners pogo_assets 路徑(預設 ..\\..\\pogo_assets)
+    POGO_ASSETS  本機 pogo_assets 路徑(預設 ..\\..\\pogo_assets)。
+                 clone 要追 JabLuszko/pogo_assets(PokeMiners 的 fork,新圖先進這裡),設定方式見 README.md
 需求:build_data.py 需 cloudscraper、fetch_assets.py 需 Pillow
     pip install cloudscraper Pillow
 """
@@ -69,26 +70,26 @@ def git(args):
 def main():
     ap = argparse.ArgumentParser(description="交易清單資料/圖片一鍵更新")
     ap.add_argument("--commit", action="store_true", help="跑完自動 commit + push")
-    ap.add_argument("--skip-pull", action="store_true", help="跳過更新本機 PokeMiners")
+    ap.add_argument("--skip-pull", action="store_true", help="跳過更新本機 pogo_assets")
     args = ap.parse_args()
 
     print("=" * 56)
     print(" 交易清單更新流程")
     print(f"  trade-list : {HERE}")
-    print(f"  PokeMiners : {POGO_ASSETS}")
+    print(f"  pogo_assets: {POGO_ASSETS}")
     print("=" * 56)
 
     check_deps()
 
-    # 1) 更新本機 PokeMiners(sprite + 多國語言名稱來源)
+    # 1) 更新本機 pogo_assets(sprite + 多國語言名稱來源；追 JabLuszko 的 fork)
     if args.skip_pull:
-        print("\n(略過 PokeMiners pull)")
+        print("\n(略過 pogo_assets pull)")
     elif not os.path.isdir(os.path.join(POGO_ASSETS, ".git")):
         print(f"\n\033[1;33m⚠ 找不到 git 倉庫:{POGO_ASSETS}\033[0m")
         print("  無法自動更新 sprite/名稱,將以現有本機資料繼續。")
         print("  (可設定 POGO_ASSETS 環境變數指向你的 pogo_assets clone)")
     else:
-        run("更新 PokeMiners(git pull)", ["git", "-C", POGO_ASSETS, "pull", "--ff-only"],
+        run("更新 pogo_assets(git pull)", ["git", "-C", POGO_ASSETS, "pull", "--ff-only"],
             cwd=POGO_ASSETS, fatal=False)
 
     # 2) 重建來源資料

@@ -31,7 +31,8 @@
       msg.hidden = hit.length > 0 && hit.length <= MAX;
       msg.textContent = hit.length ? L.more.replace('{n}', MAX) : L.none;
       res.innerHTML = hit.slice(0, MAX).map(function (r) {
-        var img = '<img src="' + esc(L.img + r[8]) + '" alt="" width="48" height="48" loading="lazy">';
+        // r[8] 通常只是檔名(前綴 L.img 是上游 pogo_assets)；上游還沒有的新圖會是完整網址(fork)，就直接用
+        var img = '<img src="' + esc(/^https?:/.test(r[8]) ? r[8] : L.img + r[8]) + '" alt="" width="48" height="48" loading="lazy">';
         var head = '<span class="rn">' + esc(r[0]) + '<small>#' + r[1] + '</small></span>';
         // 有靜態頁的整張卡片可以點（左側藍色邊與箭頭）；沒有的直接顯示三個 CP
         if (r[7]) return '<a class="rcard" href="' + esc(r[7]) + '/">' + img + head + chips(r) + '</a>';

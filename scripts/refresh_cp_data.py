@@ -30,14 +30,23 @@ except Exception:
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "data", "precomputed_pokemon_cp.js")
 GM_URL = "https://raw.githubusercontent.com/PokeMiners/game_masters/master/latest/latest.json"
-I18N_URL = ("https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/"
-            "Texts/Latest%20APK/JSON/i18n_chinesetraditional.json")
+# pogo_assets 有兩份:PokeMiners 是上游；JabLuszko 是主要上傳者自己的 fork，
+# 新圖先進 fork、再發 PR 給上游(2026-10 之後上游一直沒合併，新的超級進化與造型圖只有 fork 有)。
+# 圖示網址:上游有的檔案照舊用上游網址，上游還沒有的才用 fork ——
+# 這樣既有的 imageUrl 一個字都不變(sitemap-cp 的 lastmod 依 imageUrl 算指紋，整批換網址會讓 1000 多頁一起「更新」)。
+ASSET_REPOS = ("PokeMiners/pogo_assets", "JabLuszko/pogo_assets")   # 前面的優先
+I18N_URLS = [f"https://raw.githubusercontent.com/{r}/master/Texts/Latest%20APK/JSON/i18n_chinesetraditional.json"
+             for r in reversed(ASSET_REPOS)]                            # 文字先讀 fork(較新)，失敗再讀上游
 SPRITE_DIR = "Images/Pokemon - 256x256/Addressable Assets"
-SPRITE_BASE = ("https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/"
-               "Images/Pokemon%20-%20256x256/Addressable%20Assets/")
 MAX_LEVEL, BEST_BUDDY_LEVEL = 50, 51
 # 只拿來判斷「遊戲裡是否已推出」與 APK 還沒有的新物種中文名（generate_pokemon_data.py 也用同一份）
 PVP_GM_URL = "https://pvpoketw.com/data/gamemaster.json"
+
+
+def sprite_base(repo):
+    return f"https://raw.githubusercontent.com/{repo}/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/"
+
+
 # 地區形態一律用「XX形態」，與既有列（卡蒂狗 (洗翠形態)）一致。帕底亞肯泰羅三種流派數值相同，只會補一列。
 REGION_ZH = {"ALOLA": "阿羅拉", "GALARIAN": "伽勒爾", "HISUIAN": "洗翠", "PALDEA": "帕底亞"}
 
@@ -95,8 +104,27 @@ def get_json(url, token=None):
 
 
 def sprite_filenames(token=None):
+    """回傳 {檔名: 網址前綴}。前綴依 ASSET_REPOS 的優先順序(見上方說明)；
+    某一份列不出來(被刪、改名、API 失敗)就只用另一份，兩份都失敗才中止。"""
+    found, errors = {}, []
+    for repo in reversed(ASSET_REPOS):          # 後面的先填，前面的(優先)再覆蓋
+        try:
+            names = _list_sprites(repo, token)
+        except Exception as e:                   # noqa: BLE001 —— 任何失敗都改用另一份
+            errors.append(f"{repo}: {e}")
+            continue
+        base = sprite_base(repo)
+        found.update((n, base) for n in names)
+    for e in errors:
+        print("  ⚠️ 列不出圖示:" + e, flush=True)
+    if not found:
+        raise RuntimeError("兩份 pogo_assets 都列不出圖示")
+    return found
+
+
+def _list_sprites(repo, token=None):
     """用 GitHub trees API 列出 sprite 檔名(3700 多個，實測不會被 truncate)。"""
-    api = "https://api.github.com/repos/PokeMiners/pogo_assets/git/trees/"
+    api = f"https://api.github.com/repos/{repo}/git/trees/"
     node = get_json(api + "master", token)
     for part in SPRITE_DIR.split("/"):
         nxt = next((x for x in node["tree"] if x["path"] == part), None)
@@ -201,13 +229,25 @@ def main():
                            * cpm[level - 1] ** 2 / 10))
 
     print("抓 APK 中文語系…", flush=True)
-    d = get_json(I18N_URL)["data"]
+    d = None
+    for u in I18N_URLS:
+        try:
+            d = get_json(u)["data"]
+            break
+        except Exception as e:                   # noqa: BLE001
+            print(f"  ⚠️ {u} 讀取失敗:{e}", flush=True)
+    if d is None:
+        sys.exit("讀不到 APK 中文語系")
     i18n = {d[i]: d[i + 1] for i in range(0, len(d) - 1, 2)}
     has_han = lambda s: bool(re.search(r"[一-鿿]", s or ""))
 
-    print("列出 PokeMiners 圖示…", flush=True)
-    sprites = sprite_filenames(token)
-    print(f"  {len(sprites)} 個圖示檔")
+    print("列出 pogo_assets 圖示…", flush=True)
+    sprites = sprite_filenames(token)            # {檔名: 網址前綴}
+    n_fork = sum(1 for b in sprites.values() if b != sprite_base(ASSET_REPOS[0]))
+    print(f"  {len(sprites)} 個圖示檔(其中 {n_fork} 個只有 fork 有)")
+
+    def sprite_url(fn):
+        return sprites[fn] + fn
 
     def zh_name(p, rec):
         """只修名稱裡的**英文**，其餘一律不動，回傳 None 表示維持原樣。
@@ -254,23 +294,23 @@ def main():
             return fn in sprites
         ov = IMAGE_OVERRIDES.get(rec["tid"])
         if ov and ok(ov):
-            return SPRITE_BASE + ov
+            return sprite_url(ov)
         # 檔名的 form 代碼有兩種寫法:多數是剝掉物種前綴的(pm800.fDUSK_MANE)，
         # 但有些保留了(pm413.fWORMADAM_PLANT、pm412.fBURMY_TRASH)。兩種都要試，
         # 只試剝掉的版本會讓結草兒/結草貴婦這類整族退回別的形態的圖(實測草木與垃圾會撞同一張)。
         for code in (rec["form"], rec.get("raw_form")):
             if code and ok(f"pm{rec['dex']}.f{code}.icon.png"):
-                return SPRITE_BASE + f"pm{rec['dex']}.f{code}.icon.png"
+                return sprite_url(f"pm{rec['dex']}.f{code}.icon.png")
         if ok(f"pm{rec['dex']}.icon.png"):
-            return SPRITE_BASE + f"pm{rec['dex']}.icon.png"
+            return sprite_url(f"pm{rec['dex']}.icon.png")
         # 連基本圖都帶 form 代碼 → 從該 dex 的純型態圖裡挑一個代表
         plain = sorted(fn for fn in sprites
                        if re.fullmatch(rf"pm{rec['dex']}\.f[A-Z0-9_]+\.icon\.png", fn))
         for pref in DEFAULT_FORMS:
             want = f"pm{rec['dex']}.f{pref}.icon.png"
             if want in plain:
-                return SPRITE_BASE + want
-        return SPRITE_BASE + plain[0] if plain else None
+                return sprite_url(want)
+        return sprite_url(plain[0]) if plain else None
 
     text = open(SRC, encoding="utf-8").read()
     rows = ast.literal_eval(text[text.index("["):text.index("];") + 1])

@@ -34,7 +34,7 @@ python preview.py -p 9000  # 換埠號
 
 ## 更新流程(有新活動 / 新寶可夢時)
 ```bash
-python update.py            # pull PokeMiners → build_data → fetch_assets
+python update.py            # pull pogo_assets → build_data → fetch_assets
 python update.py --commit   # 跑完順便 commit / push
 ```
 拆開跑也可以:
@@ -44,8 +44,16 @@ python build_data.py                  # 2) 重建 data/*.json
 python fetch_assets.py                # 3) 下載圖片 + 產生縮圖
 python preview.py                     # 4) 本機確認後再 commit
 ```
-`build_data.py` 需要 `POGO_ASSETS` 指到本機的 PokeMiners clone
-(預設與 repo 同層,或設環境變數覆寫)。實際只會用到兩個子目錄:
+`build_data.py` 需要 `POGO_ASSETS` 指到本機的 pogo_assets clone
+(預設與 repo 同層,或設環境變數覆寫)。clone 要追 [JabLuszko/pogo_assets](https://github.com/JabLuszko/pogo_assets)
+(PokeMiners 的 fork,新圖先進這裡;上游從 2026-10 起沒再合併),`build_data.py` 的下載網址也是這一份:
+```bash
+git clone https://github.com/JabLuszko/pogo_assets.git
+# 既有的 PokeMiners clone 改追 fork:
+git remote add jabluszko https://github.com/JabLuszko/pogo_assets.git
+git fetch jabluszko && git reset --hard jabluszko/master && git branch -u jabluszko/master
+```
+實際只會用到兩個子目錄:
 `Images/Pokemon - 256x256/Addressable Assets` 與 `Texts/Latest APK/JSON`。
 
 ## 搜尋別名
@@ -115,7 +123,7 @@ git add trade-list/data trade-list/assets && git commit && git push
 ```
 
 ⚠ **只按「儲存」網站不會變** —— 那只寫了 `bg_overrides.json`,要跑完 2、3 才會反映到
-`backgrounds.json`。`python update.py` 會一次做完 2、3(順便 pull PokeMiners)。
+`backgrounds.json`。`python update.py` 會一次做完 2、3(順便 pull pogo_assets)。
 
 改完看健檢那行確認有生效:
 
@@ -352,7 +360,7 @@ $ 鈕刻意放在卡片**外面**(備註同一排):卡片四角已經被性別 /
 
 - **7 種語言**:介面文字在 `calendar.js` 的 `L10N`(每個語言同一組鍵,加字串時 7 個都要補);入口鈕、新功能提示、載入失敗的字在 `index.html` 的 `I18N_G`。
   日期、星期、時間、「明天／後天」交給瀏覽器的 `Intl` 依語言排版,法、德、西語的週曆從星期一開始。
-  遊戲用語照官方譯名(`pogo_assets` 的 Texts):繁中是「特殊交換」(不是特殊交換)、球種用 `item_*_ball_name`、狩獵球是「GO狩獵球」;
+  遊戲用語照官方譯名(`pogo_assets` 的 Texts):繁中是「特殊交換」(不是「特別交換」)、球種用 `item_*_ball_name`、狩獵球是「GO狩獵球」;
   亮晶晶首飾等配件名稱來自 `ITEMS`,極巨化等標記用交易清單的 `tagLabel()`。切換語言時 `TLCal.relang()` 把骨架拆掉,下次打開用新語言重建。
 - **版面**:手機是整頁月曆,格子裡直接寫好友暱稱(底色 = 狀態,星號 = 特殊交換);點有交換的日子從下方滑出當天的卡片,點空白的日子直接新增,右下角「＋」也能新增;
   上方可切換「月曆／清單」(清單 = 依日期分組,最上面是過期還沒打勾的)。電腦版左邊月曆、右邊是選到那天的卡片與接下來的交換。
@@ -436,7 +444,7 @@ $ 鈕刻意放在卡片**外面**(備註同一排):卡片四角已經被性別 /
 
 | 內容 | 來源 |
 |------|------|
-| 寶可夢 sprite(型態 / 造型 / 公母 / 異色 / 超極巨化) | [PokeMiners/pogo_assets](https://github.com/PokeMiners/pogo_assets) |
+| 寶可夢 sprite(型態 / 造型 / 公母 / 異色 / 超極巨化) | [PokeMiners/pogo_assets](https://github.com/PokeMiners/pogo_assets)(實際抓 [JabLuszko 的 fork](https://github.com/JabLuszko/pogo_assets),較新) |
 | 各語言名稱 | PokeMiners GAME_MASTER i18n |
 | 哪些 form 屬於「造型」 | GAME_MASTER `formSettings.isCostume` |
 | 可否極巨化 | [Bulbapedia](https://bulbapedia.bulbagarden.net/) `Dynamax (GO)` |
