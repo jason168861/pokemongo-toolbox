@@ -61,7 +61,7 @@ const BALL_N={
 const BALLK=Object.keys(BALL_N.zh);
 const L10N={
 zh:{title:'交換日程',v_month:'月曆',v_list:'清單',add:'新增交換',today:'今天',prev:'上個月',next:'下個月',close:'關閉',exp_btn:'全部加到行事曆',sep:'・',
-  sync_local:'只存在這台裝置',sync_sync:'同步中…',sync_ok:'已同步',sync_err:'同步失敗，先存在這台裝置',
+  sync_local:'只存在這台裝置',sync_sync:'儲存中…',sync_ok:'已儲存到雲端',sync_err:'雲端儲存失敗，先存在這台裝置',
   st_plan:'約好了',st_done:'完成',st_cancel:'取消',st_noshow:'對方沒出現',
   save_full:'儲存失敗：瀏覽器的儲存空間不足',deleted:'已刪除這筆交換',done_ok:'完成 ✓',done_rm:'完成 ✓ 清單裡還有這次換掉的 {n} 隻',rm_btn:'從清單移除',rm_done:'已從清單移除 {n} 隻',back_plan:'已改回「{s}」',need_date:'請先選日期',need_any:'至少填暱稱、寶可夢或備註其中一項',added:'已新增',saved:'已儲存',acc_max:'一隻最多套 3 個配件',mon_max:'一邊最多 {n} 隻',pair_max:'最多 {n} 組',
   no_who:'沒填暱稱',trade_word:'交換',all_day:'整天',late_tag:'已過期・還沒打勾',n_pairs:'{n} 組交換',give:'我給',get:'我收',sp:'特殊交換',sp_auto:'自動',
@@ -79,7 +79,7 @@ zh:{title:'交換日程',v_month:'月曆',v_list:'清單',add:'新增交換',tod
   ev_title:'寶可夢交換',ev_title_w:'寶可夢交換：{who}',ev_pair:'第 {n} 組：',ev_note:'備註：',ev_foot:'（PogoKit 交換日程 pogokit.com/t）',ev_bg:'背卡',
   exp_t:'全部加到行事曆',exp_s:'一次把好幾筆交換加進手機或 Google 日曆',exp_up:'接下來全部（{n} 筆）',exp_up_s:'今天以後、狀態是「{s}」的',exp_month:'{month}全部（{n} 筆）',exp_month_s:'包含已完成的，取消的不算',exp_tip:'iPhone：下載後會直接問要不要全部加入。電腦：點一下下載好的檔案，會用 Outlook 或 Mac 的行事曆打開；用 Google 日曆的話，按上面的「打開 Google 日曆匯入頁」。',exp_gcal:'打開 Google 日曆匯入頁',exp_gcal_s:'用 Google 日曆的話：選剛下載的檔案 → 匯入',exp_done:'已下載 {f}',exp_none:'沒有可以匯出的交換',cell_n:'{n} 筆交換'},
 en:{title:'Trade Calendar',v_month:'Month',v_list:'List',add:'New trade',today:'Today',prev:'Previous month',next:'Next month',close:'Close',exp_btn:'Add all to calendar',sep:' · ',
-  sync_local:'Saved on this device only',sync_sync:'Syncing…',sync_ok:'Synced',sync_err:'Sync failed — saved on this device',
+  sync_local:'Saved on this device only',sync_sync:'Saving…',sync_ok:'Saved to the cloud',sync_err:'Couldn’t save to the cloud — saved on this device',
   st_plan:'Planned',st_done:'Done',st_cancel:'Cancelled',st_noshow:'No-show',
   save_full:'Couldn’t save: browser storage is full',deleted:'Trade deleted',done_ok:'Done ✓',done_rm:'Done ✓ {n} traded Pokémon are still on your list',rm_btn:'Remove from list',rm_done:'Removed {n} from your list',back_plan:'Changed back to “{s}”',need_date:'Pick a date first',need_any:'Add a nickname, a Pokémon or a note',added:'Added',saved:'Saved',acc_max:'Up to 3 accessories per Pokémon',mon_max:'Up to {n} per side',pair_max:'Up to {n} trades',
   no_who:'No nickname',trade_word:'Trade',all_day:'All day',late_tag:'Overdue · not checked off',n_pairs:'{n} trades',give:'I give',get:'I get',sp:'Special Trade',sp_auto:'Auto',
@@ -97,7 +97,7 @@ en:{title:'Trade Calendar',v_month:'Month',v_list:'List',add:'New trade',today:'
   ev_title:'Pokémon trade',ev_title_w:'Pokémon trade: {who}',ev_pair:'Trade {n}: ',ev_note:'Notes: ',ev_foot:'(PogoKit Trade Calendar · pogokit.com/t)',ev_bg:'background',
   exp_t:'Add all to calendar',exp_s:'Put several trades on your phone or Google Calendar at once',exp_up:'All upcoming ({n})',exp_up_s:'From today, status “{s}”',exp_month:'All of {month} ({n})',exp_month_s:'Includes done; cancelled ones are left out',exp_tip:'iPhone: you’ll be asked right away to add them all. Computer: open the downloaded file to add it to Outlook or Mac Calendar; for Google Calendar, use “Open Google Calendar import” above.',exp_gcal:'Open Google Calendar import',exp_gcal_s:'For Google Calendar: choose the file you just downloaded → Import',exp_done:'Downloaded {f}',exp_none:'Nothing to export',cell_n:'{n} trades'},
 ja:{title:'交換カレンダー',v_month:'月',v_list:'リスト',add:'交換を追加',today:'今日',prev:'前の月',next:'次の月',close:'閉じる',exp_btn:'まとめてカレンダーに追加',sep:'・',
-  sync_local:'この端末にのみ保存',sync_sync:'同期中…',sync_ok:'同期済み',sync_err:'同期に失敗（この端末には保存済み）',
+  sync_local:'この端末にのみ保存',sync_sync:'保存中…',sync_ok:'クラウドに保存済み',sync_err:'クラウドに保存できませんでした（この端末には保存済み）',
   st_plan:'約束済み',st_done:'完了',st_cancel:'キャンセル',st_noshow:'相手が来なかった',
   save_full:'保存できません：ブラウザの保存容量が足りません',deleted:'交換を削除しました',done_ok:'完了 ✓',done_rm:'完了 ✓ 交換したポケモンがまだリストに {n} 匹あります',rm_btn:'リストから削除',rm_done:'リストから {n} 匹削除しました',back_plan:'「{s}」に戻しました',need_date:'先に日付を選んでください',need_any:'ニックネーム、ポケモン、メモのどれかを入力してください',added:'追加しました',saved:'保存しました',acc_max:'アクセサリーは1匹につき3つまで',mon_max:'片側 {n} 匹まで',pair_max:'{n} 組まで',
   no_who:'ニックネーム未入力',trade_word:'交換',all_day:'終日',late_tag:'期限切れ・未チェック',n_pairs:'{n} 組の交換',give:'あげる',get:'もらう',sp:'特別な交換',sp_auto:'自動',
@@ -115,7 +115,7 @@ ja:{title:'交換カレンダー',v_month:'月',v_list:'リスト',add:'交換�
   ev_title:'ポケモン交換',ev_title_w:'ポケモン交換：{who}',ev_pair:'{n} 組目：',ev_note:'メモ：',ev_foot:'（PogoKit 交換カレンダー pogokit.com/t）',ev_bg:'背景',
   exp_t:'まとめてカレンダーに追加',exp_s:'複数の交換を一度にスマホや Google カレンダーへ',exp_up:'この先の予定すべて（{n} 件）',exp_up_s:'今日以降で「{s}」のもの',exp_month:'{month}のすべて（{n} 件）',exp_month_s:'完了も含む（キャンセルは除く）',exp_tip:'iPhone：ダウンロード後すぐに「すべて追加」を確認されます。パソコン：ダウンロードしたファイルを開くと Outlook や Mac のカレンダーに追加できます。Google カレンダーは上の「Google カレンダーのインポート画面を開く」から。',exp_gcal:'Google カレンダーのインポート画面を開く',exp_gcal_s:'Google カレンダーの場合：ダウンロードしたファイルを選んで「インポート」',exp_done:'{f} をダウンロードしました',exp_none:'書き出せる交換がありません',cell_n:'{n} 件の交換'},
 ko:{title:'교환 일정',v_month:'월',v_list:'목록',add:'교환 추가',today:'오늘',prev:'이전 달',next:'다음 달',close:'닫기',exp_btn:'모두 캘린더에 추가',sep:' · ',
-  sync_local:'이 기기에만 저장됨',sync_sync:'동기화 중…',sync_ok:'동기화됨',sync_err:'동기화 실패(이 기기에는 저장됨)',
+  sync_local:'이 기기에만 저장됨',sync_sync:'저장 중…',sync_ok:'클라우드에 저장됨',sync_err:'클라우드 저장 실패(이 기기에는 저장됨)',
   st_plan:'약속함',st_done:'완료',st_cancel:'취소',st_noshow:'상대가 안 옴',
   save_full:'저장 실패: 브라우저 저장 공간이 부족합니다',deleted:'교환을 삭제했습니다',done_ok:'완료 ✓',done_rm:'완료 ✓ 교환한 포켓몬 {n}마리가 아직 목록에 있어요',rm_btn:'목록에서 삭제',rm_done:'목록에서 {n}마리를 삭제했습니다',back_plan:'“{s}”(으)로 되돌렸습니다',need_date:'먼저 날짜를 선택하세요',need_any:'닉네임, 포켓몬, 메모 중 하나는 입력하세요',added:'추가했습니다',saved:'저장했습니다',acc_max:'한 마리에 액세서리는 3개까지',mon_max:'한쪽에 {n}마리까지',pair_max:'{n}건까지',
   no_who:'닉네임 없음',trade_word:'교환',all_day:'종일',late_tag:'지남 · 체크 안 함',n_pairs:'교환 {n}건',give:'내가 줌',get:'내가 받음',sp:'특별한 교환',sp_auto:'자동',
@@ -133,7 +133,7 @@ ko:{title:'교환 일정',v_month:'월',v_list:'목록',add:'교환 추가',toda
   ev_title:'포켓몬 교환',ev_title_w:'포켓몬 교환: {who}',ev_pair:'{n}번째: ',ev_note:'메모: ',ev_foot:'(PogoKit 교환 일정 pogokit.com/t)',ev_bg:'배경',
   exp_t:'모두 캘린더에 추가',exp_s:'여러 교환을 한 번에 휴대폰이나 Google 캘린더에',exp_up:'다가오는 교환 전부({n}건)',exp_up_s:'오늘 이후, 상태가 “{s}”인 것',exp_month:'{month} 전부({n}건)',exp_month_s:'완료 포함, 취소는 제외',exp_tip:'iPhone: 다운로드하면 바로 모두 추가할지 물어봐요. 컴퓨터: 받은 파일을 열면 Outlook이나 Mac 캘린더에 추가돼요. Google 캘린더는 위의 “Google 캘린더 가져오기 열기”를 누르세요.',exp_gcal:'Google 캘린더 가져오기 열기',exp_gcal_s:'Google 캘린더라면: 방금 받은 파일 선택 → 가져오기',exp_done:'{f} 다운로드됨',exp_none:'내보낼 교환이 없습니다',cell_n:'교환 {n}건'},
 fr:{title:'Agenda des échanges',v_month:'Mois',v_list:'Liste',add:'Nouvel échange',today:'Aujourd’hui',prev:'Mois précédent',next:'Mois suivant',close:'Fermer',exp_btn:'Tout ajouter à l’agenda',sep:' · ',
-  sync_local:'Enregistré sur cet appareil uniquement',sync_sync:'Synchronisation…',sync_ok:'Synchronisé',sync_err:'Échec de la synchro (enregistré sur cet appareil)',
+  sync_local:'Enregistré sur cet appareil uniquement',sync_sync:'Enregistrement…',sync_ok:'Enregistré dans le cloud',sync_err:'Échec de l’enregistrement dans le cloud (enregistré sur cet appareil)',
   st_plan:'Prévu',st_done:'Fait',st_cancel:'Annulé',st_noshow:'Absent',
   save_full:'Enregistrement impossible : stockage du navigateur plein',deleted:'Échange supprimé',done_ok:'Fait ✓',done_rm:'Fait ✓ {n} Pokémon échangés sont encore dans votre liste',rm_btn:'Retirer de la liste',rm_done:'{n} retirés de votre liste',back_plan:'Remis à « {s} »',need_date:'Choisissez d’abord une date',need_any:'Ajoutez un pseudo, un Pokémon ou une note',added:'Ajouté',saved:'Enregistré',acc_max:'3 accessoires max. par Pokémon',mon_max:'{n} max. de chaque côté',pair_max:'{n} échanges max.',
   no_who:'Sans pseudo',trade_word:'Échange',all_day:'Toute la journée',late_tag:'En retard · non coché',n_pairs:'{n} échanges',give:'Je donne',get:'Je reçois',sp:'Échange spécial',sp_auto:'Auto',
@@ -151,7 +151,7 @@ fr:{title:'Agenda des échanges',v_month:'Mois',v_list:'Liste',add:'Nouvel écha
   ev_title:'Échange Pokémon',ev_title_w:'Échange Pokémon : {who}',ev_pair:'Échange {n} : ',ev_note:'Notes : ',ev_foot:'(Agenda des échanges PogoKit · pogokit.com/t)',ev_bg:'fond',
   exp_t:'Tout ajouter à l’agenda',exp_s:'Plusieurs échanges d’un coup dans votre téléphone ou Google Agenda',exp_up:'Tous ceux à venir ({n})',exp_up_s:'À partir d’aujourd’hui, statut « {s} »',exp_month:'Tout {month} ({n})',exp_month_s:'Faits inclus, annulés exclus',exp_tip:'iPhone : on vous propose tout de suite de tout ajouter. Ordinateur : ouvrez le fichier téléchargé pour l’ajouter à Outlook ou au Calendrier du Mac ; pour Google Agenda, utilisez « Ouvrir l’import de Google Agenda » ci-dessus.',exp_gcal:'Ouvrir l’import de Google Agenda',exp_gcal_s:'Avec Google Agenda : choisissez le fichier téléchargé → Importer',exp_done:'{f} téléchargé',exp_none:'Rien à exporter',cell_n:'{n} échanges'},
 de:{title:'Tauschkalender',v_month:'Monat',v_list:'Liste',add:'Neuer Tausch',today:'Heute',prev:'Vorheriger Monat',next:'Nächster Monat',close:'Schließen',exp_btn:'Alle in den Kalender',sep:' · ',
-  sync_local:'Nur auf diesem Gerät gespeichert',sync_sync:'Synchronisiere…',sync_ok:'Synchronisiert',sync_err:'Synchronisierung fehlgeschlagen (auf diesem Gerät gespeichert)',
+  sync_local:'Nur auf diesem Gerät gespeichert',sync_sync:'Speichern…',sync_ok:'In der Cloud gespeichert',sync_err:'Speichern in der Cloud fehlgeschlagen (auf diesem Gerät gespeichert)',
   st_plan:'Geplant',st_done:'Erledigt',st_cancel:'Abgesagt',st_noshow:'Nicht erschienen',
   save_full:'Speichern nicht möglich: Browserspeicher voll',deleted:'Tausch gelöscht',done_ok:'Erledigt ✓',done_rm:'Erledigt ✓ {n} getauschte Pokémon stehen noch auf deiner Liste',rm_btn:'Von der Liste entfernen',rm_done:'{n} von der Liste entfernt',back_plan:'Zurück auf „{s}“',need_date:'Wähle zuerst ein Datum',need_any:'Gib einen Spitznamen, ein Pokémon oder eine Notiz ein',added:'Hinzugefügt',saved:'Gespeichert',acc_max:'Höchstens 3 Accessoires pro Pokémon',mon_max:'Höchstens {n} pro Seite',pair_max:'Höchstens {n} Tausche',
   no_who:'Kein Spitzname',trade_word:'Tausch',all_day:'Ganztägig',late_tag:'Überfällig · nicht abgehakt',n_pairs:'{n} Tausche',give:'Ich gebe',get:'Ich bekomme',sp:'Spezial-Tausch',sp_auto:'Auto',
@@ -169,7 +169,7 @@ de:{title:'Tauschkalender',v_month:'Monat',v_list:'Liste',add:'Neuer Tausch',tod
   ev_title:'Pokémon-Tausch',ev_title_w:'Pokémon-Tausch: {who}',ev_pair:'Tausch {n}: ',ev_note:'Notizen: ',ev_foot:'(PogoKit-Tauschkalender · pogokit.com/t)',ev_bg:'Hintergrund',
   exp_t:'Alle in den Kalender',exp_s:'Mehrere Tausche auf einmal ins Handy oder in Google Kalender',exp_up:'Alle kommenden ({n})',exp_up_s:'Ab heute, Status „{s}“',exp_month:'Ganzer {month} ({n})',exp_month_s:'Inklusive erledigter, ohne abgesagte',exp_tip:'iPhone: Du wirst sofort gefragt, ob alle Termine hinzugefügt werden sollen. Computer: Öffne die heruntergeladene Datei, um sie zu Outlook oder zum Mac-Kalender hinzuzufügen; für Google Kalender nutze oben „Google Kalender-Import öffnen“.',exp_gcal:'Google Kalender-Import öffnen',exp_gcal_s:'Bei Google Kalender: gerade geladene Datei wählen → Importieren',exp_done:'{f} heruntergeladen',exp_none:'Nichts zu exportieren',cell_n:'{n} Tausche'},
 es:{title:'Agenda de intercambios',v_month:'Mes',v_list:'Lista',add:'Nuevo intercambio',today:'Hoy',prev:'Mes anterior',next:'Mes siguiente',close:'Cerrar',exp_btn:'Añadir todo al calendario',sep:' · ',
-  sync_local:'Guardado solo en este dispositivo',sync_sync:'Sincronizando…',sync_ok:'Sincronizado',sync_err:'Error de sincronización (guardado en este dispositivo)',
+  sync_local:'Guardado solo en este dispositivo',sync_sync:'Guardando…',sync_ok:'Guardado en la nube',sync_err:'No se pudo guardar en la nube (guardado en este dispositivo)',
   st_plan:'Previsto',st_done:'Hecho',st_cancel:'Cancelado',st_noshow:'No vino',
   save_full:'No se pudo guardar: el almacenamiento del navegador está lleno',deleted:'Intercambio eliminado',done_ok:'Hecho ✓',done_rm:'Hecho ✓ {n} Pokémon intercambiados siguen en tu lista',rm_btn:'Quitar de la lista',rm_done:'{n} quitados de tu lista',back_plan:'Vuelto a «{s}»',need_date:'Elige primero una fecha',need_any:'Añade un apodo, un Pokémon o una nota',added:'Añadido',saved:'Guardado',acc_max:'Máximo 3 accesorios por Pokémon',mon_max:'Máximo {n} por lado',pair_max:'Máximo {n} intercambios',
   no_who:'Sin apodo',trade_word:'Intercambio',all_day:'Todo el día',late_tag:'Atrasado · sin marcar',n_pairs:'{n} intercambios',give:'Doy',get:'Recibo',sp:'Intercambio especial',sp_auto:'Auto',
@@ -520,21 +520,21 @@ function injectCSS(){
   const glow=cdn('assets/sticker/lucky_glow.webp');
   const st=document.createElement('style'); st.id='calCss';
   st.textContent=`
-.calUI,#calHint{--cbase:var(--card);--cr:rgba(128,128,170,.12);--cr2:rgba(128,128,170,.2);--cl:rgba(128,128,170,.26);--cl2:rgba(128,128,170,.16);
+.calUI{--cbase:var(--card);--cr:rgba(128,128,170,.12);--cr2:rgba(128,128,170,.2);--cl:rgba(128,128,170,.26);--cl2:rgba(128,128,170,.16);
   --cp:var(--acc2);--cd:var(--want);--cb:var(--acc);--cy:var(--have);
   --tp:rgba(123,92,255,.17);--td:rgba(47,158,87,.17);--tb:rgba(224,39,108,.15);--ty:rgba(201,162,39,.17)}
 @supports (color:color-mix(in srgb,red 50%,blue)){
-  .calUI,#calHint{--cr:color-mix(in srgb,var(--fg) 6%,transparent);--cr2:color-mix(in srgb,var(--fg) 10%,transparent);
+  .calUI{--cr:color-mix(in srgb,var(--fg) 6%,transparent);--cr2:color-mix(in srgb,var(--fg) 10%,transparent);
     --cl:color-mix(in srgb,var(--fg) 15%,transparent);--cl2:color-mix(in srgb,var(--fg) 9%,transparent);
     --tp:color-mix(in srgb,var(--acc2) 17%,transparent);--td:color-mix(in srgb,var(--want) 17%,transparent);
     --tb:color-mix(in srgb,var(--acc) 15%,transparent);--ty:color-mix(in srgb,var(--have) 19%,transparent)}
 }
-body[data-theme=warm] .calUI,body[data-theme=warm] #calHint{--cbase:#fff}
+body[data-theme=warm] .calUI{--cbase:#fff}
 .calUI{color:var(--fg);-webkit-tap-highlight-color:transparent;font-family:inherit;color-scheme:dark}
 body[data-theme=warm] .calUI,body[data-theme=light] .calUI{color-scheme:light}
 .calUI :where(button){font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
 .calUI .ci{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.calUI .cs,#calHint .cs{width:14px;height:14px;flex:none;fill:currentColor}
+.calUI .cs{width:14px;height:14px;flex:none;fill:currentColor}
 body.calOpen{overflow:hidden}
 
 /* --- 疊層 --- */
@@ -945,23 +945,6 @@ a.calAct{color:var(--fg);text-decoration:none}
 .calBgCell span.n{font-size:11.5px;font-weight:700;line-height:1.35;color:var(--fg);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .calBgCell.on .im{box-shadow:0 0 0 3px var(--cp)}
 
-/* --- 交易清單上的「下一筆交換」 --- */
-#calHint{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;padding:10px 12px 10px 10px;border:0;border-radius:18px;cursor:pointer;text-align:left;
-  color:var(--fg);font:inherit;background:var(--cr);box-shadow:inset 0 0 0 1px var(--cl2);-webkit-tap-highlight-color:transparent}
-#calHint[hidden]{display:none}
-#calHint:hover{background:var(--cr2)}
-#calHint .chD{flex:none;width:50px;height:54px;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background:var(--cbase);box-shadow:0 2px 8px rgba(0,0,0,.18)}
-#calHint .chD small{display:block;padding:3px 0 2px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:10.5px;font-weight:800;text-align:center;letter-spacing:.02em;white-space:nowrap;overflow:hidden}
-#calHint .chD b{flex:1;display:grid;place-items:center;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
-#calHint.late .chD small{background:var(--cb)}
-#calHint .chM{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
-#calHint .chT{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#calHint .chT em{font-style:normal;color:var(--cp)}
-#calHint.late .chT em{color:var(--cb)}
-#calHint .chS{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--mut);font-weight:600;min-width:0;white-space:nowrap;overflow:hidden}
-#calHint .chS .calTile{width:24px;height:24px;border-radius:7px}
-#calHint .chS .ci{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
-#calHint .chG{flex:none;width:22px;height:22px;fill:none;stroke:var(--mut);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 `;
   document.head.appendChild(st);
 }
@@ -1254,10 +1237,12 @@ function refresh(){
 /* ---------- 交易清單上的「下一筆交換」提示 ---------- */
 function renderHint(){
   const h=q1('#calHint'); if(!h) return;
-  const tdy=today(), lim=addDays(tdy,7), L=live().filter(e=>e.st==='plan').sort(cmpE);
-  const late=L.filter(e=>e.d<tdy), next=L.find(e=>e.d>=tdy&&e.d<=lim);
-  if(!late.length&&!next){ h.hidden=true; return; }
+  const tdy=today(), L=live().filter(e=>e.st==='plan').sort(cmpE);
+  const late=L.filter(e=>e.d<tdy), next=L.find(e=>e.d>=tdy);
+  // 沒有排定的交換 → 顯示 index.html 的介紹卡（入口一直都在，不會消失）
+  if(!late.length&&!next){ if(typeof calPromo==='function') calPromo(); else h.hidden=true; return; }
   injectCSS();
+  h.className='';
   const e=next||late[0], d=parse(e.d), p=e.pairs.find(x=>x.give.length||x.get.length);
   const when=relLabel(e.d)+(e.t?' '+fmtTime(e.t):''), who=e.who||t('friend');
   const top=next?`<em>${escHtml(when)}</em>${escHtml(t('sep')+t('hint_with',{who}))}`
@@ -1268,7 +1253,7 @@ function renderHint(){
       : escHtml(e.place||e.note||t('hint_view')))
     :escHtml(t('hint_late_sub'));
   h.innerHTML=`<span class="chD"><small>${escHtml(df({month:'short'}).format(d))}</small><b>${d.getDate()}</b></span>`
-    +`<span class="chM"><span class="chT">${top}</span><span class="chS">${sub}</span></span>`
+    +`<span class="chM"><span class="chE">${E('title')}</span><span class="chT">${top}</span><span class="chS">${sub}</span></span>`
     +`<svg class="chG" viewBox="0 0 24 24" aria-hidden="true">${IC.chevR}</svg>`;
   h.setAttribute('aria-label', next?t('hint_aria',{when,who}):t('hint_late_n',{n:late.length})+t('hint_late_s'));
   h.classList.toggle('late',!next);

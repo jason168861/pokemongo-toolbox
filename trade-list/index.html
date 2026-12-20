@@ -338,6 +338,32 @@
   .setchip.on{background:var(--acc2);border-color:var(--acc2)}
   .setchip.on .nm{color:#fff}
   .setchip.on .ct{color:rgba(255,255,255,.85)}
+  /* 交換日程的入口卡片(清單面板最上面):沒有排定的交換 → 介紹卡;有 → 下一筆交換(內容由 calendar.js 填) */
+  #calHint{--cr:rgba(128,128,170,.12);--cr2:rgba(128,128,170,.2);display:flex;align-items:center;gap:12px;width:100%;margin:0 0 14px;
+    padding:11px 12px 11px 11px;border:1.5px solid transparent;border-radius:18px;cursor:pointer;text-align:left;color:var(--fg);font:inherit;
+    background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(135deg,var(--acc),var(--acc2)) border-box;
+    box-shadow:0 8px 22px rgba(0,0,0,.16);-webkit-tap-highlight-color:transparent;transition:transform .15s,opacity .15s}
+  #calHint[hidden]{display:none}
+  #calHint:active{transform:scale(.99)}
+  #calHint.busy{opacity:.65;pointer-events:none}
+  #calHint .chIc{flex:none;width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 4px 12px rgba(0,0,0,.22)}
+  #calHint .chIc svg{width:26px;height:26px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  #calHint .chD{flex:none;width:50px;height:54px;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background:var(--cellbg);box-shadow:0 2px 8px rgba(0,0,0,.18)}
+  #calHint .chD small{display:block;padding:3px 0 2px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;font-size:10.5px;font-weight:800;text-align:center;letter-spacing:.02em;white-space:nowrap;overflow:hidden}
+  #calHint .chD b{flex:1;display:grid;place-items:center;font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+  #calHint.late .chD small{background:var(--acc)}
+  #calHint .chM{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  #calHint .chE{font-size:11px;font-weight:800;letter-spacing:.05em;color:var(--acc2)}
+  #calHint .chT{font-size:15px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #calHint.promo .chT{display:flex;align-items:center;gap:7px;font-size:16px}
+  #calHint .chT em{font-style:normal;color:var(--acc2)}
+  #calHint.late .chT em{color:var(--acc)}
+  #calHint .chNew{font-style:normal;font-size:10.5px;font-weight:800;letter-spacing:.06em;line-height:1.5;padding:1px 7px;border-radius:999px;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2))}
+  #calHint .chS{display:flex;align-items:center;gap:4px;font-size:12.5px;color:var(--mut);font-weight:600;min-width:0;white-space:nowrap;overflow:hidden}
+  #calHint.promo .chS{display:block;white-space:normal;line-height:1.45}
+  #calHint .chS .calTile{width:24px;height:24px;border-radius:7px}
+  #calHint .chS svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+  #calHint .chG{flex:none;width:22px;height:22px;fill:none;stroke:var(--mut);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
   .setacts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:12px;
            padding-bottom:12px;border-bottom:1px solid var(--line)}
   .setacts .btn{padding:5px 9px;font-size:11px}
@@ -1147,7 +1173,7 @@
 
   <div>
     <div class="panel" id="listPanel">
-      <!-- 交換日程的「下一筆交換」提示:7 天內有約、或有過期沒打勾的才出現(內容由 calendar.js 填) -->
+      <!-- 交換日程的入口卡片:沒有排定的交換 → 介紹卡(calPromo);有 → 下一筆交換(calendar.js 的 renderHint) -->
       <button type="button" id="calHint" hidden></button>
       <div class="setsHead"><b id="setsTitle">我的清單</b><span class="sub" id="setsHint">點名稱切換・可拖曳排序</span>
         <button class="btn g setsMore" id="setsMore" aria-haspopup="menu" aria-expanded="false" aria-controls="setsMenu" title="更多">⋯</button>
@@ -1169,7 +1195,6 @@
       <div class="setacts">
         <button class="btn g" id="setAdd">＋ 新增</button>
         <button class="btn g" id="setShare">🔗 分享連結</button>
-        <button class="btn g" id="calBtn" type="button" hidden>📅 交換日程</button>
         <span class="setBreak"></span>
         <label class="switch" id="ballRow"><input type="checkbox" id="showBall"><span class="track"></span><span id="showBallLabel">球種</span></label>
         <span class="sizeCtl" role="group" aria-label="圖片大小">
@@ -1815,37 +1840,37 @@ const I18N_ST={
      ty_flying:'Volador',ty_psychic:'Psíquico',ty_bug:'Bicho',ty_rock:'Roca',ty_ghost:'Fantasma',ty_dragon:'Dragón',ty_dark:'Siniestro',ty_steel:'Acero',ty_fairy:'Hada'}};
 // 分組交換的字串(同 I18N_ST 的理由:整批獨立,不去擠那幾行大物件)
 const I18N_G={
- zh:{cal_load_fail:'交換日程載入失敗，請檢查網路後再試一次',cal_btn:'交換日程',ctip_title:'新功能：交換日程',ctip_body:'記錄哪天要跟誰換什麼：一組一組排好、自動標出特殊交換，還能加到手機行事曆提醒。',ctip_try:'打開看看',untr:'不可交換',untr_tip:'幻之寶可夢、黑白酋雷姆、基格爾德等遊戲裡不能交換的寶可夢(仍可放進清單);點一下隱藏/顯示',g_note_ph:'{g} 組備註(會顯示在圖上),例如:多換一',st_btn:'常用圖片',ed_tab_style:'風格',ed_tab_text:'文字/圖片',ed_tab_more:'設定',gtip_title:'🎉 新功能:分組交換',gtip_body:'想要的一堆、能給的一堆,但只想某些換某些?按畫面底部的「分組」,選顏色再點卡片(橫向滑過去可以一次選多張),同色的互相交換。',gtip_try:'🎨 試試看',ltip_title:'🎉 新功能:配對版型',ltip_body:'分好組之後,這裡選「配對」,每組會排成「我想要 ⇄ 我提供」一塊一塊。圖上的說明文字都可以點兩下改。',ltip_zoom:'💡 電腦版:按住 Ctrl 滾動滑鼠滾輪可以縮放圖片',ltip_try:'✨ 試試看',
+ zh:{cal_promo:'記下跟誰約好換什麼，還能加到手機行事曆提醒',cal_load_fail:'交換日程載入失敗，請檢查網路後再試一次',cal_btn:'交換日程',ctip_title:'新功能：交換日程',ctip_body:'記錄哪天要跟誰換什麼：一組一組排好、自動標出特殊交換，還能加到手機行事曆提醒。',ctip_try:'打開看看',untr:'不可交換',untr_tip:'幻之寶可夢、黑白酋雷姆、基格爾德等遊戲裡不能交換的寶可夢(仍可放進清單);點一下隱藏/顯示',g_note_ph:'{g} 組備註(會顯示在圖上),例如:多換一',st_btn:'常用圖片',ed_tab_style:'風格',ed_tab_text:'文字/圖片',ed_tab_more:'設定',gtip_title:'🎉 新功能:分組交換',gtip_body:'想要的一堆、能給的一堆,但只想某些換某些?按畫面底部的「分組」,選顏色再點卡片(橫向滑過去可以一次選多張),同色的互相交換。',gtip_try:'🎨 試試看',ltip_title:'🎉 新功能:配對版型',ltip_body:'分好組之後,這裡選「配對」,每組會排成「我想要 ⇄ 我提供」一塊一塊。圖上的說明文字都可以點兩下改。',ltip_zoom:'💡 電腦版:按住 Ctrl 滾動滑鼠滾輪可以縮放圖片',ltip_try:'✨ 試試看',
      g_btn:'分組',g_tip:'分組:指定哪些跟哪些交換',g_hint:'點卡片加入 {g} 組,再點一次取消',g_hint_er:'點卡片取消分組',g_erase:'取消',
      g_sort:'同組排一起',g_sorted:'已依組別排序',swap_sides:'上下互換',did_you_mean:'你是不是要找：',swap_tip:'把「我想要的」和「我能提供的」整個對調',swapped:'已將「我想要的」與「我能提供的」互換',g_layout:'版型',g_classic:'一般',g_pair:'配對',g_lr:'左右',g_tb:'上下',g_per_side:'每側數量',
      g_want:'我想要',g_have:'我提供',g_any:'都可以談',g_other:'其他',g_legend:'同色的互相交換',g_legend_free:'沒標的都可以談',
      g_need:'還沒分組:回清單按底部的「分組」,選顏色再點卡片'},
- en:{cal_load_fail:'Couldn’t load the Trade Calendar. Check your connection and try again.',cal_btn:'Trade Calendar',ctip_title:'New: Trade Calendar',ctip_body:'Plan who you’re trading with and when: list each trade, spot Special Trades automatically, and add reminders to your phone’s calendar.',ctip_try:'Take a look',untr:'Untradable',untr_tip:'Pokémon that cannot be traded in the game (Mythicals, Black/White Kyurem, Zygarde…). You can still add them; tap to hide/show',g_note_ph:'Note for group {g} (shown on the image), e.g. 2-for-1',st_btn:'Stickers',ed_tab_style:'Style',ed_tab_text:'Text/Image',ed_tab_more:'More',gtip_title:'🎉 New: trade groups',gtip_body:'Only want to trade some cards for some others? Tap "Group" at the bottom, pick a color and tap cards (swipe sideways to select many). Same color = trade together.',gtip_try:'🎨 Try it',ltip_title:'🎉 New: paired layout',ltip_body:'Once you have groups, choose "Paired" here and each group becomes its own "I want ⇄ I offer" block. Tap any caption on the image to edit it.',ltip_zoom:'💡 On desktop: hold Ctrl and scroll to zoom the image',ltip_try:'✨ Try it',
+ en:{cal_promo:'Plan who you’re trading with and get reminders on your phone',cal_load_fail:'Couldn’t load the Trade Calendar. Check your connection and try again.',cal_btn:'Trade Calendar',ctip_title:'New: Trade Calendar',ctip_body:'Plan who you’re trading with and when: list each trade, spot Special Trades automatically, and add reminders to your phone’s calendar.',ctip_try:'Take a look',untr:'Untradable',untr_tip:'Pokémon that cannot be traded in the game (Mythicals, Black/White Kyurem, Zygarde…). You can still add them; tap to hide/show',g_note_ph:'Note for group {g} (shown on the image), e.g. 2-for-1',st_btn:'Stickers',ed_tab_style:'Style',ed_tab_text:'Text/Image',ed_tab_more:'More',gtip_title:'🎉 New: trade groups',gtip_body:'Only want to trade some cards for some others? Tap "Group" at the bottom, pick a color and tap cards (swipe sideways to select many). Same color = trade together.',gtip_try:'🎨 Try it',ltip_title:'🎉 New: paired layout',ltip_body:'Once you have groups, choose "Paired" here and each group becomes its own "I want ⇄ I offer" block. Tap any caption on the image to edit it.',ltip_zoom:'💡 On desktop: hold Ctrl and scroll to zoom the image',ltip_try:'✨ Try it',
      g_btn:'Group',g_tip:'Groups: choose which cards trade for which',g_hint:'Tap cards to add to group {g}; tap again to remove',g_hint_er:'Tap cards to ungroup',g_erase:'Clear',
      g_sort:'Sort by group',g_sorted:'Sorted by group',swap_sides:'Swap',did_you_mean:'Did you mean: ',swap_tip:'Swap Looking For and For Trade',swapped:'Swapped Looking For and For Trade',g_layout:'Layout',g_classic:'Standard',g_pair:'Paired',g_lr:'Side by side',g_tb:'Stacked',g_per_side:'Per side',
      g_want:'I want',g_have:'I offer',g_any:'Open to offers',g_other:'Other',g_legend:'Same color = trade together',g_legend_free:'unmarked: open to offers',
      g_need:'No groups yet: go back to your list, tap "Group" at the bottom, pick a color and tap cards'},
- ja:{cal_load_fail:'交換カレンダーを読み込めませんでした。接続を確認して、もう一度お試しください。',cal_btn:'交換カレンダー',ctip_title:'新機能：交換カレンダー',ctip_body:'いつ・誰と・何を交換するかを記録。交換ごとに整理でき、特別な交換も自動で判定。スマホのカレンダーにも追加できます。',ctip_try:'見てみる',untr:'交換不可',untr_tip:'幻のポケモンやブラック/ホワイトキュレム、ジガルデなどゲーム内で交換できないポケモン(リストには追加可);タップで表示/非表示',g_note_ph:'{g} グループのメモ(画像に表示)例:2対1',st_btn:'よく使う画像',ed_tab_style:'スタイル',ed_tab_text:'テキスト/画像',ed_tab_more:'設定',gtip_title:'🎉 新機能:グループ交換',gtip_body:'欲しいもの・出せるものの中で、特定の組み合わせだけ交換したい?画面下の「グループ」を押し、色を選んでカードをタップ(横にスワイプでまとめて選択)。同じ色同士で交換します。',gtip_try:'🎨 試してみる',ltip_title:'🎉 新機能:ペアレイアウト',ltip_body:'グループ分けしたら、ここで「ペア」を選ぶと、グループごとに「欲しい ⇄ 出せる」のブロックになります。画像上の説明文はタップして編集できます。',ltip_zoom:'💡 PC:Ctrl を押しながらホイールで拡大・縮小',ltip_try:'✨ 試してみる',
+ ja:{cal_promo:'誰と何を交換するか記録して、スマホのカレンダーで通知',cal_load_fail:'交換カレンダーを読み込めませんでした。接続を確認して、もう一度お試しください。',cal_btn:'交換カレンダー',ctip_title:'新機能：交換カレンダー',ctip_body:'いつ・誰と・何を交換するかを記録。交換ごとに整理でき、特別な交換も自動で判定。スマホのカレンダーにも追加できます。',ctip_try:'見てみる',untr:'交換不可',untr_tip:'幻のポケモンやブラック/ホワイトキュレム、ジガルデなどゲーム内で交換できないポケモン(リストには追加可);タップで表示/非表示',g_note_ph:'{g} グループのメモ(画像に表示)例:2対1',st_btn:'よく使う画像',ed_tab_style:'スタイル',ed_tab_text:'テキスト/画像',ed_tab_more:'設定',gtip_title:'🎉 新機能:グループ交換',gtip_body:'欲しいもの・出せるものの中で、特定の組み合わせだけ交換したい?画面下の「グループ」を押し、色を選んでカードをタップ(横にスワイプでまとめて選択)。同じ色同士で交換します。',gtip_try:'🎨 試してみる',ltip_title:'🎉 新機能:ペアレイアウト',ltip_body:'グループ分けしたら、ここで「ペア」を選ぶと、グループごとに「欲しい ⇄ 出せる」のブロックになります。画像上の説明文はタップして編集できます。',ltip_zoom:'💡 PC:Ctrl を押しながらホイールで拡大・縮小',ltip_try:'✨ 試してみる',
      g_btn:'グループ',g_tip:'グループ:どれとどれを交換するか指定',g_hint:'カードをタップで {g} グループに追加、もう一度で解除',g_hint_er:'カードをタップでグループ解除',g_erase:'解除',
      g_sort:'グループ順に並べる',g_sorted:'グループ順に並べました',swap_sides:'入れ替え',did_you_mean:'もしかして：',swap_tip:'「ほしいもの」と「ゆずれるもの」を入れ替え',swapped:'「ほしいもの」と「ゆずれるもの」を入れ替えました',g_layout:'レイアウト',g_classic:'標準',g_pair:'ペア',g_lr:'左右',g_tb:'上下',g_per_side:'片側の数',
      g_want:'欲しい',g_have:'出せる',g_any:'応相談',g_other:'その他',g_legend:'同じ色同士で交換',g_legend_free:'印なしは応相談',
      g_need:'まだグループがありません:リスト画面下の「グループ」を押し、色を選んでカードをタップ'},
- ko:{cal_load_fail:'교환 일정을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.',cal_btn:'교환 일정',ctip_title:'새 기능: 교환 일정',ctip_body:'언제 누구와 무엇을 교환할지 기록하세요. 교환마다 정리하고, 특별한 교환은 자동으로 표시되며, 휴대폰 캘린더에 알림도 추가할 수 있어요.',ctip_try:'열어 보기',untr:'교환 불가',untr_tip:'환상의 포켓몬, 블랙/화이트 큐레무, 지가르데 등 게임에서 교환할 수 없는 포켓몬(목록에는 추가 가능). 탭하면 숨기기/보이기',g_note_ph:'{g} 그룹 메모(이미지에 표시), 예: 2대1',st_btn:'자주 쓰는 이미지',ed_tab_style:'스타일',ed_tab_text:'텍스트/이미지',ed_tab_more:'설정',gtip_title:'🎉 새 기능: 그룹 교환',gtip_body:'원하는 것과 드릴 것 중 특정 조합만 교환하고 싶나요? 화면 아래 「그룹」을 누르고 색을 고른 뒤 카드를 탭하세요(옆으로 밀면 여러 장 선택). 같은 색끼리 교환해요.',gtip_try:'🎨 해 보기',ltip_title:'🎉 새 기능: 짝지어 보기',ltip_body:'그룹을 나눴다면 여기서 「짝지어 보기」를 고르세요. 그룹마다 「원해요 ⇄ 드려요」 블록으로 정리됩니다. 이미지 위 설명 글은 탭해서 수정할 수 있어요.',ltip_zoom:'💡 PC: Ctrl을 누른 채 휠을 굴리면 확대/축소',ltip_try:'✨ 해 보기',
+ ko:{cal_promo:'누구와 무엇을 교환할지 기록하고 휴대폰 캘린더로 알림 받기',cal_load_fail:'교환 일정을 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.',cal_btn:'교환 일정',ctip_title:'새 기능: 교환 일정',ctip_body:'언제 누구와 무엇을 교환할지 기록하세요. 교환마다 정리하고, 특별한 교환은 자동으로 표시되며, 휴대폰 캘린더에 알림도 추가할 수 있어요.',ctip_try:'열어 보기',untr:'교환 불가',untr_tip:'환상의 포켓몬, 블랙/화이트 큐레무, 지가르데 등 게임에서 교환할 수 없는 포켓몬(목록에는 추가 가능). 탭하면 숨기기/보이기',g_note_ph:'{g} 그룹 메모(이미지에 표시), 예: 2대1',st_btn:'자주 쓰는 이미지',ed_tab_style:'스타일',ed_tab_text:'텍스트/이미지',ed_tab_more:'설정',gtip_title:'🎉 새 기능: 그룹 교환',gtip_body:'원하는 것과 드릴 것 중 특정 조합만 교환하고 싶나요? 화면 아래 「그룹」을 누르고 색을 고른 뒤 카드를 탭하세요(옆으로 밀면 여러 장 선택). 같은 색끼리 교환해요.',gtip_try:'🎨 해 보기',ltip_title:'🎉 새 기능: 짝지어 보기',ltip_body:'그룹을 나눴다면 여기서 「짝지어 보기」를 고르세요. 그룹마다 「원해요 ⇄ 드려요」 블록으로 정리됩니다. 이미지 위 설명 글은 탭해서 수정할 수 있어요.',ltip_zoom:'💡 PC: Ctrl을 누른 채 휠을 굴리면 확대/축소',ltip_try:'✨ 해 보기',
      g_btn:'그룹',g_tip:'그룹: 어떤 것끼리 교환할지 지정',g_hint:'카드를 탭하면 {g} 그룹에 추가, 다시 탭하면 해제',g_hint_er:'카드를 탭하면 그룹 해제',g_erase:'해제',
      g_sort:'그룹별 정렬',g_sorted:'그룹별로 정렬했습니다',swap_sides:'서로 바꾸기',did_you_mean:'혹시 이것을 찾으세요? ',swap_tip:'‘원하는 것’과 ‘줄 수 있는 것’을 서로 바꾸기',swapped:'‘원하는 것’과 ‘줄 수 있는 것’을 서로 바꿨어요',g_layout:'레이아웃',g_classic:'기본',g_pair:'짝지어 보기',g_lr:'좌우',g_tb:'위아래',g_per_side:'한쪽 개수',
      g_want:'원해요',g_have:'드려요',g_any:'협의 가능',g_other:'기타',g_legend:'같은 색끼리 교환',g_legend_free:'표시 없음은 협의 가능',
      g_need:'아직 그룹이 없어요: 목록 화면 아래 「그룹」을 누르고 색을 고른 뒤 카드를 탭하세요'},
- fr:{cal_load_fail:'Impossible de charger l’agenda des échanges. Vérifiez votre connexion et réessayez.',cal_btn:'Agenda des échanges',ctip_title:'Nouveau : agenda des échanges',ctip_body:'Notez quand et avec qui vous échangez : chaque échange est détaillé, les Échanges spéciaux sont repérés automatiquement et vous pouvez ajouter des rappels à votre agenda.',ctip_try:'Découvrir',untr:'Non échangeable',untr_tip:'Pokémon impossibles à échanger en jeu (fabuleux, Kyurem Noir/Blanc, Zygarde…). Vous pouvez quand même les ajouter ; touchez pour masquer/afficher',g_note_ph:'Note du groupe {g} (affichée sur l’image), ex. 2 contre 1',st_btn:'Autocollants',ed_tab_style:'Style',ed_tab_text:'Texte/Image',ed_tab_more:'Plus',gtip_title:'🎉 Nouveau : groupes d’échange',gtip_body:'Vous voulez échanger seulement certaines cartes contre certaines autres ? Touchez « Groupes » en bas, choisissez une couleur puis touchez des cartes (glissez latéralement pour en sélectionner plusieurs). Même couleur = échange ensemble.',gtip_try:'🎨 Essayer',ltip_title:'🎉 Nouveau : mise en page par paires',ltip_body:'Une fois les groupes faits, choisissez « Par paires » ici : chaque groupe devient un bloc « Je cherche ⇄ Je propose ». Touchez un texte de l’image pour le modifier.',ltip_zoom:'💡 Sur ordinateur : Ctrl + molette pour zoomer',ltip_try:'✨ Essayer',
+ fr:{cal_promo:'Notez vos échanges prévus et recevez des rappels sur votre téléphone',cal_load_fail:'Impossible de charger l’agenda des échanges. Vérifiez votre connexion et réessayez.',cal_btn:'Agenda des échanges',ctip_title:'Nouveau : agenda des échanges',ctip_body:'Notez quand et avec qui vous échangez : chaque échange est détaillé, les Échanges spéciaux sont repérés automatiquement et vous pouvez ajouter des rappels à votre agenda.',ctip_try:'Découvrir',untr:'Non échangeable',untr_tip:'Pokémon impossibles à échanger en jeu (fabuleux, Kyurem Noir/Blanc, Zygarde…). Vous pouvez quand même les ajouter ; touchez pour masquer/afficher',g_note_ph:'Note du groupe {g} (affichée sur l’image), ex. 2 contre 1',st_btn:'Autocollants',ed_tab_style:'Style',ed_tab_text:'Texte/Image',ed_tab_more:'Plus',gtip_title:'🎉 Nouveau : groupes d’échange',gtip_body:'Vous voulez échanger seulement certaines cartes contre certaines autres ? Touchez « Groupes » en bas, choisissez une couleur puis touchez des cartes (glissez latéralement pour en sélectionner plusieurs). Même couleur = échange ensemble.',gtip_try:'🎨 Essayer',ltip_title:'🎉 Nouveau : mise en page par paires',ltip_body:'Une fois les groupes faits, choisissez « Par paires » ici : chaque groupe devient un bloc « Je cherche ⇄ Je propose ». Touchez un texte de l’image pour le modifier.',ltip_zoom:'💡 Sur ordinateur : Ctrl + molette pour zoomer',ltip_try:'✨ Essayer',
      g_btn:'Groupes',g_tip:'Groupes : choisir quoi échanger contre quoi',g_hint:'Touchez des cartes pour les ajouter au groupe {g} ; touchez à nouveau pour retirer',g_hint_er:'Touchez des cartes pour les retirer du groupe',g_erase:'Retirer',
      g_sort:'Trier par groupe',g_sorted:'Trié par groupe',swap_sides:'Inverser',did_you_mean:'Vouliez-vous dire : ',swap_tip:'Inverser « Je recherche » et « Je propose »',swapped:'« Je recherche » et « Je propose » inversés',g_layout:'Mise en page',g_classic:'Standard',g_pair:'Par paires',g_lr:'Côte à côte',g_tb:'Empilé',g_per_side:'Par côté',
      g_want:'Je cherche',g_have:'Je propose',g_any:'À discuter',g_other:'Autres',g_legend:'Même couleur = échange ensemble',g_legend_free:'sans marque : à discuter',
      g_need:'Aucun groupe : revenez à la liste, touchez « Groupes » en bas, choisissez une couleur puis touchez des cartes'},
- de:{cal_load_fail:'Der Tauschkalender konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.',cal_btn:'Tauschkalender',ctip_title:'Neu: Tauschkalender',ctip_body:'Halte fest, wann du mit wem was tauschst: jeder Tausch einzeln, Spezial-Tausche werden automatisch erkannt, und du kannst Erinnerungen in deinen Kalender eintragen.',ctip_try:'Ansehen',untr:'Nicht tauschbar',untr_tip:'Im Spiel nicht tauschbare Pokémon (Mysteriöse, Schwarzes/Weißes Kyurem, Zygarde…). Hinzufügen geht trotzdem; antippen zum Aus-/Einblenden',g_note_ph:'Notiz für Gruppe {g} (im Bild), z. B. 2 gegen 1',st_btn:'Sticker',ed_tab_style:'Stil',ed_tab_text:'Text/Bild',ed_tab_more:'Mehr',gtip_title:'🎉 Neu: Tauschgruppen',gtip_body:'Nur bestimmte Karten gegen bestimmte andere tauschen? unten „Gruppen“ antippen, Farbe wählen und Karten antippen (seitlich wischen wählt mehrere). Gleiche Farbe = zusammen tauschen.',gtip_try:'🎨 Ausprobieren',ltip_title:'🎉 Neu: paarweises Layout',ltip_body:'Nach dem Gruppieren hier „Paarweise“ wählen – jede Gruppe wird zu einem Block „Ich suche ⇄ Ich biete“. Texte im Bild lassen sich antippen und bearbeiten.',ltip_zoom:'💡 Am Computer: Strg gedrückt halten und scrollen zum Zoomen',ltip_try:'✨ Ausprobieren',
+ de:{cal_promo:'Plane, mit wem du was tauschst – mit Erinnerung im Handy-Kalender',cal_load_fail:'Der Tauschkalender konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.',cal_btn:'Tauschkalender',ctip_title:'Neu: Tauschkalender',ctip_body:'Halte fest, wann du mit wem was tauschst: jeder Tausch einzeln, Spezial-Tausche werden automatisch erkannt, und du kannst Erinnerungen in deinen Kalender eintragen.',ctip_try:'Ansehen',untr:'Nicht tauschbar',untr_tip:'Im Spiel nicht tauschbare Pokémon (Mysteriöse, Schwarzes/Weißes Kyurem, Zygarde…). Hinzufügen geht trotzdem; antippen zum Aus-/Einblenden',g_note_ph:'Notiz für Gruppe {g} (im Bild), z. B. 2 gegen 1',st_btn:'Sticker',ed_tab_style:'Stil',ed_tab_text:'Text/Bild',ed_tab_more:'Mehr',gtip_title:'🎉 Neu: Tauschgruppen',gtip_body:'Nur bestimmte Karten gegen bestimmte andere tauschen? unten „Gruppen“ antippen, Farbe wählen und Karten antippen (seitlich wischen wählt mehrere). Gleiche Farbe = zusammen tauschen.',gtip_try:'🎨 Ausprobieren',ltip_title:'🎉 Neu: paarweises Layout',ltip_body:'Nach dem Gruppieren hier „Paarweise“ wählen – jede Gruppe wird zu einem Block „Ich suche ⇄ Ich biete“. Texte im Bild lassen sich antippen und bearbeiten.',ltip_zoom:'💡 Am Computer: Strg gedrückt halten und scrollen zum Zoomen',ltip_try:'✨ Ausprobieren',
      g_btn:'Gruppen',g_tip:'Gruppen: festlegen, was gegen was getauscht wird',g_hint:'Karten antippen, um sie Gruppe {g} hinzuzufügen; erneut tippen zum Entfernen',g_hint_er:'Karten antippen, um die Gruppe zu entfernen',g_erase:'Entfernen',
      g_sort:'Nach Gruppe sortieren',g_sorted:'Nach Gruppe sortiert',swap_sides:'Vertauschen',did_you_mean:'Meinten Sie: ',swap_tip:'Gesucht und Biete vertauschen',swapped:'Gesucht und Biete vertauscht',g_layout:'Layout',g_classic:'Standard',g_pair:'Paarweise',g_lr:'Nebeneinander',g_tb:'Untereinander',g_per_side:'Pro Seite',
      g_want:'Ich suche',g_have:'Ich biete',g_any:'Verhandelbar',g_other:'Sonstige',g_legend:'Gleiche Farbe = zusammen tauschen',g_legend_free:'ohne Markierung: verhandelbar',
      g_need:'Noch keine Gruppen: zurück zur Liste, unten „Gruppen“ antippen, Farbe wählen und Karten antippen'},
- es:{cal_load_fail:'No se pudo cargar la agenda de intercambios. Comprueba tu conexión e inténtalo de nuevo.',cal_btn:'Agenda de intercambios',ctip_title:'Nuevo: agenda de intercambios',ctip_body:'Anota cuándo y con quién vas a intercambiar: cada intercambio por separado, los intercambios especiales se marcan solos y puedes añadir recordatorios a tu calendario.',ctip_try:'Ver',untr:'No intercambiable',untr_tip:'Pokémon que no se pueden intercambiar en el juego (singulares, Kyurem Negro/Blanco, Zygarde…). Puedes añadirlos igual; toca para ocultar/mostrar',g_note_ph:'Nota del grupo {g} (se ve en la imagen), p. ej. 2 por 1',st_btn:'Stickers',ed_tab_style:'Estilo',ed_tab_text:'Texto/Imagen',ed_tab_more:'Más',gtip_title:'🎉 Novedad: grupos de intercambio',gtip_body:'¿Solo quieres cambiar ciertas cartas por otras concretas? Toca «Grupos» abajo, elige un color y toca cartas (desliza de lado para elegir varias). Mismo color = se intercambian juntos.',gtip_try:'🎨 Probar',ltip_title:'🎉 Novedad: diseño por parejas',ltip_body:'Con los grupos hechos, elige «Por parejas» aquí y cada grupo será un bloque «Busco ⇄ Ofrezco». Toca cualquier texto de la imagen para editarlo.',ltip_zoom:'💡 En ordenador: mantén Ctrl y usa la rueda para hacer zoom',ltip_try:'✨ Probar',
+ es:{cal_promo:'Anota con quién vas a intercambiar y recibe avisos en tu móvil',cal_load_fail:'No se pudo cargar la agenda de intercambios. Comprueba tu conexión e inténtalo de nuevo.',cal_btn:'Agenda de intercambios',ctip_title:'Nuevo: agenda de intercambios',ctip_body:'Anota cuándo y con quién vas a intercambiar: cada intercambio por separado, los intercambios especiales se marcan solos y puedes añadir recordatorios a tu calendario.',ctip_try:'Ver',untr:'No intercambiable',untr_tip:'Pokémon que no se pueden intercambiar en el juego (singulares, Kyurem Negro/Blanco, Zygarde…). Puedes añadirlos igual; toca para ocultar/mostrar',g_note_ph:'Nota del grupo {g} (se ve en la imagen), p. ej. 2 por 1',st_btn:'Stickers',ed_tab_style:'Estilo',ed_tab_text:'Texto/Imagen',ed_tab_more:'Más',gtip_title:'🎉 Novedad: grupos de intercambio',gtip_body:'¿Solo quieres cambiar ciertas cartas por otras concretas? Toca «Grupos» abajo, elige un color y toca cartas (desliza de lado para elegir varias). Mismo color = se intercambian juntos.',gtip_try:'🎨 Probar',ltip_title:'🎉 Novedad: diseño por parejas',ltip_body:'Con los grupos hechos, elige «Por parejas» aquí y cada grupo será un bloque «Busco ⇄ Ofrezco». Toca cualquier texto de la imagen para editarlo.',ltip_zoom:'💡 En ordenador: mantén Ctrl y usa la rueda para hacer zoom',ltip_try:'✨ Probar',
      g_btn:'Grupos',g_tip:'Grupos: elige qué se cambia por qué',g_hint:'Toca cartas para añadirlas al grupo {g}; vuelve a tocar para quitar',g_hint_er:'Toca cartas para quitarles el grupo',g_erase:'Quitar',
      g_sort:'Ordenar por grupo',g_sorted:'Ordenado por grupo',swap_sides:'Invertir',did_you_mean:'Quizás quisiste decir: ',swap_tip:'Invertir Busco y Ofrezco',swapped:'Se invirtieron Busco y Ofrezco',g_layout:'Diseño',g_classic:'Estándar',g_pair:'Por parejas',g_lr:'Lado a lado',g_tb:'Apilado',g_per_side:'Por lado',
      g_want:'Busco',g_have:'Ofrezco',g_any:'A negociar',g_other:'Otros',g_legend:'Mismo color = se intercambian juntos',g_legend_free:'sin marca: a negociar',
@@ -2038,7 +2063,7 @@ async function applyLang(lang){
     else if(t.id==='lab-have')t.text='🟡 '+tr('have'); }
   applyStaticI18n();
   render(); drawLists(); if($('#baseCv').width)renderBase();
-  syncCalEntry();   // 交換日程目前只有繁中:換語言時入口跟著顯示/隱藏
+  syncCalEntry();   // 交換日程的入口卡片跟著換語言
 }
 /* ===== 搜尋結果顯示的 title / description(依語言)=====
    以前 description 全部語言都是同一段英文(還夾一句中文),切換語言也不會改。
@@ -2266,7 +2291,6 @@ async function boot(){
   { let v=null; try{ v=localStorage.getItem('tlEdTools'); }catch(e){}
     setEdTools(v!=='0', v?undefined:false); }
   $('#setShare').onclick=shareLink;   // 產生短連結分享/匯入清單
-  $('#calBtn').onclick=()=>openCal();  // 交換日程(calendar.js 第一次點才載入)
   // 首次進站:顯示一次歡迎提示,看過就記住不再顯示
   $('#supLater').onclick=closeSupportModal;
   setupPriceModal();
@@ -4255,7 +4279,7 @@ const TIPS=[
     onTry:()=>{ if(isPhoneEd()) setEdTab('layout',true); if(!isPair()) setGrpStyle('pair',undefined); } },
   // 交換日程:live = 不受 TIPS_ON 總開關影響(舊的三則維持關閉,只提示這個新功能)
   { key:'tlSeenCalTip', ctx:'list', live:true, title:'ctip_title', body:()=>tr('ctip_body'), tryL:'ctip_try',
-    find:()=>isVis($('#calBtn'))?$('#calBtn'):null, onTry:()=>openCal() }];
+    find:()=>isVis($('#calHint'))?$('#calHint'):null, onTry:()=>openCal() }];
 let PTIP=null, _ptipTimer=null;
 function seenTip(s){ try{ return localStorage.getItem(s.key)==='1'; }catch(e){ return true; } }   // 讀不到就當看過,免得每次都跳
 // 總開關:新功能提示目前停用(不再跳聚光燈)。程式與 TIPS 先留著,之後要再提示新功能改回 true 即可。
@@ -5651,7 +5675,7 @@ function updateAuthUI(user){
 /* ===== 交換日程(日曆)=====
    程式在 calendar.js,第一次用到才載入:這支檔案已經很大,沒用到日曆的人不必多下載。
    改了 calendar.js 要一起改 CAL_JS 的 ?v=,不然會讀到快取的舊版。 */
-const CAL_JS='calendar.js?v=2';
+const CAL_JS='calendar.js?v=3';
 let _calLoad=null;
 function loadCal(){
   return _calLoad||(_calLoad=new Promise((res,rej)=>{
@@ -5662,16 +5686,29 @@ function loadCal(){
 }
 const calOn=()=>true;   // 7 種語言都有了(字串在 calendar.js 的 L10N);留著這個開關,之後要暫停入口改這裡就好
 async function openCal(date){
-  const b=$('#calBtn'); if(b) b.disabled=true;
+  const h=$('#calHint'); if(h) h.classList.add('busy');
+  try{ localStorage.setItem('tlCalOpened','1'); }catch(e){}   // 打開過 → 介紹卡的 NEW 拿掉
   try{ (await loadCal()).open(date); }
   catch(e){ console.error(e); toast(tr('cal_load_fail')); }
-  finally{ if(b) b.disabled=false; }
+  finally{ if(h) h.classList.remove('busy'); }
 }
-// 入口按鈕跟著語言顯示/隱藏;有日程資料(本機有,或已登入、雲端可能有)才在閒置時先載入,
-// 好在清單上方顯示「下一筆交換」
+// 入口卡片的「介紹」版:還沒有排定的交換時顯示(不用載 calendar.js);有交換時 calendar.js 會換成下一筆交換
+const CAL_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17.2h2"/></svg>';
+function calPromo(){
+  const h=$('#calHint'); if(!h) return;
+  if(!calOn()){ h.hidden=true; return; }
+  let seen=false; try{ seen=localStorage.getItem('tlCalOpened')==='1'; }catch(e){}
+  h.className='promo';
+  h.innerHTML='<span class="chIc">'+CAL_ICON+'</span><span class="chM"><span class="chT">'+escHtml(tr('cal_btn'))+(seen?'':'<i class="chNew">NEW</i>')+'</span>'
+    +'<span class="chS">'+escHtml(tr('cal_promo'))+'</span></span><svg class="chG" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  h.setAttribute('aria-label',tr('cal_btn'));
+  h.onclick=()=>openCal(); h.hidden=false;
+}
+// 入口卡片先顯示介紹版;有日程資料(本機有,或已登入、雲端可能有)才在閒置時載入 calendar.js,
+// 好把卡片換成「下一筆交換」
 function syncCalEntry(){
-  const b=$('#calBtn'); if(b){ b.hidden=!calOn(); b.textContent='📅 '+tr('cal_btn'); }
   if(window.TLCal){ if(TLCal.relang) TLCal.relang(); TLCal.renderHint(); return; }   // 換語言:日曆下次打開時用新語言重建
+  calPromo();
   if(!calOn()) return;
   let has=false; try{ has=!!localStorage.getItem('tlCal'); }catch(e){}
   if(has||window.__tlAuthUid) (window.requestIdleCallback||(f=>setTimeout(f,1200)))(()=>{ loadCal().catch(()=>{}); });

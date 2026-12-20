@@ -901,6 +901,7 @@ def head_html(p, title, desc, url, og_image, jsonld, preload=None, og_type="arti
 {pre}<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8866689605007086" crossorigin="anonymous"></script>
 <script src="{p}js/analytics.js"></script>
 <script src="{p}config.js"></script>
+<script src="{p}js/pageview-counter.js" defer></script>
 <link rel="stylesheet" href="{p}css/main.css">
 <link rel="stylesheet" href="{p}css/events.css">
 {ld}</head>'''
