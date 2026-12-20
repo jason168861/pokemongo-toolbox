@@ -769,6 +769,19 @@
   body.editmode #edZoom{display:flex;align-items:center;gap:10px;flex:none;margin-top:6px}
   body.editmode #edZoom .edHint{margin:0;flex:none;white-space:nowrap}
   body.editmode #edZoom #edSize{flex:1 1 auto;min-width:0;margin:0}
+  /* 縮放滑桿:原生的把手很小,手機上要剛好按在把手上才拖得動。改成整條橫桿都是觸控區(setupZoomBar):
+     按在把手附近 → 從原位置拖;按在軌道其他地方 → 直接跳過去再拖。原生 input 只留給鍵盤,所以 pointer-events:none。 */
+  body.editmode #edZoom{touch-action:none;cursor:pointer;user-select:none;-webkit-user-select:none;padding:6px 2px;margin-top:2px}
+  #edSize{-webkit-appearance:none;appearance:none;height:30px;background:transparent;pointer-events:none}
+  #edSize:focus-visible{outline:2px solid var(--acc2);outline-offset:2px;border-radius:999px}
+  #edSize::-webkit-slider-runnable-track{height:6px;border-radius:999px;
+    background:linear-gradient(90deg,var(--acc2) 0,var(--acc2) var(--zp,0%),var(--line) var(--zp,0%),var(--line) 100%)}
+  #edSize::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;
+    background:#fff;border:3px solid var(--acc2);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  #edSize::-moz-range-track{height:6px;border-radius:999px;background:var(--line)}
+  #edSize::-moz-range-progress{height:6px;border-radius:999px;background:var(--acc2)}
+  #edSize::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid var(--acc2);box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  body.editmode #edZoom.dragging #edSize::-webkit-slider-thumb{transform:scale(1.12)}
   /* 工具區收合鈕(只在製圖畫面出現)。
      第一版是「灰字 + 1px 細框」,在深色面板上看起來像分隔線,沒人知道可以按。
      改成一次給四個「這是按鈕」的訊號:藥丸外框、強調色的框與字、實心箭頭圓點、
@@ -1068,6 +1081,11 @@
   }
   /* 一開始只顯示清單;按「開始製圖」進入編輯模式才出現編輯/預覽面板 */
   body:not(.editmode) #editPanel{display:none}
+  /* AdSense 錨定廣告(自動廣告)停在畫面上緣／下緣時,全螢幕的畫面往內縮,廣告和它的收合鈕才不會蓋到「完成」等按鈕。
+     高度由 watchAnchorAds() 量好放在 --adTop / --adBot;只動我們自己的版面,不動廣告本身。交換日程的面板在 calendar.js 用同一組變數。 */
+  body.editmode #editPanel{padding-top:max(8px,calc(var(--adTop,0px) + 6px));padding-bottom:max(8px,calc(var(--adBot,0px) + 6px))}
+  @media (min-width:900px){ body.editmode #editPanel{padding-top:max(10px,calc(var(--adTop,0px) + 6px));padding-bottom:max(10px,calc(var(--adBot,0px) + 6px))} }
+  #selPanel{top:calc(10px + var(--adTop,0px));bottom:calc(10px + var(--adBot,0px))}
   /* 工具下方的使用說明與 FAQ(內容在 data/guide/<語言>.json,見 loadGuide)與頁尾連結 */
   .tlGuide{line-height:1.75;font-size:15px;padding-top:8px;padding-bottom:8px}
   .tlGuide[hidden],.tlFoot[hidden]{display:none}
@@ -2373,6 +2391,7 @@ async function boot(){
   for(const b of document.querySelectorAll('.grpDir')) b.onclick=()=>setGrpStyle(undefined,b.dataset.gd);
   $('#txtReset').onclick=()=>{ snapshot(); TEXTS=[]; SEL=null; renderBase(); syncTools(); };
   $('#edSize').oninput=applyZoom;   // 縮放整個檢視(文字大小改用右下把手拖曳)
+  setupZoomBar();
   $('#edColor').onpointerdown=()=>{ if(SEL)snapshot(); };
   $('#edColor').oninput=()=>{ if(SEL){ SEL.color=$('#edColor').value; SEL.autoColor=false; layoutTexts(); } };
   $('#edStyle').onclick=()=>{ if(!SEL)return; snapshot(); cycleStyle(SEL); layoutTexts(); };
@@ -2515,7 +2534,7 @@ function setMode(m){
     // 電腦版:少於 100 隻用最小(整張顯示),否則約 1/8 位置;手機維持約 1/4
     const total=LIST.want.length+LIST.have.length;
     $('#edSize').value = window.innerWidth>=900 ? (total<100 ? 0 : 13) : 25;
-    document.body.classList.add('editmode');
+    document.body.classList.add('editmode'); if(window.measureAnchorAds) measureAnchorAds();
     try{ history.pushState({tlEdit:1},''); }catch(e){}   // 讓「返回/右滑」先回到清單,而不是離站
   }else{
     SEL=null;                                   // 離開編輯 → 清掉選取虛線框
@@ -3458,6 +3477,26 @@ function sharpEnough(x,w,h){
     return black&&white;   // 黑白仍分明 → 未被降採樣,此尺寸清晰可用
   }catch(e){ return false; }   // getImageData 失敗(超限)→ 視為不可用
 }
+/* 縮放橫桿的觸控:整條 #edZoom 都能按(見 CSS 的說明)。把手寬 28px,它的中心只會在軌道內縮半個把手的範圍裡移動。 */
+function setupZoomBar(){
+  const bar=$('#edZoom'), inp=$('#edSize'); if(!bar||!inp) return;
+  const HALF=14, GRAB=24;   // 把手半徑;按在把手中心 ±24px 內算「抓住把手」,保持原本的相對位置拖
+  let id=null, off=0, raf=0, want=null;
+  const geo=()=>{ const r=inp.getBoundingClientRect(); return {l:r.left+HALF, w:Math.max(1,r.width-HALF*2)}; };
+  const set=x=>{ const g=geo(); want=Math.max(0,Math.min(100,(x+off-g.l)/g.w*100));
+    if(!raf) raf=requestAnimationFrame(()=>{ raf=0; if(want==null) return; inp.value=want; want=null; applyZoom(); }); };
+  bar.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0) return;
+    if(e.target.closest('.edHint')) return;   // 電腦版左邊的說明文字不算軌道
+    const g=geo(), tx=g.l+(+inp.value||0)/100*g.w;
+    off=Math.abs(e.clientX-tx)<=GRAB ? tx-e.clientX : 0;   // 抓把手:不跳;按軌道:跳到手指的位置
+    id=e.pointerId; try{ bar.setPointerCapture(id); }catch(_){}
+    bar.classList.add('dragging'); e.preventDefault(); set(e.clientX);
+  });
+  bar.addEventListener('pointermove',e=>{ if(e.pointerId===id) set(e.clientX); });
+  const end=e=>{ if(e.pointerId!==id) return; id=null; bar.classList.remove('dragging'); };
+  bar.addEventListener('pointerup',end); bar.addEventListener('pointercancel',end);
+}
 let LAYH=1000;   // 目前版面總高(layout 單位),供縮放滑桿計算
 // 縮放滑桿:0=整張顯示(符合高度)、50=符合寬度、100=再放大;由此設定 #baseCv 的顯示寬度,超出則捲動
 function applyZoom(){
@@ -3466,6 +3505,7 @@ function applyZoom(){
   const availW=editor.clientWidth||1, availH=editor.clientHeight||1;
   const wContain=Math.min(availW, availH*(LAYW/Math.max(LAYH,1)));   // 符合高度時的寬度
   const t=(+$('#edSize').value||0)/100;
+  $('#edSize').style.setProperty('--zp',(t*100)+'%');   // 滑桿軌道的填色
   const w = t<=0.5 ? wContain+(availW-wContain)*(t/0.5) : availW+(availW*1.6)*((t-0.5)/0.5);
   // floor 不用 round:「整張顯示」時四捨五入會讓高度多出 1px → 冒出一條沒必要的捲軸
   cv.style.width=Math.max(60,Math.floor(w))+'px';
@@ -5675,7 +5715,7 @@ function updateAuthUI(user){
 /* ===== 交換日程(日曆)=====
    程式在 calendar.js,第一次用到才載入:這支檔案已經很大,沒用到日曆的人不必多下載。
    改了 calendar.js 要一起改 CAL_JS 的 ?v=,不然會讀到快取的舊版。 */
-const CAL_JS='calendar.js?v=3';
+const CAL_JS='calendar.js?v=4';
 let _calLoad=null;
 function loadCal(){
   return _calLoad||(_calLoad=new Promise((res,rej)=>{
@@ -5714,6 +5754,27 @@ function syncCalEntry(){
   if(has||window.__tlAuthUid) (window.requestIdleCallback||(f=>setTimeout(f,1200)))(()=>{ loadCal().catch(()=>{}); });
 }
 window.addEventListener('tlauth',()=>{ if(window.TLCal) TLCal.onAuth(); else syncCalEntry(); });
+/* 錨定廣告佔掉的高度 → CSS 變數 --adTop / --adBot(見 CSS 的說明)。
+   錨定廣告是 position:fixed、寬度接近整個畫面、貼著上緣或下緣的 ins.adsbygoogle;收合鈕是它裡面的元素,一起量進去。
+   插頁廣告(整個畫面)、桌機的側邊廣告(窄而高)都不算。廣告會自己出現、收合、關掉 → 每 1.5 秒重量一次(只有幾個元素,很便宜)。 */
+(function watchAnchorAds(){
+  let last='';
+  function measure(){
+    let top=0, bot=0; const vw=innerWidth, vh=innerHeight;
+    for(const el of document.querySelectorAll('ins.adsbygoogle')){
+      const cs=getComputedStyle(el); if(cs.position!=='fixed'||cs.display==='none'||cs.visibility==='hidden') continue;
+      const r=el.getBoundingClientRect(); if(r.width<vw*0.6||!r.height||r.height>vh*0.5) continue;
+      let t=r.top, b=r.bottom;
+      for(const c of el.querySelectorAll('*')){ const q=c.getBoundingClientRect(); if(q.width&&q.height){ if(q.top<t) t=q.top; if(q.bottom>b) b=q.bottom; } }
+      if(r.top<=2) top=Math.max(top,b); else if(r.bottom>=vh-2) bot=Math.max(bot,vh-t);
+    }
+    const k=Math.ceil(Math.max(0,top))+'|'+Math.ceil(Math.max(0,bot)); if(k===last) return; last=k;
+    const R=document.documentElement.style, v=k.split('|');
+    R.setProperty('--adTop',v[0]+'px'); R.setProperty('--adBot',v[1]+'px');
+  }
+  setInterval(measure,1500); addEventListener('resize',measure);
+  window.measureAnchorAds=measure;   // 打開全螢幕畫面時先量一次,不用等下一輪
+})();
 // 給 Firebase 模組(另一支 type=module 腳本)呼叫的橋接
 window.__TL={
   applyData, collect, updateAuthUI, ready:bootReady, applyShared,

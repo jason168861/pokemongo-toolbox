@@ -545,12 +545,15 @@ body.calOpen{overflow:hidden}
 .calApp{position:relative;width:100%;height:100%;background:var(--cbase);display:flex;flex-direction:column;overflow:hidden;
   transform:translateY(16px);transition:transform .26s cubic-bezier(.2,.8,.2,1)}
 .calMask.in .calApp{transform:none}
+/* 錨定廣告(上緣／下緣)佔掉的高度:index.html 的 watchAnchorAds() 量好放在 --adTop / --adBot → 面板往內縮,廣告的收合鈕才不會蓋到關閉、取消、完成 */
+.calApp,.calFullP{padding-top:var(--adTop,0px);padding-bottom:var(--adBot,0px)}
+.calSheetMask{padding-top:var(--adTop,0px);padding-bottom:var(--adBot,0px)}
 @media(min-width:960px){
-  #calMask{align-items:center;padding:24px}
-  .calApp{width:min(1180px,100%);height:min(880px,100%);border-radius:24px;box-shadow:0 30px 90px rgba(0,0,0,.5);transform:scale(.985) translateY(8px)}
+  #calMask{align-items:center;padding:max(24px,calc(var(--adTop,0px) + 12px)) 24px max(24px,calc(var(--adBot,0px) + 12px))}
+  .calApp{padding-top:0;padding-bottom:0;width:min(1180px,100%);height:min(880px,100%);border-radius:24px;box-shadow:0 30px 90px rgba(0,0,0,.5);transform:scale(.985) translateY(8px)}
 }
 .calSheetMask{align-items:flex-end;justify-content:center}
-.calSheet{position:relative;width:100%;max-height:90vh;background:var(--cbase);border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden;
+.calSheet{position:relative;width:100%;max-height:calc(90vh - var(--adTop,0px) - var(--adBot,0px));background:var(--cbase);border-radius:24px 24px 0 0;display:flex;flex-direction:column;overflow:hidden;
   box-shadow:0 -10px 40px rgba(0,0,0,.35);transform:translateY(100%);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding-bottom:env(safe-area-inset-bottom)}
 .calMask.in .calSheet{transform:none}
 .calGrab{flex:none;width:38px;height:5px;border-radius:3px;background:var(--cl);margin:9px auto 3px}
@@ -558,11 +561,11 @@ body.calOpen{overflow:hidden}
 .calFullP{width:100%;height:100%;background:var(--cbase);display:flex;flex-direction:column;overflow:hidden;transform:translateY(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
 .calMask.in .calFullP{transform:none}
 @media(min-width:700px){
-  .calSheetMask,.calFull{align-items:center;padding:24px}
+  .calSheetMask,.calFull{align-items:center;padding:max(24px,calc(var(--adTop,0px) + 12px)) 24px max(24px,calc(var(--adBot,0px) + 12px))}
   .calSheet{max-width:460px;border-radius:22px;opacity:0;transform:translateY(14px) scale(.98);transition:transform .24s cubic-bezier(.2,.8,.2,1),opacity .2s;box-shadow:0 24px 70px rgba(0,0,0,.5)}
   .calMask.in .calSheet{opacity:1}
   .calGrab{display:none}
-  .calFullP{width:min(640px,100%);height:min(880px,100%);border-radius:22px;opacity:0;transform:translateY(14px) scale(.98);transition:transform .24s cubic-bezier(.2,.8,.2,1),opacity .2s;box-shadow:0 24px 70px rgba(0,0,0,.5)}
+  .calFullP{padding-top:0;padding-bottom:0;width:min(640px,100%);height:min(880px,100%);border-radius:22px;opacity:0;transform:translateY(14px) scale(.98);transition:transform .24s cubic-bezier(.2,.8,.2,1),opacity .2s;box-shadow:0 24px 70px rgba(0,0,0,.5)}
   #calPkMask .calFullP,#calBgMask .calFullP{width:min(860px,100%)}
   .calMask.in .calFullP{opacity:1}
 }
@@ -757,7 +760,7 @@ body.calOpen{overflow:hidden}
 .calGH span{font-size:12.5px;color:var(--mut);font-weight:700}
 .calGH.late b{color:var(--cb)}
 
-.calFab{position:absolute;right:18px;bottom:calc(20px + env(safe-area-inset-bottom));z-index:6;width:60px;height:60px;border-radius:50%;border:0;cursor:pointer;
+.calFab{position:absolute;right:18px;bottom:calc(20px + env(safe-area-inset-bottom) + var(--adBot,0px));z-index:6;width:60px;height:60px;border-radius:50%;border:0;cursor:pointer;
   display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 12px 28px rgba(0,0,0,.38)}
 .calFab .ci{width:28px;height:28px;stroke-width:2.4}
 @media(min-width:960px){ .calFab{display:none} }
@@ -1108,6 +1111,7 @@ function hideMask(m){
   if(reduced()) done(); else setTimeout(done,300);
 }
 function pushLayer(n){
+  if(window.measureAnchorAds) measureAnchorAds();
   LAYERS.push(n); showMask(q1(MASK[n]));
   if(n==='cal') document.body.classList.add('calOpen');
   try{ history.pushState({tlCal:LAYERS.length},''); }catch(e){}
