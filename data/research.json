@@ -1,5 +1,142 @@
 [
   {
+    "category": "Winter Holiday 2026 Tasks",
+    "tasks": [
+      {
+        "description": "捕捉 10 隻冰屬性的寶可夢",
+        "rewards": [
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "小山豬",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm220.icon.png",
+            "isShiny": true,
+            "maxCp": "317",
+            "minCp": "288"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "伽勒爾 火紅不倒翁",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm554.fGALARIAN.icon.png",
+            "isShiny": true,
+            "maxCp": "618",
+            "minCp": "576"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "噴嚏熊",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm613.icon.png",
+            "isShiny": true,
+            "maxCp": "458",
+            "minCp": "422"
+          }
+        ]
+      },
+      {
+        "description": "拜訪 10 個寶可補給站",
+        "rewards": [
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "阿羅拉 穿山鼠",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm27.fALOLA.icon.png",
+            "isShiny": true,
+            "maxCp": "554",
+            "minCp": "516"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "阿羅拉 六尾",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm37.fALOLA.icon.png",
+            "isShiny": true,
+            "maxCp": "378",
+            "minCp": "347"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "走鯨",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm974.icon.png",
+            "isShiny": true,
+            "maxCp": "557",
+            "minCp": "516"
+          }
+        ]
+      },
+      {
+        "description": "傳送 5 個友情禮物",
+        "rewards": [
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "信使鳥",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm225.icon.png",
+            "isShiny": true,
+            "maxCp": "469",
+            "minCp": "433"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "Delibird wearing a holiday ribbon",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm225.fWINTER_2020.icon.png",
+            "isShiny": true,
+            "maxCp": "469",
+            "minCp": "433"
+          }
+        ]
+      },
+      {
+        "description": "強化寶可夢 15 次",
+        "rewards": [
+          {
+            "isFeatured": true,
+            "type": "item",
+            "pokemonIconUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm362.icon.png",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/mega_energy/Glalie Mega Energy.png",
+            "name": "冰鬼護超級能量 ×25",
+            "quantity": "×25"
+          }
+        ]
+      },
+      {
+        "description": "在團體戰中獲勝1次",
+        "rewards": [
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "伽勒爾 魔牆人偶",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm122.fGALARIAN.icon.png",
+            "isShiny": true,
+            "maxCp": "886",
+            "minCp": "838"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "拉普拉斯",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm131.icon.png",
+            "isShiny": true,
+            "maxCp": "1131",
+            "minCp": "1076"
+          },
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "狃拉",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm215.icon.png",
+            "isShiny": true,
+            "maxCp": "879",
+            "minCp": "831"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "category": "Choose Your Path: Daydream Destinations (December 15, 2026) Tasks",
     "tasks": [
       {
