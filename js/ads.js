@@ -13,8 +13,8 @@
     // 只換這一格；自動廣告(<head> 的 adsbygoogle.js + AdSense 後台設定)完全不受影響。
     // 蝦皮台灣的連結只有台灣買得到，所以其他時區照舊顯示 AdSense。
     // 每個商品：u = 分潤連結；n = 卡片上的商品名(短一點，最多兩行)；img = 站內圖片(/img/aff/，正方形)。
-    // n 和 img 都有的才會以「圖片卡」出現(手機一排 3 張、寬螢幕 5 張，隨機)；一個都沒有時退回不帶圖的文字卡。
-    // 圖片 320×320 WebP(卡片最寬約 170px，高解析螢幕也夠清楚)。
+    // n 和 img 都有的才會以「圖片卡」出現(手機一排 2 張、寬螢幕 3 張，隨機)；一個都沒有時退回不帶圖的文字卡。
+    // 圖片 480×480 WebP(卡片最寬 230px，高解析螢幕也夠清楚)。
     const AFF_ITEMS = [
         { u: 'https://s.shopee.tw/907iJtaHl2', n: '圓陸鯊 大號絨毛玩偶', img: '/img/aff/aff-01.webp' },
         { u: 'https://s.shopee.tw/9KkYiWCkeg', n: '皮卡丘 精靈球擺飾', img: '/img/aff/aff-02.webp' },
@@ -67,15 +67,15 @@
         '.site-aff-txt small{display:block;margin-top:2px;opacity:.72;font-size:12px}',
         '.site-aff-go{flex:none;padding:7px 12px;border-radius:999px;background:#ee4d2d;color:#fff;font-weight:700;font-size:13px;white-space:nowrap}',
         // 圖片卡：直式(圖在上、名稱與「前往蝦皮」在下)。圖用 aspect-ratio 先佔好正方形，載入時版面不跳；
-        // 每張最寬 170px，張數少時也不會被撐成一大張。名稱固定佔兩行高，一排卡片的底部才會對齊。
-        '.site-aff-row{display:grid;grid-template-columns:repeat(var(--n),minmax(0,170px));justify-content:center;gap:8px;width:100%;max-width:890px;margin:0 auto}',
+        // 每張最寬 230px，張數少時也不會被撐成一大張。「前往蝦皮」用 margin-top:auto 貼底，名稱行數不同時一排仍對齊。
+        '.site-aff-row{display:grid;grid-template-columns:repeat(var(--n),minmax(0,230px));justify-content:center;gap:10px;width:100%;max-width:890px;margin:0 auto}',
         '.site-aff-item{min-width:0;display:flex;flex-direction:column;gap:5px;padding:6px 6px 8px;box-sizing:border-box;' +
             'border:1px solid rgba(238,77,45,.35);border-radius:14px;background:rgba(238,77,45,.07);color:inherit;text-decoration:none;text-align:left;' +
             'font:13px/1.35 system-ui,sans-serif;transition:background .15s,border-color .15s}',
         '.site-aff-item:hover,.site-aff-item:focus-visible{background:rgba(238,77,45,.13);border-color:rgba(238,77,45,.6)}',
         '.site-aff-item img{display:block;width:100%;height:auto;aspect-ratio:1/1;border-radius:9px;object-fit:cover;background:#fff}',
-        '.site-aff-nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em;font-weight:600;padding:0 2px}',
-        '.site-aff-more{color:#ff7a59;font-size:12px;font-weight:700;padding:0 2px}',
+        '.site-aff-nm{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:600;padding:0 2px}',
+        '.site-aff-more{margin-top:auto;color:#ff7a59;font-size:12px;font-weight:700;padding:0 2px}',
         '@media(min-width:720px){.site-aff-item{font-size:14px}}'
     ].join('\n');
     document.head.appendChild(style);
@@ -105,12 +105,12 @@
         const open = '" target="_blank" rel="sponsored noopener"';
         let shown, body, label;
         if (ready.length) {
-            shown = pick(ready, wide ? 5 : 3);
+            shown = pick(ready, wide ? 3 : 2);
             label = '寶可夢周邊好物<span class="site-aff-note"> · 推廣連結</span>';
             body = '<div class="site-aff-row" style="--n:' + shown.length + '">' + shown.map(function (i) {
                 const it = AFF_ITEMS[i];
                 return '<a class="site-aff-item" data-i="' + i + '" href="' + esc(it.u) + open + '>' +
-                    '<img src="' + esc(it.img) + '" alt="" width="320" height="320" decoding="async">' +
+                    '<img src="' + esc(it.img) + '" alt="" width="480" height="480" decoding="async">' +
                     '<span class="site-aff-nm">' + esc(it.n) + '</span><span class="site-aff-more">前往蝦皮 ›</span></a>';
             }).join('') + '</div>';
         } else {
