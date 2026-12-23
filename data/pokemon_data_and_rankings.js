@@ -7134,7 +7134,7 @@ const POKEDEX = [
   {
     "id": "swalotm",
     "dexNumber": 317,
-    "name": "Swalot",
+    "name": "吞食獸",
     "stats": {
       "atk": 140,
       "def": 159,
@@ -10482,6 +10482,24 @@ const POKEDEX = [
     "stats": {
       "atk": 171,
       "def": 150,
+      "sta": 172
+    },
+    "types": [
+      "ice",
+      "ghost"
+    ],
+    "family": {
+      "id": "snorunt",
+      "stage": 2
+    }
+  },
+  {
+    "id": "froslass_mega",
+    "dexNumber": 478,
+    "name": "雪妖女 (Mega)",
+    "stats": {
+      "atk": 289,
+      "def": 194,
       "sta": 172
     },
     "types": [
