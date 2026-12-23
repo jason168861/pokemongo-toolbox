@@ -1,5 +1,5 @@
 {
-    "lastUpdated": "2026年12月23日23時",
+    "lastUpdated": "2026年12月24日05時",
     "bosses": [
         {
             "name": "Dedenne wearing Holiday Attire",
@@ -226,14 +226,14 @@
             "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm980.fWINTER_2026_01.icon.png"
         },
         {
-            "name": "鳳王",
-            "englishName": "Ho-Oh",
+            "name": "洛奇亞",
+            "englishName": "Lugia",
             "tier": "5-Star Raids",
             "canBeShiny": true,
             "types": [
                 {
-                    "name": "fire",
-                    "image": "https://leekduck.com/assets/img/types/fire.png"
+                    "name": "psychic",
+                    "image": "https://leekduck.com/assets/img/types/psychic.png"
                 },
                 {
                     "name": "flying",
@@ -242,64 +242,52 @@
             ],
             "combatPower": {
                 "normal": {
-                    "min": 2119,
-                    "max": 2207
+                    "min": 2028,
+                    "max": 2115
                 },
                 "boosted": {
-                    "min": 2649,
-                    "max": 2759
+                    "min": 2535,
+                    "max": 2645
                 }
             },
             "boostedWeather": [
-                {
-                    "name": "sunny",
-                    "image": "https://leekduck.com/assets/img/weather/sunny.png"
-                },
                 {
                     "name": "windy",
                     "image": "https://leekduck.com/assets/img/weather/windy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm250.icon.png",
-            "cpUrl": "cp/ho_oh/"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm249.icon.png",
+            "cpUrl": "cp/lugia/"
         },
         {
-            "name": "超級 盔甲鳥",
-            "englishName": "Mega Skarmory",
+            "name": "超級 冰鬼護",
+            "englishName": "Mega Glalie",
             "tier": "Mega Raids",
             "canBeShiny": true,
             "types": [
                 {
-                    "name": "steel",
-                    "image": "https://leekduck.com/assets/img/types/steel.png"
-                },
-                {
-                    "name": "flying",
-                    "image": "https://leekduck.com/assets/img/types/flying.png"
+                    "name": "ice",
+                    "image": "https://leekduck.com/assets/img/types/ice.png"
                 }
             ],
             "combatPower": {
                 "normal": {
-                    "min": 1139,
-                    "max": 1204
+                    "min": 1138,
+                    "max": 1203
                 },
                 "boosted": {
-                    "min": 1424,
-                    "max": 1506
+                    "min": 1423,
+                    "max": 1504
                 }
             },
             "boostedWeather": [
                 {
                     "name": "snow",
                     "image": "https://leekduck.com/assets/img/weather/snowy.png"
-                },
-                {
-                    "name": "windy",
-                    "image": "https://leekduck.com/assets/img/weather/windy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm227.fMEGA.icon.png",
-            "cpUrl": "cp/skarmory/"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm362.fMEGA.icon.png",
+            "cpUrl": "cp/glalie/"
         },
         {
             "name": "暗影 迷你龍",
