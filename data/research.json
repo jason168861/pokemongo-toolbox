@@ -428,17 +428,17 @@
           {
             "isFeatured": true,
             "type": "item",
-            "pokemonIconUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm254.icon.png",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/mega_energy/Sceptile Mega Energy.png",
-            "name": "蜥蜴王超級能量 ×10",
+            "pokemonIconUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm3.icon.png",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/mega_energy/Venusaur Mega Energy.png",
+            "name": "妙蛙花超級能量 ×10",
             "quantity": "×10"
           },
           {
             "isFeatured": true,
             "type": "item",
-            "pokemonIconUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm3.icon.png",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/mega_energy/Venusaur Mega Energy.png",
-            "name": "妙蛙花超級能量 ×10",
+            "pokemonIconUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm254.icon.png",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/mega_energy/Sceptile Mega Energy.png",
+            "name": "蜥蜴王超級能量 ×10",
             "quantity": "×10"
           },
           {
@@ -481,17 +481,17 @@
           {
             "isFeatured": true,
             "type": "item",
-            "pokemonIconUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm257.icon.png",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/mega_energy/Blaziken Mega Energy.png",
-            "name": "火焰雞超級能量 ×10",
+            "pokemonIconUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm6.icon.png",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/mega_energy/Charizard Mega Energy.png",
+            "name": "噴火龍超級能量 ×10",
             "quantity": "×10"
           },
           {
             "isFeatured": true,
             "type": "item",
-            "pokemonIconUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm6.icon.png",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/mega_energy/Charizard Mega Energy.png",
-            "name": "噴火龍超級能量 ×10",
+            "pokemonIconUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm257.icon.png",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/mega_energy/Blaziken Mega Energy.png",
+            "name": "火焰雞超級能量 ×10",
             "quantity": "×10"
           },
           {
@@ -2666,25 +2666,9 @@
           {
             "isFeatured": true,
             "type": "item",
-            "pokemonIconUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm306.icon.png",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/mega_energy/Aggron Mega Energy.png",
-            "name": "波士可多拉超級能量 ×10",
-            "quantity": "×10"
-          },
-          {
-            "isFeatured": true,
-            "type": "item",
-            "pokemonIconUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm15.icon.png",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/mega_energy/Beedrill Mega Energy.png",
-            "name": "大針蜂超級能量 ×10",
-            "quantity": "×10"
-          },
-          {
-            "isFeatured": true,
-            "type": "item",
-            "pokemonIconUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm9.icon.png",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/mega_energy/Blastoise Mega Energy.png",
-            "name": "水箭龜超級能量 ×10",
+            "pokemonIconUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm3.icon.png",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/mega_energy/Venusaur Mega Energy.png",
+            "name": "妙蛙花超級能量 ×10",
             "quantity": "×10"
           },
           {
@@ -2698,9 +2682,17 @@
           {
             "isFeatured": true,
             "type": "item",
-            "pokemonIconUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm310.icon.png",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/mega_energy/Manectric Mega Energy.png",
-            "name": "雷電獸超級能量 ×10",
+            "pokemonIconUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm9.icon.png",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/mega_energy/Blastoise Mega Energy.png",
+            "name": "水箭龜超級能量 ×10",
+            "quantity": "×10"
+          },
+          {
+            "isFeatured": true,
+            "type": "item",
+            "pokemonIconUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm15.icon.png",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/mega_energy/Beedrill Mega Energy.png",
+            "name": "大針蜂超級能量 ×10",
             "quantity": "×10"
           },
           {
@@ -2714,9 +2706,17 @@
           {
             "isFeatured": true,
             "type": "item",
-            "pokemonIconUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm3.icon.png",
-            "imageUrl": "https://cdn.leekduck.com/assets/img/mega_energy/Venusaur Mega Energy.png",
-            "name": "妙蛙花超級能量 ×10",
+            "pokemonIconUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm306.icon.png",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/mega_energy/Aggron Mega Energy.png",
+            "name": "波士可多拉超級能量 ×10",
+            "quantity": "×10"
+          },
+          {
+            "isFeatured": true,
+            "type": "item",
+            "pokemonIconUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm310.icon.png",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/mega_energy/Manectric Mega Energy.png",
+            "name": "雷電獸超級能量 ×10",
             "quantity": "×10"
           }
         ]
