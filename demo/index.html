@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PogoKit 作品介紹｜Pokémon GO 交換清單產生器</title>
+<meta name="description" content="PogoKit 是一個有真實使用者的 Pokémon GO 玩家工具站。這裡介紹它解決的問題、技術做法與資料更新流程，並附可以直接操作的交換清單產生器。">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:title" content="PogoKit 作品介紹">
+<meta property="og:description" content="有真實使用者的 Pokémon GO 玩家工具站：解決的問題、技術做法，以及可以直接操作的展示版。">
+<meta property="og:url" content="https://pogokit.com/demo/">
+<meta property="og:image" content="https://pogokit.com/demo/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f6f4fa">
+<link rel="icon" type="image/png" sizes="192x192" href="../img/masterball.png">
+<script src="../js/analytics.js"></script>
+<!-- 作品介紹頁：手寫，沒有廣告。畫面截圖在 demo/img/，展示版工具由 scripts/build_demo.py 產生 -->
+<style>
+  :root{--ink:#14111f;--mut:#5f5a75;--line:#e0dcea;--bg:#f6f4fa;--card:#fff;--brand:#c81e5e;--brand2:#6a48f2}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif}
+  img{display:block;max-width:100%;height:auto}
+  h1,h2,h3,p,ol,dl,dd,figure{margin:0;padding:0}
+  ol{list-style:none}
+  a{color:inherit;text-underline-offset:4px}
+  a:focus-visible{outline:3px solid var(--brand2);outline-offset:3px;border-radius:6px}
+  .in{max-width:1040px;margin:0 auto;padding-inline:20px}
+
+  .top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-block:14px}
+  .logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:.01em}
+  .logo img{width:26px;height:26px}
+  .top a{font-size:.9rem;font-weight:600;padding:10px 0}
+
+  .hero{display:grid;gap:32px;padding-block:20px 48px}
+  .hero h1{font-size:clamp(2rem,1.3rem + 3.2vw,3.1rem);line-height:1.22;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+  .hero .lede{margin-top:18px;max-width:34em;font-size:1.06rem;color:var(--mut)}
+  .cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+  .btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:14px;font-weight:700;text-decoration:none;border:1px solid var(--line);background:var(--card);transition:background-color .15s,border-color .15s}
+  .btn:hover{border-color:var(--brand2)}
+  .btn.main{color:#fff;border-color:transparent;background:var(--brand)}
+  .btn.main:hover{background:#ab1750}
+  .note{margin-top:14px;font-size:.88rem;color:var(--mut);max-width:34em}
+  .shot{border-radius:20px;overflow:hidden;background:#14111f;box-shadow:0 24px 48px -28px rgba(20,17,31,.55)}
+  .shot figcaption{padding:10px 16px 12px;font-size:.84rem;color:#c9c4dc}
+
+  section{padding-block:44px;border-top:1px solid var(--line)}
+  h2{font-size:clamp(1.4rem,1.15rem + 1vw,1.8rem);line-height:1.35;font-weight:800;text-wrap:balance}
+  .sub{margin-top:8px;color:var(--mut);max-width:44em}
+
+  .nums{display:grid;grid-template-columns:1fr 1fr;gap:22px 24px;margin-top:22px}
+  .nums div{display:flex;flex-direction:column-reverse;justify-content:flex-end}
+  .nums dt{font-size:.9rem;color:var(--mut);line-height:1.5}
+  .nums dd{font-size:clamp(1.6rem,1.2rem + 1.7vw,2.3rem);font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums}
+  .src{margin-top:18px;font-size:.84rem;color:var(--mut)}
+
+  .steps{display:grid;grid-auto-flow:column;grid-auto-columns:min(74%,290px);gap:18px;margin:24px -20px 0;padding:0 20px 10px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:20px}
+  .steps li{scroll-snap-align:start}
+  .steps h3{font-size:1.08rem;font-weight:800}
+  .steps p{margin-top:2px;font-size:.94rem;color:var(--mut);line-height:1.65;min-height:5em}
+  .steps img{margin-top:14px;border-radius:18px;border:1px solid var(--line)}
+
+  .cases{display:grid;gap:30px;margin-top:26px}
+  .cases h3{font-size:1.12rem;font-weight:800;line-height:1.5}
+  .cases p{margin-top:6px;color:var(--mut);max-width:38em}
+
+  .flow{display:grid;gap:26px;margin-top:24px}
+  .flow li{position:relative;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+  .flow h3{font-size:1rem;font-weight:800}
+  .flow p{margin-top:2px;font-size:.92rem;line-height:1.65;color:var(--mut)}
+  .flow li+li::before{content:"";position:absolute;left:50%;top:-19px;width:9px;height:9px;margin-left:-5px;border:solid var(--brand2);border-width:0 2px 2px 0;transform:rotate(45deg)}
+
+  .tech{margin-top:20px;display:grid}
+  .tech div{padding-block:14px;border-top:1px solid var(--line)}
+  .tech div:first-child{border-top:0}
+  .tech dt{font-weight:800}
+  .tech dd{color:var(--mut)}
+
+  .end p+p{margin-top:12px}
+  .end p{color:var(--mut);max-width:44em}
+  footer{border-top:1px solid var(--line);padding-block:24px 48px;font-size:.86rem;color:var(--mut)}
+
+  @media(min-width:760px){
+    .nums{grid-template-columns:repeat(4,auto);justify-content:space-between}
+    .steps{grid-auto-flow:row;grid-auto-columns:auto;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-inline:0;padding-inline:0;overflow:visible}
+    .cases{grid-template-columns:1fr 1fr;gap:34px 48px}
+    .flow{grid-template-columns:repeat(4,minmax(0,1fr))}
+    .flow li+li::before{left:-19px;top:50%;margin:-5px 0 0;transform:rotate(-45deg)}
+    .tech div{display:grid;grid-template-columns:11em 1fr;gap:20px}
+    section{padding-block:56px}
+  }
+  @media(min-width:900px){
+    .hero{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:56px;align-items:center;padding-block:28px 64px}
+  }
+  @media(prefers-reduced-motion:reduce){.btn{transition:none}}
+</style>
+</head>
+<body>
+<header class="in top">
+  <span class="logo"><img src="../img/masterball.png" alt="" width="26" height="26">PogoKit</span>
+  <a href="https://pogokit.com/">正式網站</a>
+</header>
+
+<main class="in">
+  <div class="hero">
+    <div>
+      <h1>把交換寶可夢這件事，做成一張看得懂的圖</h1>
+      <p class="lede">Pokémon GO 玩家交換寶可夢前，要先讓對方知道自己想要什麼、能給什麼。PogoKit 的交換清單產生器讓玩家從 3,900 多種圖裡挑選，排成一張可以直接傳給朋友的圖片。</p>
+      <div class="cta">
+        <a class="btn main" href="trade-list/">開啟交換清單</a>
+        <a class="btn" href="https://pogokit.com/">看正式網站</a>
+      </div>
+      <p class="note">展示版已經放好範例清單，不用登入，可以隨意修改。</p>
+    </div>
+    <figure class="shot">
+      <img src="img/export.webp" width="960" height="1114" alt="交換清單匯出的圖片：上半部是想要的寶可夢，下半部是能提供的寶可夢" fetchpriority="high">
+      <figcaption>工具實際匯出的圖片</figcaption>
+    </figure>
+  </div>
+
+  <section aria-labelledby="h-use">
+    <h2 id="h-use">有人在用的網站</h2>
+    <dl class="nums">
+      <div><dt>每月瀏覽量</dt><dd>約 8.3 萬</dd></div>
+      <div><dt>每月工作階段</dt><dd>約 5.1 萬</dd></div>
+      <div><dt>平均每日活躍使用者</dt><dd>約 1,000</dd></div>
+      <div><dt>使用者所在國家／地區</dt><dd>70 多個</dd></div>
+    </dl>
+    <p class="src">整個網站的數字，資料來源為 Google Analytics，2026 年 11 月。交換清單約占一半的瀏覽量。</p>
+  </section>
+
+  <section aria-labelledby="h-how">
+    <h2 id="h-how">三個步驟做完一張清單</h2>
+    <ol class="steps">
+      <li><h3>1. 挑選</h3><p>用名稱、編號或「聖誕」這類俗稱搜尋，橫向滑動可以一次選多隻。</p><img src="img/step-pick.webp" width="640" height="1247" loading="lazy" alt="選取畫面：搜尋「聖誕」後列出符合的寶可夢"></li>
+      <li><h3>2. 整理</h3><p>分成「我想要的」和「我能提供的」，可以拖曳排序、加備註，也能建立多組清單。</p><img src="img/step-list.webp" width="640" height="1247" loading="lazy" alt="清單畫面：想要的與能提供的寶可夢分成兩區"></li>
+      <li><h3>3. 製圖</h3><p>調整風格、版型和文字後匯出。介面和圖片都支援 7 種語言。</p><img src="img/step-edit.webp" width="640" height="1247" loading="lazy" alt="製圖畫面：預覽匯出圖片並調整風格與版型"></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="h-case">
+    <h2 id="h-case">開發時解決的問題</h2>
+    <div class="cases">
+      <div>
+        <h3>近 4,000 張圖，在手機上滑動不能卡</h3>
+        <p>每張圖都要先去掉透明邊才能對齊。原本由瀏覽器即時計算，以手機等級的 CPU 實測，每張約 1.9 毫秒，滑過 2,500 張就會占用約 5 秒。後來改用 Python 預先算好，瀏覽器只要查表；畫面也改成分批補上，隨時比可視範圍多準備兩個螢幕。</p>
+      </div>
+      <div>
+        <h3>從 LINE、Instagram 點進來，圖片存不了</h3>
+        <p>有些玩家是從聊天群組打開連結，而 App 內建的瀏覽器不一定能存圖。網站會偵測這種情況，引導使用者改用 Safari 或 Chrome，並用短連結把做到一半的清單一起帶過去。</p>
+      </div>
+      <div>
+        <h3>分享連結不用登入，內容就不能直接信任</h3>
+        <p>任何人都能建立分享清單，所以讀進來的資料一律當成外來內容處理：文字先經過跳脫，網址只接受允許的格式，避免有人把惡意程式碼放進清單裡。</p>
+      </div>
+      <div>
+        <h3>主要的圖片來源停止更新</h3>
+        <p>網站依賴的公開圖庫在 2026 年 10 月後就沒有再更新。資料程式改成同時讀取兩個來源，缺少的圖由備援補上，其中一個失效時也能繼續運作。</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-data">
+    <h2 id="h-data">資料每 8 小時自動更新</h2>
+    <p class="sub">遊戲的團體戰、孵蛋和任務內容經常更換。更新流程由 GitHub Actions 定時執行，不需要伺服器。</p>
+    <ol class="flow">
+      <li><h3>公開資料來源</h3><p>團體戰、孵蛋、田野調查、寶可夢數值、圖示與多語名稱</p></li>
+      <li><h3>Python 處理</h3><p>抓取、比對，並換成遊戲的官方中文名稱</p></li>
+      <li><h3>產生靜態檔案</h3><p>JSON 資料，以及 7 種語言共 3,400 多個寶可夢 CP 頁面</p></li>
+      <li><h3>部署</h3><p>發布到 GitHub Pages，並把新資料存回版本庫</p></li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="h-tech">
+    <h2 id="h-tech">使用的技術</h2>
+    <dl class="tech">
+      <div><dt>前端</dt><dd>原生 JavaScript、HTML、CSS，沒有使用框架；匯出圖片以 Canvas 繪製</dd></div>
+      <div><dt>資料處理</dt><dd>Python（requests、BeautifulSoup、Pillow）</dd></div>
+      <div><dt>後端服務</dt><dd>Firebase Authentication 與 Realtime Database，用於登入、清單同步和分享連結</dd></div>
+      <div><dt>自動化與部署</dt><dd>GitHub Actions、GitHub Pages</dd></div>
+      <div><dt>成效分析</dt><dd>Google Analytics 4、Google Search Console</dd></div>
+    </dl>
+  </section>
+
+  <section class="end" aria-labelledby="h-me">
+    <h2 id="h-me">開發方式</h2>
+    <p style="margin-top:10px">PogoKit 是個人專案，從 2025 年 8 月開始開發並持續營運。功能規劃、測試和營運由我負責，程式撰寫有使用 AI 協作工具 Claude Code。</p>
+    <p>除了交換清單，網站上還有 PvP 個體值排名、CP 查詢、團體戰與孵蛋列表、活動整理等工具。</p>
+    <div class="cta">
+      <a class="btn main" href="trade-list/">開啟交換清單</a>
+      <a class="btn" href="https://pogokit.com/">看正式網站</a>
+    </div>
+  </section>
+</main>
+
+<footer><div class="in">PogoKit 是非官方的玩家工具，與遊戲官方無關。Pokémon 相關名稱與圖片的權利屬於各權利人。<a href="../privacy/">隱私權政策</a></div></footer>
+</body>
+</html>

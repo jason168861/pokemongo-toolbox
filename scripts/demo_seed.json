@@ -1,0 +1,221 @@
+{
+ "v": 2,
+ "sets": [
+  {
+   "id": "demo",
+   "data": {
+    "want": [
+     {
+      "url": "assets/img/pm149.s.icon.png",
+      "badge": null,
+      "zh": "快龍",
+      "shiny": true,
+      "tag": "",
+      "bg": "assets/bg/Location_Background_Tainan_2026.png",
+      "gender": null,
+      "dex": 149
+     },
+     {
+      "url": "assets/img/pm445.s.icon.png",
+      "badge": null,
+      "zh": "烈咬陸鯊",
+      "shiny": true,
+      "tag": "",
+      "bg": "assets/bg/sb-champions-2026.jpg",
+      "gender": null,
+      "dex": 445
+     },
+     {
+      "url": "assets/img/pm465.fWINTER_2026_01.s.icon.png",
+      "badge": null,
+      "zh": "巨蔓藤",
+      "shiny": true,
+      "tag": "",
+      "bg": null,
+      "gender": null,
+      "dex": 465
+     },
+     {
+      "url": "assets/img/pm700.cMAY_2023.s.icon.png",
+      "badge": null,
+      "zh": "仙子伊布",
+      "shiny": true,
+      "tag": "",
+      "bg": "assets/bg/Location_Background_Hong_Kong.png",
+      "gender": null,
+      "dex": 700
+     },
+     {
+      "url": "assets/img/pm194.fPALDEA_WINTER_2026_01.s.icon.png",
+      "badge": null,
+      "zh": "烏波",
+      "shiny": true,
+      "tag": "",
+      "bg": null,
+      "gender": null,
+      "dex": 194
+     },
+     {
+      "url": "assets/img/pm643.s.icon.png",
+      "badge": null,
+      "zh": "萊希拉姆",
+      "shiny": true,
+      "tag": "",
+      "bg": "assets/bg/GO_New_Taipei_City_background.png",
+      "gender": null,
+      "dex": 643
+     },
+     {
+      "url": "assets/img/pm6.s.icon.png",
+      "badge": null,
+      "zh": "噴火龍",
+      "shiny": true,
+      "tag": "",
+      "bg": "assets/bg/Location_Background_Tainan_2026.png",
+      "gender": null,
+      "dex": 6
+     },
+     {
+      "url": "assets/img/pm245.s.icon.png",
+      "badge": null,
+      "zh": "水君",
+      "shiny": true,
+      "tag": "",
+      "bg": "assets/bg/Location_Background_GO_Fest_2026_Tokyo.png",
+      "gender": null,
+      "dex": 245
+     },
+     {
+      "url": "assets/img/pm373.s.icon.png",
+      "badge": null,
+      "zh": "暴飛龍",
+      "shiny": true,
+      "tag": "",
+      "bg": "assets/bg/sb-champions-2026.jpg",
+      "gender": null,
+      "dex": 373
+     },
+     {
+      "url": "assets/img/pm133.cMAY_2023.s.icon.png",
+      "badge": null,
+      "zh": "伊布",
+      "shiny": true,
+      "tag": "",
+      "bg": "assets/bg/Location_Background_Hong_Kong.png",
+      "gender": null,
+      "dex": 133
+     }
+    ],
+    "have": [
+     {
+      "url": "assets/img/wiki_Pikachu_Pok_C3_A9Xciting_pink_shiny.png",
+      "badge": null,
+      "zh": "皮卡丘",
+      "shiny": true,
+      "tag": "",
+      "bg": "assets/bg/Location_Background_Pok_C3_A9Xciting_Taiwan.png",
+      "gender": null,
+      "dex": 25
+     },
+     {
+      "url": "assets/img/pm150.s.icon.png",
+      "badge": null,
+      "zh": "超夢",
+      "shiny": true,
+      "tag": "",
+      "bg": "assets/bg/Location_Background_GO_Fest_2026_Tokyo.png",
+      "gender": null,
+      "dex": 150
+     },
+     {
+      "url": "assets/img/pm114.fWINTER_2026_01.s.icon.png",
+      "badge": null,
+      "zh": "蔓藤怪",
+      "shiny": true,
+      "tag": "",
+      "bg": null,
+      "gender": null,
+      "dex": 114
+     },
+     {
+      "url": "assets/img/pm282.s.icon.png",
+      "badge": null,
+      "zh": "沙奈朵",
+      "shiny": true,
+      "tag": "",
+      "bg": "assets/bg/Location_Background_Tainan_2026.png",
+      "gender": null,
+      "dex": 282
+     },
+     {
+      "url": "assets/img/pm980.fWINTER_2026_01.s.icon.png",
+      "badge": null,
+      "zh": "土王",
+      "shiny": true,
+      "tag": "",
+      "bg": null,
+      "gender": null,
+      "dex": 980
+     },
+     {
+      "url": "assets/img/pm586.fSPRING.s.icon.png",
+      "badge": null,
+      "zh": "萌芽鹿",
+      "shiny": true,
+      "tag": "",
+      "bg": "assets/bg/Location_Background_Taipei_Floral_Picnic_2026.png",
+      "gender": null,
+      "dex": 586
+     },
+     {
+      "url": "assets/img/pm197.cMAY_2023.s.icon.png",
+      "badge": null,
+      "zh": "月亮伊布",
+      "shiny": true,
+      "tag": "",
+      "bg": "assets/bg/Location_Background_Hong_Kong.png",
+      "gender": null,
+      "dex": 197
+     },
+     {
+      "url": "assets/img/wiki_Lapras_blanche_shiny.png",
+      "badge": null,
+      "zh": "拉普拉斯",
+      "shiny": true,
+      "tag": "",
+      "bg": "assets/bg/Location_Background_GO_Fest_2026_Tokyo.png",
+      "gender": null,
+      "dex": 131
+     },
+     {
+      "url": "assets/img/pm644.s.icon.png",
+      "badge": null,
+      "zh": "捷克羅姆",
+      "shiny": true,
+      "tag": "",
+      "bg": "assets/bg/GO_New_Taipei_City_background.png",
+      "gender": null,
+      "dex": 644
+     },
+     {
+      "url": "assets/img/pm130.s.icon.png",
+      "badge": null,
+      "zh": "暴鯉龍",
+      "shiny": true,
+      "tag": "",
+      "bg": "assets/bg/Location_Background_Tainan_2026.png",
+      "gender": null,
+      "dex": 130
+     }
+    ],
+    "canfly": false,
+    "trainer": "",
+    "trainerLabel": "",
+    "gstyle": "",
+    "gdir": "lr",
+    "gnotes": {}
+   }
+  }
+ ],
+ "activeId": "demo"
+}
