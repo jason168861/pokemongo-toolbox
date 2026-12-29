@@ -1,5 +1,65 @@
 [
   {
+    "category": "New Year's 2027 Tasks",
+    "tasks": [
+      {
+        "description": "捕捉 27 隻寶可夢",
+        "rewards": [
+          {
+            "isFeatured": false,
+            "type": "item",
+            "pokemonIconUrl": null,
+            "imageUrl": "https://cdn.leekduck.com/assets/img/items/Stardust.png",
+            "name": "星星沙子 ×2027",
+            "quantity": "×2027"
+          }
+        ]
+      },
+      {
+        "description": "投出 5 次曲球",
+        "rewards": [
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "凱西",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm63.icon.png",
+            "isShiny": true,
+            "maxCp": "575",
+            "minCp": "534"
+          }
+        ]
+      },
+      {
+        "description": "拜訪 5 個寶可補給站",
+        "rewards": [
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "長尾怪手",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm190.icon.png",
+            "isShiny": true,
+            "maxCp": "578",
+            "minCp": "539"
+          }
+        ]
+      },
+      {
+        "description": "捕捉寶可夢時使用 5 個樹果",
+        "rewards": [
+          {
+            "isFeatured": true,
+            "type": "encounter",
+            "name": "球球海獅",
+            "imageUrl": "https://cdn.leekduck.com/assets/img/pokemon_icons_crop/pm728.icon.png",
+            "isShiny": true,
+            "maxCp": "483",
+            "minCp": "448"
+          }
+        ]
+      }
+    ]
+  },
+  {
     "category": "Winter Holiday 2026 Tasks",
     "tasks": [
       {
