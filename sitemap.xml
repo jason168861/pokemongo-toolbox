@@ -148,7 +148,7 @@
   <!-- PvP 盃賽：由 scripts/build_pvp_cups.py 自動產生，勿手改此區塊 -->
   <url>
     <loc>https://pogokit.com/pvp-ranker/cups/</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.8</priority>
   </url>
   <url>
@@ -177,8 +177,13 @@
     <priority>0.7</priority>
   </url>
   <url>
+    <loc>https://pogokit.com/pvp-ranker/fighting-cup/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://pogokit.com/pvp-ranker/euic-cup/</loc>
-    <lastmod>2026-12-26</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -2892,7 +2897,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/cp/chimecho/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -2908,6 +2913,11 @@
   <url>
     <loc>https://pogokit.com/cp/magneton/</loc>
     <lastmod>2026-12-17</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://pogokit.com/cp/absol/</loc>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.6</priority>
   </url>
   <!-- CP 多語言頁：由 scripts/build_cp_static_i18n.py 自動產生，勿手改此區塊 -->
@@ -3513,7 +3523,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/en/cp/snorunt/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -5383,7 +5393,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/en/cp/chimecho/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -5402,8 +5412,13 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://pogokit.com/en/cp/absol/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://pogokit.com/en/cp/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -6013,7 +6028,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/ja/cp/snorunt/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -7883,7 +7898,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/ja/cp/chimecho/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -7902,8 +7917,13 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://pogokit.com/ja/cp/absol/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://pogokit.com/ja/cp/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -8513,7 +8533,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/ko/cp/snorunt/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -10383,7 +10403,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/ko/cp/chimecho/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -10402,8 +10422,13 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://pogokit.com/ko/cp/absol/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://pogokit.com/ko/cp/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -11013,7 +11038,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/fr/cp/snorunt/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -12883,7 +12908,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/fr/cp/chimecho/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -12902,8 +12927,13 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://pogokit.com/fr/cp/absol/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://pogokit.com/fr/cp/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -13513,7 +13543,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/de/cp/snorunt/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -15383,7 +15413,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/de/cp/chimecho/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -15402,8 +15432,13 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://pogokit.com/de/cp/absol/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://pogokit.com/de/cp/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -16013,7 +16048,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/es/cp/snorunt/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -17883,7 +17918,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/es/cp/chimecho/</loc>
-    <lastmod>2026-12-16</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -17902,8 +17937,13 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://pogokit.com/es/cp/absol/</loc>
+    <lastmod>2026-12-30</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://pogokit.com/es/cp/</loc>
-    <lastmod>2026-12-17</lastmod>
+    <lastmod>2026-12-30</lastmod>
     <priority>0.7</priority>
   </url>
   <url>

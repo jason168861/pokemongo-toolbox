@@ -8,12 +8,16 @@
     "hash": "a1390c8967721671"
   },
   "euic-cup": {
-    "date": "2026-12-26",
-    "hash": "32b3404124d29801"
+    "date": "2026-12-30",
+    "hash": "5bbc0ab4a454472b"
   },
   "fantasy-cup": {
     "date": "2026-11-08",
     "hash": "19375b6eaeb92cba"
+  },
+  "fighting-cup": {
+    "date": "2026-12-30",
+    "hash": "b11e2d61ac97073e"
   },
   "great-league-mega": {
     "date": "2026-12-23",

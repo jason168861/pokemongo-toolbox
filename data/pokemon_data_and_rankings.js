@@ -7134,7 +7134,7 @@ const POKEDEX = [
   {
     "id": "swalotm",
     "dexNumber": 317,
-    "name": "Swalot",
+    "name": "吞食獸",
     "stats": {
       "atk": 140,
       "def": 159,
