@@ -105,14 +105,14 @@
             "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm163.cJAN_2022_NOEVOLVE.icon.png"
         },
         {
-            "name": "阿羅拉 雷丘",
-            "englishName": "Alolan Raichu",
+            "name": "伽勒爾 魔牆人偶",
+            "englishName": "Galarian Mr. Mime",
             "tier": "3-Star Raids",
             "canBeShiny": true,
             "types": [
                 {
-                    "name": "electric",
-                    "image": "https://leekduck.com/assets/img/types/electric.png"
+                    "name": "ice",
+                    "image": "https://leekduck.com/assets/img/types/ice.png"
                 },
                 {
                     "name": "psychic",
@@ -121,12 +121,156 @@
             ],
             "combatPower": {
                 "normal": {
-                    "min": 1238,
-                    "max": 1306
+                    "min": 1117,
+                    "max": 1181
                 },
                 "boosted": {
-                    "min": 1548,
-                    "max": 1633
+                    "min": 1396,
+                    "max": 1477
+                }
+            },
+            "boostedWeather": [
+                {
+                    "name": "snow",
+                    "image": "https://leekduck.com/assets/img/weather/snowy.png"
+                },
+                {
+                    "name": "windy",
+                    "image": "https://leekduck.com/assets/img/weather/windy.png"
+                }
+            ],
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm122.fGALARIAN.icon.png",
+            "cpUrl": "cp/mr_mime_galarian/"
+        },
+        {
+            "name": "波士可多拉",
+            "englishName": "Aggron",
+            "tier": "3-Star Raids",
+            "canBeShiny": true,
+            "types": [
+                {
+                    "name": "steel",
+                    "image": "https://leekduck.com/assets/img/types/steel.png"
+                },
+                {
+                    "name": "rock",
+                    "image": "https://leekduck.com/assets/img/types/rock.png"
+                }
+            ],
+            "combatPower": {
+                "normal": {
+                    "min": 1636,
+                    "max": 1714
+                },
+                "boosted": {
+                    "min": 2045,
+                    "max": 2143
+                }
+            },
+            "boostedWeather": [
+                {
+                    "name": "snow",
+                    "image": "https://leekduck.com/assets/img/weather/snowy.png"
+                },
+                {
+                    "name": "partly cloudy",
+                    "image": "https://leekduck.com/assets/img/weather/partlycloudy.png"
+                }
+            ],
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm306.icon.png",
+            "cpUrl": "cp/aggron/"
+        },
+        {
+            "name": "洗翠 冰岩怪",
+            "englishName": "Hisuian Avalugg",
+            "tier": "3-Star Raids",
+            "canBeShiny": true,
+            "types": [
+                {
+                    "name": "ice",
+                    "image": "https://leekduck.com/assets/img/types/ice.png"
+                },
+                {
+                    "name": "rock",
+                    "image": "https://leekduck.com/assets/img/types/rock.png"
+                }
+            ],
+            "combatPower": {
+                "normal": {
+                    "min": 1892,
+                    "max": 1975
+                },
+                "boosted": {
+                    "min": 2365,
+                    "max": 2469
+                }
+            },
+            "boostedWeather": [
+                {
+                    "name": "snow",
+                    "image": "https://leekduck.com/assets/img/weather/snowy.png"
+                },
+                {
+                    "name": "partly cloudy",
+                    "image": "https://leekduck.com/assets/img/weather/partlycloudy.png"
+                }
+            ],
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm713.fHISUIAN.icon.png",
+            "cpUrl": "cp/avalugg_hisuian/"
+        },
+        {
+            "name": "龍捲雲 (靈獸)",
+            "englishName": "Tornadus (Therian)",
+            "tier": "5-Star Raids",
+            "canBeShiny": true,
+            "types": [
+                {
+                    "name": "flying",
+                    "image": "https://leekduck.com/assets/img/types/flying.png"
+                }
+            ],
+            "combatPower": {
+                "normal": {
+                    "min": 1756,
+                    "max": 1837
+                },
+                "boosted": {
+                    "min": 2196,
+                    "max": 2296
+                }
+            },
+            "boostedWeather": [
+                {
+                    "name": "windy",
+                    "image": "https://leekduck.com/assets/img/weather/windy.png"
+                }
+            ],
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm641.fTHERIAN.icon.png",
+            "cpUrl": "cp/tornadus_therian/"
+        },
+        {
+            "name": "雷電雲 (靈獸)",
+            "englishName": "Thundurus (Therian)",
+            "tier": "5-Star Raids",
+            "canBeShiny": true,
+            "types": [
+                {
+                    "name": "electric",
+                    "image": "https://leekduck.com/assets/img/types/electric.png"
+                },
+                {
+                    "name": "flying",
+                    "image": "https://leekduck.com/assets/img/types/flying.png"
+                }
+            ],
+            "combatPower": {
+                "normal": {
+                    "min": 2002,
+                    "max": 2091
+                },
+                "boosted": {
+                    "min": 2503,
+                    "max": 2614
                 }
             },
             "boostedWeather": [
@@ -139,78 +283,18 @@
                     "image": "https://leekduck.com/assets/img/weather/windy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm26.fALOLA.icon.png",
-            "cpUrl": "cp/raichu_alolan/"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm642.fTHERIAN.icon.png",
+            "cpUrl": "cp/thundurus_therian/"
         },
         {
-            "name": "火爆猴",
-            "englishName": "Primeape",
-            "tier": "3-Star Raids",
-            "canBeShiny": true,
-            "types": [
-                {
-                    "name": "fighting",
-                    "image": "https://leekduck.com/assets/img/types/fighting.png"
-                }
-            ],
-            "combatPower": {
-                "normal": {
-                    "min": 1239,
-                    "max": 1307
-                },
-                "boosted": {
-                    "min": 1549,
-                    "max": 1634
-                }
-            },
-            "boostedWeather": [
-                {
-                    "name": "cloudy",
-                    "image": "https://leekduck.com/assets/img/weather/cloudy.png"
-                }
-            ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm57.icon.png",
-            "cpUrl": "cp/primeape/"
-        },
-        {
-            "name": "阿勃梭魯",
-            "englishName": "Absol",
-            "tier": "3-Star Raids",
-            "canBeShiny": true,
-            "types": [
-                {
-                    "name": "dark",
-                    "image": "https://leekduck.com/assets/img/types/dark.png"
-                }
-            ],
-            "combatPower": {
-                "normal": {
-                    "min": 1370,
-                    "max": 1443
-                },
-                "boosted": {
-                    "min": 1712,
-                    "max": 1805
-                }
-            },
-            "boostedWeather": [
-                {
-                    "name": "fog",
-                    "image": "https://leekduck.com/assets/img/weather/foggy.png"
-                }
-            ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm359.icon.png",
-            "cpUrl": "cp/absol/"
-        },
-        {
-            "name": "洛奇亞",
-            "englishName": "Lugia",
+            "name": "土地雲 (靈獸)",
+            "englishName": "Landorus (Therian)",
             "tier": "5-Star Raids",
             "canBeShiny": true,
             "types": [
                 {
-                    "name": "psychic",
-                    "image": "https://leekduck.com/assets/img/types/psychic.png"
+                    "name": "ground",
+                    "image": "https://leekduck.com/assets/img/types/ground.png"
                 },
                 {
                     "name": "flying",
@@ -219,52 +303,56 @@
             ],
             "combatPower": {
                 "normal": {
-                    "min": 2028,
-                    "max": 2115
+                    "min": 2151,
+                    "max": 2241
                 },
                 "boosted": {
-                    "min": 2535,
-                    "max": 2645
+                    "min": 2688,
+                    "max": 2801
                 }
             },
             "boostedWeather": [
+                {
+                    "name": "sunny",
+                    "image": "https://leekduck.com/assets/img/weather/sunny.png"
+                },
                 {
                     "name": "windy",
                     "image": "https://leekduck.com/assets/img/weather/windy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm249.icon.png",
-            "cpUrl": "cp/lugia/"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm645.fTHERIAN.icon.png",
+            "cpUrl": "cp/landorus_therian/"
         },
         {
-            "name": "超級 冰鬼護",
-            "englishName": "Mega Glalie",
+            "name": "超級 列陣兵",
+            "englishName": "Mega Falinks",
             "tier": "Mega Raids",
-            "canBeShiny": true,
+            "canBeShiny": false,
             "types": [
                 {
-                    "name": "ice",
-                    "image": "https://leekduck.com/assets/img/types/ice.png"
+                    "name": "fighting",
+                    "image": "https://leekduck.com/assets/img/types/fighting.png"
                 }
             ],
             "combatPower": {
                 "normal": {
-                    "min": 1138,
-                    "max": 1203
+                    "min": 1278,
+                    "max": 1347
                 },
                 "boosted": {
-                    "min": 1423,
-                    "max": 1504
+                    "min": 1598,
+                    "max": 1683
                 }
             },
             "boostedWeather": [
                 {
-                    "name": "snow",
-                    "image": "https://leekduck.com/assets/img/weather/snowy.png"
+                    "name": "cloudy",
+                    "image": "https://leekduck.com/assets/img/weather/cloudy.png"
                 }
             ],
-            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm362.fMEGA.icon.png",
-            "cpUrl": "cp/glalie/"
+            "image": "https://cdn.leekduck.com/assets/img/pokemon_icons/pm870.fMEGA.icon.png",
+            "cpUrl": "cp/falinks/"
         },
         {
             "name": "暗影 迷你龍",

@@ -837,7 +837,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/cp/starmie/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -1042,7 +1042,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/cp/noibat/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -2177,7 +2177,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/cp/scyther/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -2920,6 +2920,16 @@
     <lastmod>2026-12-30</lastmod>
     <priority>0.6</priority>
   </url>
+  <url>
+    <loc>https://pogokit.com/cp/mr_mime_galarian/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://pogokit.com/cp/avalugg_hisuian/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <priority>0.6</priority>
+  </url>
   <!-- CP 多語言頁：由 scripts/build_cp_static_i18n.py 自動產生，勿手改此區塊 -->
   <url>
     <loc>https://pogokit.com/en/cp/garchomp/</loc>
@@ -3333,7 +3343,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/en/cp/starmie/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -3538,7 +3548,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/en/cp/noibat/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -4673,7 +4683,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/en/cp/scyther/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -5113,7 +5123,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/en/cp/gourgeist_super/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -5417,8 +5427,18 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://pogokit.com/en/cp/mr_mime_galarian/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://pogokit.com/en/cp/avalugg_hisuian/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://pogokit.com/en/cp/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -5838,7 +5858,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/ja/cp/starmie/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -6043,7 +6063,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/ja/cp/noibat/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -7178,7 +7198,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/ja/cp/scyther/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -7618,7 +7638,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/ja/cp/gourgeist_super/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -7922,8 +7942,18 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://pogokit.com/ja/cp/mr_mime_galarian/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://pogokit.com/ja/cp/avalugg_hisuian/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://pogokit.com/ja/cp/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -8343,7 +8373,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/ko/cp/starmie/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -8548,7 +8578,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/ko/cp/noibat/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -9683,7 +9713,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/ko/cp/scyther/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -10123,7 +10153,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/ko/cp/gourgeist_super/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -10427,8 +10457,18 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://pogokit.com/ko/cp/mr_mime_galarian/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://pogokit.com/ko/cp/avalugg_hisuian/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://pogokit.com/ko/cp/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -10848,7 +10888,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/fr/cp/starmie/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -11053,7 +11093,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/fr/cp/noibat/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -12188,7 +12228,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/fr/cp/scyther/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -12628,7 +12668,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/fr/cp/gourgeist_super/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -12932,8 +12972,18 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://pogokit.com/fr/cp/mr_mime_galarian/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://pogokit.com/fr/cp/avalugg_hisuian/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://pogokit.com/fr/cp/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -13353,7 +13403,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/de/cp/starmie/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -13558,7 +13608,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/de/cp/noibat/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -14693,7 +14743,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/de/cp/scyther/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -15133,7 +15183,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/de/cp/gourgeist_super/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -15437,8 +15487,18 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://pogokit.com/de/cp/mr_mime_galarian/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://pogokit.com/de/cp/avalugg_hisuian/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://pogokit.com/de/cp/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.7</priority>
   </url>
   <url>
@@ -15858,7 +15918,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/es/cp/starmie/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -16063,7 +16123,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/es/cp/noibat/</loc>
-    <lastmod>2026-12-08</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -17198,7 +17258,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/es/cp/scyther/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -17638,7 +17698,7 @@
   </url>
   <url>
     <loc>https://pogokit.com/es/cp/gourgeist_super/</loc>
-    <lastmod>2026-12-15</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.6</priority>
   </url>
   <url>
@@ -17942,8 +18002,18 @@
     <priority>0.6</priority>
   </url>
   <url>
+    <loc>https://pogokit.com/es/cp/mr_mime_galarian/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://pogokit.com/es/cp/avalugg_hisuian/</loc>
+    <lastmod>2026-12-31</lastmod>
+    <priority>0.6</priority>
+  </url>
+  <url>
     <loc>https://pogokit.com/es/cp/</loc>
-    <lastmod>2026-12-30</lastmod>
+    <lastmod>2026-12-31</lastmod>
     <priority>0.7</priority>
   </url>
   <url>

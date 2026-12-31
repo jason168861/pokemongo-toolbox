@@ -4,8 +4,8 @@
   "lastmod": "2026-11-02"
  },
  "https://pogokit.com/de/cp/": {
-  "fp": "d6d6436e004ef066",
-  "lastmod": "2026-12-30"
+  "fp": "9a39425351903ddf",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/de/cp/abomasnow/": {
   "fp": "082417d6250a1ae4",
@@ -90,6 +90,10 @@
  "https://pogokit.com/de/cp/articuno_galarian/": {
   "fp": "4be4df7fd1d4a853",
   "lastmod": "2026-12-15"
+ },
+ "https://pogokit.com/de/cp/avalugg_hisuian/": {
+  "fp": "320b681465734182",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/de/cp/axew/": {
   "fp": "673e9664bd83c6bd",
@@ -692,8 +696,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/de/cp/gourgeist_super/": {
-  "fp": "bd171f69308dc977",
-  "lastmod": "2026-12-15"
+  "fp": "2e4ead83e8b20e74",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/de/cp/greninja/": {
   "fp": "7596af9a5f44430c",
@@ -1131,6 +1135,10 @@
   "fp": "8b46edab36edcfe5",
   "lastmod": "2026-12-15"
  },
+ "https://pogokit.com/de/cp/mr_mime_galarian/": {
+  "fp": "7272009a866c3948",
+  "lastmod": "2026-12-31"
+ },
  "https://pogokit.com/de/cp/mudkip/": {
   "fp": "c94a8432afbc4fc0",
   "lastmod": "2026-12-08"
@@ -1188,8 +1196,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/de/cp/noibat/": {
-  "fp": "d5bae069c035288e",
-  "lastmod": "2026-12-08"
+  "fp": "1ce721d98f334110",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/de/cp/noivern/": {
   "fp": "b25a1e1c670e90e3",
@@ -1528,8 +1536,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/de/cp/scyther/": {
-  "fp": "44903752eadbcfd2",
-  "lastmod": "2026-12-15"
+  "fp": "05113adac5e1bab7",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/de/cp/seedot/": {
   "fp": "7224a1c5fefb3a6a",
@@ -1664,8 +1672,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/de/cp/starmie/": {
-  "fp": "8d073cbd2a436a44",
-  "lastmod": "2026-12-15"
+  "fp": "cd83a0c69ed715f3",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/de/cp/staryu/": {
   "fp": "48864f183628e883",
@@ -2012,8 +2020,8 @@
   "lastmod": "2026-12-16"
  },
  "https://pogokit.com/en/cp/": {
-  "fp": "30aab56c04ceb303",
-  "lastmod": "2026-12-30"
+  "fp": "f9e518e4179c1be8",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/en/cp/abomasnow/": {
   "fp": "0bafa9f4b59fe9df",
@@ -2098,6 +2106,10 @@
  "https://pogokit.com/en/cp/articuno_galarian/": {
   "fp": "2514d2e6de3de48c",
   "lastmod": "2026-12-15"
+ },
+ "https://pogokit.com/en/cp/avalugg_hisuian/": {
+  "fp": "f9ac0d33a64f33f2",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/en/cp/axew/": {
   "fp": "ca10de3863e58be1",
@@ -2700,8 +2712,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/en/cp/gourgeist_super/": {
-  "fp": "a38a5580611f1f16",
-  "lastmod": "2026-12-15"
+  "fp": "2277999c6429bd41",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/en/cp/greninja/": {
   "fp": "7c6494217ef1f1f4",
@@ -3139,6 +3151,10 @@
   "fp": "8839ad41588da7ea",
   "lastmod": "2026-12-15"
  },
+ "https://pogokit.com/en/cp/mr_mime_galarian/": {
+  "fp": "c535d9b34200a234",
+  "lastmod": "2026-12-31"
+ },
  "https://pogokit.com/en/cp/mudkip/": {
   "fp": "96052b3c652de131",
   "lastmod": "2026-12-08"
@@ -3196,8 +3212,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/en/cp/noibat/": {
-  "fp": "7806d5504e042c84",
-  "lastmod": "2026-12-08"
+  "fp": "1ede794da034d68a",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/en/cp/noivern/": {
   "fp": "26828dd5c760791b",
@@ -3536,8 +3552,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/en/cp/scyther/": {
-  "fp": "ca59dc9d84aabb1a",
-  "lastmod": "2026-12-15"
+  "fp": "e2db7f54b70192c4",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/en/cp/seedot/": {
   "fp": "3ab607b4e90a3c70",
@@ -3672,8 +3688,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/en/cp/starmie/": {
-  "fp": "608f16b09410d801",
-  "lastmod": "2026-12-15"
+  "fp": "6c549ebdcf11b5f5",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/en/cp/staryu/": {
   "fp": "c1896cdf6c6af57f",
@@ -4020,8 +4036,8 @@
   "lastmod": "2026-11-02"
  },
  "https://pogokit.com/es/cp/": {
-  "fp": "9e84953499bb6ba7",
-  "lastmod": "2026-12-30"
+  "fp": "13eea4df165e9658",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/es/cp/abomasnow/": {
   "fp": "1948d4d32bb89cd7",
@@ -4106,6 +4122,10 @@
  "https://pogokit.com/es/cp/articuno_galarian/": {
   "fp": "c84439515824a794",
   "lastmod": "2026-12-15"
+ },
+ "https://pogokit.com/es/cp/avalugg_hisuian/": {
+  "fp": "e1de3e55c9caa6cb",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/es/cp/axew/": {
   "fp": "a78541d7b08e3e61",
@@ -4708,8 +4728,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/es/cp/gourgeist_super/": {
-  "fp": "b0f511e813f6961d",
-  "lastmod": "2026-12-15"
+  "fp": "99a8bf37c38263df",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/es/cp/greninja/": {
   "fp": "058c91431a9bb83d",
@@ -5147,6 +5167,10 @@
   "fp": "36689f0d8a71b186",
   "lastmod": "2026-12-15"
  },
+ "https://pogokit.com/es/cp/mr_mime_galarian/": {
+  "fp": "e4fe68477f2f906e",
+  "lastmod": "2026-12-31"
+ },
  "https://pogokit.com/es/cp/mudkip/": {
   "fp": "e9200546e8cf0672",
   "lastmod": "2026-12-08"
@@ -5204,8 +5228,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/es/cp/noibat/": {
-  "fp": "f88d98ce1aa50534",
-  "lastmod": "2026-12-08"
+  "fp": "f2248bd307e9bb6a",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/es/cp/noivern/": {
   "fp": "df0904add5591203",
@@ -5544,8 +5568,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/es/cp/scyther/": {
-  "fp": "70523a0cd5e09789",
-  "lastmod": "2026-12-15"
+  "fp": "754c2e07ed52318b",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/es/cp/seedot/": {
   "fp": "a9e6498cf254ea86",
@@ -5680,8 +5704,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/es/cp/starmie/": {
-  "fp": "f1ba764150ababe5",
-  "lastmod": "2026-12-15"
+  "fp": "5735300fa4c8eac9",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/es/cp/staryu/": {
   "fp": "6ae4ae55f2257836",
@@ -6028,8 +6052,8 @@
   "lastmod": "2026-11-02"
  },
  "https://pogokit.com/fr/cp/": {
-  "fp": "b50091780a563dbc",
-  "lastmod": "2026-12-30"
+  "fp": "ce6beeff4a6a5658",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/fr/cp/abomasnow/": {
   "fp": "85c95c7392683049",
@@ -6114,6 +6138,10 @@
  "https://pogokit.com/fr/cp/articuno_galarian/": {
   "fp": "4cb47fb99adda484",
   "lastmod": "2026-12-15"
+ },
+ "https://pogokit.com/fr/cp/avalugg_hisuian/": {
+  "fp": "b93e0d61867de401",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/fr/cp/axew/": {
   "fp": "1906eeb170af12a3",
@@ -6716,8 +6744,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/fr/cp/gourgeist_super/": {
-  "fp": "b559ddb3f306bf2c",
-  "lastmod": "2026-12-15"
+  "fp": "b5d706b4f4023115",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/fr/cp/greninja/": {
   "fp": "de2c718e5e689fd9",
@@ -7155,6 +7183,10 @@
   "fp": "036848294e985fae",
   "lastmod": "2026-12-15"
  },
+ "https://pogokit.com/fr/cp/mr_mime_galarian/": {
+  "fp": "642787f59731f9e3",
+  "lastmod": "2026-12-31"
+ },
  "https://pogokit.com/fr/cp/mudkip/": {
   "fp": "0b60c65f11d16587",
   "lastmod": "2026-12-08"
@@ -7212,8 +7244,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/fr/cp/noibat/": {
-  "fp": "5e5cb8f42c15a4b9",
-  "lastmod": "2026-12-08"
+  "fp": "4f59aad6130cd810",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/fr/cp/noivern/": {
   "fp": "0ab4ff85086724d4",
@@ -7552,8 +7584,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/fr/cp/scyther/": {
-  "fp": "0adb200492848d65",
-  "lastmod": "2026-12-15"
+  "fp": "c032560d6240ba91",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/fr/cp/seedot/": {
   "fp": "026299bec709e12f",
@@ -7688,8 +7720,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/fr/cp/starmie/": {
-  "fp": "d2ef95bf309d9304",
-  "lastmod": "2026-12-15"
+  "fp": "17975371a3a0978f",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/fr/cp/staryu/": {
   "fp": "30442c2a61f721a7",
@@ -8036,8 +8068,8 @@
   "lastmod": "2026-11-02"
  },
  "https://pogokit.com/ja/cp/": {
-  "fp": "42583bc40747e5d8",
-  "lastmod": "2026-12-30"
+  "fp": "45a8f12b94329d9d",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/ja/cp/abomasnow/": {
   "fp": "1d3b92bfbbafcbd0",
@@ -8122,6 +8154,10 @@
  "https://pogokit.com/ja/cp/articuno_galarian/": {
   "fp": "3e6063037373063a",
   "lastmod": "2026-12-15"
+ },
+ "https://pogokit.com/ja/cp/avalugg_hisuian/": {
+  "fp": "6dc52f11e3df5ccc",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/ja/cp/axew/": {
   "fp": "ae495742c5a3044d",
@@ -8724,8 +8760,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/ja/cp/gourgeist_super/": {
-  "fp": "052db4039929e306",
-  "lastmod": "2026-12-15"
+  "fp": "d4e2bbd300b37abd",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/ja/cp/greninja/": {
   "fp": "b03134f85104d97d",
@@ -9163,6 +9199,10 @@
   "fp": "7f34362ed765e399",
   "lastmod": "2026-12-15"
  },
+ "https://pogokit.com/ja/cp/mr_mime_galarian/": {
+  "fp": "21b378e662ecea34",
+  "lastmod": "2026-12-31"
+ },
  "https://pogokit.com/ja/cp/mudkip/": {
   "fp": "488c66815c463785",
   "lastmod": "2026-12-08"
@@ -9220,8 +9260,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/ja/cp/noibat/": {
-  "fp": "2edf458d2acd5c38",
-  "lastmod": "2026-12-08"
+  "fp": "c239ce4e7615625e",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/ja/cp/noivern/": {
   "fp": "ad7f5751ea5ba318",
@@ -9560,8 +9600,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/ja/cp/scyther/": {
-  "fp": "b6845f517ac4a079",
-  "lastmod": "2026-12-15"
+  "fp": "1c0904a4e9b3402c",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/ja/cp/seedot/": {
   "fp": "f07d881f0f4f7058",
@@ -9696,8 +9736,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/ja/cp/starmie/": {
-  "fp": "69463c582a4f720b",
-  "lastmod": "2026-12-15"
+  "fp": "e13229eb2abd13ad",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/ja/cp/staryu/": {
   "fp": "0dcb567e47816557",
@@ -10044,8 +10084,8 @@
   "lastmod": "2026-11-02"
  },
  "https://pogokit.com/ko/cp/": {
-  "fp": "1c11da5fdcdead79",
-  "lastmod": "2026-12-30"
+  "fp": "75ea42d7f1f6e777",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/ko/cp/abomasnow/": {
   "fp": "d4a42c177c75d0fd",
@@ -10130,6 +10170,10 @@
  "https://pogokit.com/ko/cp/articuno_galarian/": {
   "fp": "8f792d4504b42dae",
   "lastmod": "2026-12-15"
+ },
+ "https://pogokit.com/ko/cp/avalugg_hisuian/": {
+  "fp": "9069e248a8a3dc44",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/ko/cp/axew/": {
   "fp": "a775802b9a834cc0",
@@ -10732,8 +10776,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/ko/cp/gourgeist_super/": {
-  "fp": "d07505d21b1a9b44",
-  "lastmod": "2026-12-15"
+  "fp": "f1c0d47e87fc8bcc",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/ko/cp/greninja/": {
   "fp": "960af4ddecbb68cd",
@@ -11171,6 +11215,10 @@
   "fp": "9e4b0f5ea6aae9c2",
   "lastmod": "2026-12-15"
  },
+ "https://pogokit.com/ko/cp/mr_mime_galarian/": {
+  "fp": "ff6c129726b994db",
+  "lastmod": "2026-12-31"
+ },
  "https://pogokit.com/ko/cp/mudkip/": {
   "fp": "cb0a7d6067aedb17",
   "lastmod": "2026-12-08"
@@ -11228,8 +11276,8 @@
   "lastmod": "2026-12-15"
  },
  "https://pogokit.com/ko/cp/noibat/": {
-  "fp": "c8a6503c2bf8dc21",
-  "lastmod": "2026-12-08"
+  "fp": "242cf4fa33fc5081",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/ko/cp/noivern/": {
   "fp": "45a5d95a7aa72a84",
@@ -11568,8 +11616,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/ko/cp/scyther/": {
-  "fp": "4ba123a4b1d08ae6",
-  "lastmod": "2026-12-15"
+  "fp": "9540cb3fd26ba346",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/ko/cp/seedot/": {
   "fp": "c2966cd7fd98dcba",
@@ -11704,8 +11752,8 @@
   "lastmod": "2026-12-08"
  },
  "https://pogokit.com/ko/cp/starmie/": {
-  "fp": "bf67952b3d8fb550",
-  "lastmod": "2026-12-15"
+  "fp": "e2decfa839fad897",
+  "lastmod": "2026-12-31"
  },
  "https://pogokit.com/ko/cp/staryu/": {
   "fp": "59e33814a3fbf473",

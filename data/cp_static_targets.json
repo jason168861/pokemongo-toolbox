@@ -1996,6 +1996,14 @@
   {
    "name": "阿勃梭魯",
    "slug": "absol"
+  },
+  {
+   "name": "魔牆人偶 (伽勒爾形態)",
+   "slug": "mr_mime_galarian"
+  },
+  {
+   "name": "冰岩怪 (洗翠形態)",
+   "slug": "avalugg_hisuian"
   }
  ]
 }
