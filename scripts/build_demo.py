@@ -13,6 +13,7 @@
 和正式頁的差別：
 - 沒有 AdSense、沒有贊助按鈕、不計入全站瀏覽數。
 - 不顯示登入、工具箱選單、說明文章與頁尾，換成一條「作品展示版」的橫條。
+- 沒有交換廣場：切換列、刊登按鈕、下載後的詢問、連結程式（trade-hub/）都拿掉。
 - noindex，也不帶 canonical / hreflang / JSON-LD（內容和正式頁相同，不該進搜尋結果）。
 - 本機儲存的鍵一律加上 demo: 前綴；Firebase 用另一個 app 名稱，登入狀態和正式站分開。
   兩者同網域，不隔開的話範例清單會蓋掉使用者自己的清單，或被同步進他的帳號。
@@ -41,7 +42,7 @@ ISOLATE = """<base href="/trade-list/">
   S.removeItem=function(k){ return del.call(this, this===L?P+k:k); };
   try{
     if(!L.getItem('tradeListData')) L.setItem('tradeListData', JSON.stringify(__SEED__));
-    ['tlSeenIntro','tlSeenCalTip'].forEach(function(k){ L.setItem(k,'1'); });   // 不跳歡迎視窗與新功能提示
+    ['tlSeenIntro','tlSeenHubTip'].forEach(function(k){ L.setItem(k,'1'); });   // 不跳歡迎視窗與新功能提示
   }catch(e){}
 })();
 </script>"""
@@ -103,6 +104,13 @@ def build():
     s = once(s, '<meta charset="utf-8">', '<meta charset="utf-8">\n' + ISOLATE.replace("__SEED__", seed), "charset")
     s = once(s, "initializeApp(window.firebaseConfig)", "initializeApp(window.firebaseConfig,'demo')", "Firebase app 名稱")
 
+    # 交換廣場（要登入，展示版不放）
+    s = once_re(s, r'<link rel="stylesheet" href="\.\./trade-hub/nav\.css[^>]*>\n', "", "交換廣場的樣式")
+    s = once_re(s, r'<!-- 交換清單｜交換廣場 -->\n<nav id="tbNav".*?</nav>\n', "", "交換廣場的切換列")
+    s = once_re(s, r'[ ]*<button type="button" class="btn tbPost" id="tbPost">[^\n]*</button>\n', "", "刊登按鈕")
+    s = once_re(s, r'[ ]*<div class="tbAsk">[^\n]*</div>\n', "", "下載後的刊登詢問", count=2)
+    s = once_re(s, r'<!-- 交換廣場的切換、刊登按鈕、未讀數。[^\n]*-->\n<script defer src="\.\./trade-hub/link\.js[^>]*></script>\n', "", "交換廣場的連結程式")
+
     # 畫面
     s = once(s, "function showSupportModal(){", "function showSupportModal(){ return;", "下載後的贊助視窗")
     s = once(s, "</style>\n</head>", "</style>\n" + STYLE, "樣式")
@@ -111,7 +119,7 @@ def build():
 
     s = s.replace("<!doctype html>\n", "<!doctype html>\n<!-- 由 scripts/build_demo.py 產生，不要手改；要改請改 trade-list/index.html 或產生器 -->\n", 1)
 
-    left = [w for w in ("pagead2.googlesyndication", "js/ads.js\"", "pageview-counter.js\"") if w in s]
+    left = [w for w in ("pagead2.googlesyndication", "js/ads.js\"", "pageview-counter.js\"", "../trade-hub/", 'id="tbNav"', "tbPost", "tbAsk") if w in s]
     if left:
         sys.exit(f"[X] 產出檔還留著：{left}")
     return s

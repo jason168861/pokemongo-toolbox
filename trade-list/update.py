@@ -103,8 +103,11 @@ def main():
     # 3.5) 特殊型態素材(至尊光暈 / 黃昏進化徽章):要等 sprite 下載好才畫得出來;只補缺的
     run("特殊型態素材 gen_special_forms.py", [sys.executable, "gen_special_forms.py"], fatal=False)
 
+    # 3.6) 交換廣場的圖鑑資料(trade-hub/data),跟著一起更新
+    run("交換廣場資料 build_trade_hub_data.py", [sys.executable, os.path.join(REPO, "scripts", "build_trade_hub_data.py")], cwd=REPO, fatal=False)
+
     # 4) 收尾:commit 或提示
-    paths = ["trade-list/data", "trade-list/assets"]
+    paths = ["trade-list/data", "trade-list/assets", "trade-hub"]
     status = git(["status", "--short", *paths]).stdout.strip()
     if not status:
         print("\n\033[1;32m✔ 全部完成:trade-list/data 與 assets 沒有變更,無需 commit。\033[0m")
@@ -121,7 +124,7 @@ def main():
         print("\n\033[1;32m✔ 已 commit 並 push,線上稍後即會更新。\033[0m")
     else:
         print("\n\033[1;33m下一步:確認無誤後執行\033[0m")
-        print("  git add trade-list/data trade-list/assets")
+        print("  git add trade-list/data trade-list/assets trade-hub")
         print('  git commit -m "更新交易清單資料與圖片"')
         print("  git push")
         print("\n(或下次直接:  python update.py --commit )")

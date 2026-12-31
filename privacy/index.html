@@ -42,13 +42,22 @@ a{color:var(--blue)}
   <nav class="crumb"><a href="../">← 回工具箱首頁</a></nav>
   <div class="card">
     <h1>隱私權政策</h1>
-    <p class="updated">最後更新：2026 年 11 月 1 日 · <a href="#en" lang="en">English version</a></p>
+    <p class="updated">最後更新：2026 年 12 月 31 日 · <a href="#en" lang="en">English version</a></p>
 
     <p class="intro">歡迎使用 Pokémon Go 工具箱（<strong>pogokit.com</strong>，以下簡稱「本站」）。本頁說明本站如何處理你的資訊。當你使用本站，即表示你同意本政策所述之作法。</p>
 
     <h2>一、本站收集的資訊</h2>
-    <p>本站是純前端的靜態工具，<strong>不需要註冊、不會要求你提供個人資料</strong>。你在 CP 查詢、篩選器等功能中輸入的內容（例如寶可夢名稱），僅在你的瀏覽器本機運算，<strong>不會傳送或儲存到本站的伺服器</strong>。</p>
+    <p>除了下面說明的「交換廣場」以外，本站是純前端的靜態工具，<strong>不需要註冊、不會要求你提供個人資料</strong>。你在 CP 查詢、篩選器等功能中輸入的內容（例如寶可夢名稱），僅在你的瀏覽器本機運算，<strong>不會傳送或儲存到本站的伺服器</strong>。</p>
     <p>交換清單產生器會把清單存在你的瀏覽器。如果你選擇用 Google 登入，清單也會存到 Google Firebase，讓不同裝置同步；分享連結的內容同樣存放在 Firebase，其他人才能開啟。</p>
+    <p><strong>交換廣場</strong>（pogokit.com/trade-hub/）是唯一需要登入才能完整使用的功能，資料存放在 Cloudflare。使用時會儲存：</p>
+    <ul>
+      <li>你自己填的顯示名稱、簽名、頭像、國家／地區、時區與語言；選填的聯絡方式與好友代碼（可以只給特定的人看）</li>
+      <li>你的刊登、訊息、交換與約定時間、評價、關注、收藏、封鎖名單，以及檢舉紀錄</li>
+      <li>你是否在線上、訊息讀到哪裡（兩項都可以在個人中心關掉，不讓別人看到）</li>
+    </ul>
+    <p>登入使用 Google，只用來確認是同一個人，<strong>交換廣場不會儲存或顯示你的 Google 名稱、照片和 Email</strong>。私訊只會顯示給聊天的雙方，網站沒有讓管理員瀏覽私訊的功能；有人檢舉訊息時，管理員會看到被檢舉的那一則，檢舉的人也可以選擇附上前後各兩則。為了防止濫用，連線時會用 IP 位址限制次數，但不會存下來；也會記錄可能是重複帳號的線索，例如同一組好友代碼用在不同帳號。交換廣場的頁面沒有廣告，也沒有載入分析程式。</p>
+    <p><strong>翻譯</strong>：按下「翻譯」時，那一則刊登說明或訊息（包括對方傳給你的）會交給 Cloudflare Workers AI 處理，第一次使用會先問你。依 Cloudflare 的說明，內容不會用來訓練 AI。刊登說明的譯文會暫存在伺服器，給其他人看同一篇時使用，說明修改或刪除時一起刪掉；私訊的譯文只存在你的瀏覽器，登出時清掉。不想使用的話，可以在個人中心關掉。</p>
+    <p>交換廣場會在你的瀏覽器儲存登入狀態、草稿、篩選設定和譯文。完成交換後移除卡片、或約好時間時，也會更新你的交換清單和交換日程（登入時存放在 Firebase）。</p>
 
     <h2>二、Cookie 與第三方廣告</h2>
     <p>本站使用第三方廣告服務 <strong>Google AdSense</strong> 來維持營運：</p>
@@ -75,10 +84,10 @@ a{color:var(--blue)}
     <p>本站可能包含指向外部網站的連結。這些網站各有其隱私權政策，本站不對其內容或作法負責，建議你於離開本站時自行留意。</p>
 
     <h2>五、兒童隱私</h2>
-    <p>本站不刻意向 13 歲以下兒童收集個人資料。</p>
+    <p>本站不刻意向 13 歲以下兒童收集個人資料。交換廣場限 13 歲以上使用，第一次使用時需要確認。</p>
 
     <h2>六、你的權利</h2>
-    <p>若你位於歐洲經濟區（EEA）等地區，你可能享有存取、更正或刪除個人資料的權利。由於本站不主動收集可識別個資，相關要求主要適用於第三方服務（如 Google），請直接透過其設定進行管理。</p>
+    <p>若你位於歐洲經濟區（EEA）等地區，你可能享有存取、更正或刪除個人資料的權利。交換廣場的資料可以隨時自己修改，也可以在「主頁 → 個人中心」按「刪除交換廣場帳號」：你的個人資料、刊登和訊息內容會刪除；對方的交換紀錄，以及處理檢舉需要的紀錄會保留。其他功能不主動收集可識別個資，相關要求主要適用於第三方服務（如 Google），請直接透過其設定進行管理。</p>
     <p>若你位於美國某些州（例如加州），當地法律可能賦予你選擇不讓個人資訊被「出售」或「分享」用於跨情境行為廣告的權利。你可以透過 <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">Google 廣告設定</a> 關閉個人化廣告；本站目前沒有另外提供美國各州的「不出售／不分享」選項。</p>
 
     <h2>七、政策更新</h2>
@@ -91,13 +100,22 @@ a{color:var(--blue)}
 
   <div class="card" id="en" lang="en">
     <h2 style="margin-top:0">Privacy Policy (English)</h2>
-    <p class="updated">Last updated: November 1, 2026. This is an English translation of the policy above; if the two differ, the Traditional Chinese version applies.</p>
+    <p class="updated">Last updated: December 31, 2026. This is an English translation of the policy above; if the two differ, the Traditional Chinese version applies.</p>
 
     <p class="intro">Welcome to Pokémon GO Toolbox (<strong>pogokit.com</strong>, “the site”). This page explains how the site handles your information. By using the site you agree to the practices described here.</p>
 
     <h2>1. Information we collect</h2>
-    <p>The site is a static, front-end-only set of tools. <strong>No registration is required and we do not ask for personal information.</strong> What you type into tools such as the CP checker or the filters (for example Pokémon names) is processed locally in your browser and is <strong>not sent to or stored on our servers</strong>.</p>
+    <p>Apart from the Trade Hub described below, the site is a static, front-end-only set of tools. <strong>No registration is required and we do not ask for personal information.</strong> What you type into tools such as the CP checker or the filters (for example Pokémon names) is processed locally in your browser and is <strong>not sent to or stored on our servers</strong>.</p>
     <p>The trade list generator saves your lists in your browser. If you choose to sign in with Google, your lists are also stored in Google Firebase so they can sync between your devices; share links are stored there as well so other people can open them.</p>
+    <p>The <strong>Trade Hub</strong> (pogokit.com/trade-hub/) is the only feature that needs a sign-in for full use. Its data is stored with Cloudflare. When you use it, we store:</p>
+    <ul>
+      <li>the display name, bio, avatar, country or area, time zone and language you enter, plus optional contact details and friend code (you can share these with specific people only);</li>
+      <li>your posts, messages, trades and agreed times, feedback, follows, saved posts, block list and reports;</li>
+      <li>whether you are online and which messages you have read (you can hide both in My profile).</li>
+    </ul>
+    <p>Sign-in uses Google only to confirm you are the same person. The Trade Hub <strong>does not store or show your Google name, photo or email address</strong>. Private messages are shown only to the two people in the chat, and the site has no feature for moderators to browse them; if a message is reported, a moderator sees that message, and the person reporting can choose to include up to two messages before and after it. To prevent abuse, connections are rate-limited by IP address, which is not stored; we also record signs of duplicate accounts, such as the same friend code being used on different accounts. Trade Hub pages have no ads and do not load analytics.</p>
+    <p><strong>Translation</strong>: when you press “Translate”, that post note or message (including those sent to you) is processed by Cloudflare Workers AI. You are asked for permission the first time. According to Cloudflare, this content is not used to train AI models. Translations of post notes are cached on the server for other people viewing the same post and are removed when the note is changed or deleted; translations of private messages are kept only in your browser and are cleared when you sign out. You can turn translation off in My profile.</p>
+    <p>The Trade Hub stores your sign-in state, drafts, filter settings and translations in your browser. When you remove cards after a trade or agree on a time, it also updates your trade list and trade calendar (stored in Firebase when you are signed in).</p>
 
     <h2>2. Cookies and third-party advertising</h2>
     <p>The site uses <strong>Google AdSense</strong>, a third-party advertising service, to cover its running costs:</p>
@@ -124,10 +142,10 @@ a{color:var(--blue)}
     <p>The site may link to external websites. Those sites have their own privacy policies, and we are not responsible for their content or practices.</p>
 
     <h2>5. Children’s privacy</h2>
-    <p>The site does not knowingly collect personal information from children under 13.</p>
+    <p>The site does not knowingly collect personal information from children under 13. The Trade Hub is for people aged 13 or older, who must confirm this on first use.</p>
 
     <h2>6. Your rights</h2>
-    <p>If you are in the European Economic Area or a similar region, you may have the right to access, correct or delete your personal data. Because the site does not actively collect identifiable personal data, such requests mainly concern third-party services such as Google; please manage them through those services’ settings.</p>
+    <p>If you are in the European Economic Area or a similar region, you may have the right to access, correct or delete your personal data. You can edit your Trade Hub data at any time, or delete it under Home → My profile → “Delete Trade Hub account”: your profile, posts and message contents are removed, while the other person’s trade records and records needed to handle reports are kept. Other features do not actively collect identifiable personal data, so such requests mainly concern third-party services such as Google; please manage them through those services’ settings.</p>
     <p>If you live in certain US states (such as California), you may have the right to opt out of the “sale” or “sharing” of personal information for cross-context behavioral advertising. You can turn off personalized ads in <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener">Google Ads Settings</a>; the site does not currently offer a separate US state “do not sell or share” option.</p>
 
     <h2>7. Changes to this policy</h2>
