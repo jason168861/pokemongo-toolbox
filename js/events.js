@@ -125,7 +125,7 @@
     });
   });
 
-  // 分享：手機用系統分享，桌機複製網址
+  // 活動分享只複製頁面網址，不帶追蹤參數或頁內錨點。
   var toast = document.querySelector('.ev-toast'), tt;
   function say(msg) {
     if (!toast) return;
@@ -133,12 +133,22 @@
     clearTimeout(tt); tt = setTimeout(function () { toast.hidden = true; }, 2200);
   }
   var sh = document.querySelector('[data-share]');
-  if (sh) sh.addEventListener('click', function () {
-    var url = location.href.split('#')[0], title = document.title;
+  if (sh) sh.addEventListener('click', async function () {
+    var url = location.origin + location.pathname;
     if (window.track) window.track('event_action', { action: 'share' });
-    if (navigator.share) { navigator.share({ title: title, url: url }).catch(function () {}); return; }
-    if (navigator.clipboard) navigator.clipboard.writeText(url).then(function () { say('已複製網址'); }, function () { say(url); });
-    else say(url);
+    try { await navigator.clipboard.writeText(url); }
+    catch {
+      var field = document.createElement('textarea'), copied = false;
+      field.value = url;
+      field.readOnly = true;
+      field.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(field);
+      try { field.select(); field.setSelectionRange(0, url.length); copied = document.execCommand('copy'); }
+      catch { /* 瀏覽器禁止自動複製 */ }
+      finally { field.remove(); }
+      if (!copied) { window.prompt('請複製活動連結', url); return; }
+    }
+    say('已複製連結');
   });
   var cal = document.querySelector('[data-track="calendar"]');
   if (cal) cal.addEventListener('click', function () { if (window.track) window.track('event_action', { action: 'calendar' }); });
