@@ -41,20 +41,30 @@ def rows_of(poke, trim):
     return rows
 
 
-def form_badges(src, poke):
+def form_art(src, poke, trim):
     """和交換清單一樣，依實際圖檔區分性別、異色和特殊型態。"""
     config = src / "special_forms.json"
-    badges = {}
+    badges, special = {}, {}
     if not config.is_file():
-        return badges
+        return badges, special
     for spec in json.loads(config.read_text(encoding="utf-8"))["forms"]:
         evo = spec.get("badge_evo")
-        if not (evo or spec.get("badge_zoom")):
-            continue
         for v in poke.get(str(spec["dex"]), {}).get("variants", []):
             if v.get("form") != spec.get("form"):
                 continue
             img = stem(v["url"])
+            meta = {k: spec[k] for k in ("label", "aliases") if spec.get(k)}
+            if spec.get("no_shiny") and v.get("shiny"):
+                meta["hidden"] = True
+            fx = "fx_" + img
+            assets = src.parent / "assets"
+            if spec.get("fx") and not meta.get("hidden") and (assets / "img" / (fx + ".png")).is_file() and (assets / "thumb" / (fx + ".webp")).is_file():
+                meta["fx"] = spec["fx"]
+                meta["tr"] = [round(a * 100, 2) for a in trim.get(fx, [0, 0, 1, 1])]
+            if meta:
+                special[img] = meta
+            if not (evo or spec.get("badge_zoom")):
+                continue
             name = f"badge_zoom_{img}.png"
             if evo:
                 target = next((x for x in poke.get(str(evo["dex"]), {}).get("variants", [])
@@ -65,14 +75,15 @@ def form_badges(src, poke):
                 name = "badge_evo_" + stem(target["url"]) + ".png"
             if (src.parent / "assets" / name).is_file():
                 badges[img] = name
-    return badges
+    return badges, special
 
 
 def build(src):
     load = lambda name: json.loads((src / name).read_text(encoding="utf-8"))
     poke, out = load("pokemon.local.json"), {}
-    out["catalog"] = {"rows": rows_of(poke, load("trim.json")), "legend": sorted(p["id"] for p in poke.values() if p.get("legendary"))}
-    out["catalog"]["badges"] = form_badges(src, poke)
+    trim = load("trim.json")
+    out["catalog"] = {"rows": rows_of(poke, trim), "legend": sorted(p["id"] for p in poke.values() if p.get("legendary"))}
+    out["catalog"]["badges"], out["catalog"]["special"] = form_art(src, poke, trim)
     out["backgrounds"] = [[stem(b["image_url"]), b.get("name") or "", b.get("zh") or "", b.get("aka") or "", b.get("date") or "", sorted({m["dex"] for m in b["pokemon"]})]
                           for b in load("backgrounds.local.json") if b.get("image_url")]
     for lang in LANGS:
