@@ -3,7 +3,7 @@
 交換清單的資料更新後要跟著跑一次，廣場才選得到新的寶可夢和背卡；trade-list/update.py 會自動呼叫這支。
 用法：python scripts/build_trade_hub_data.py
 
-只讀 trade-list/data，只寫 trade-hub/data；內容有變時，順便換掉 trade-hub/index.html 的版本號（?v=），瀏覽器才會抓新的。
+只讀 trade-list/data 和特殊徽章素材目錄，只寫 trade-hub/data；內容有變時，順便換掉 trade-hub/index.html 的版本號（?v=），瀏覽器才會抓新的。
 """
 import hashlib, json, re, sys
 from pathlib import Path
@@ -41,10 +41,38 @@ def rows_of(poke, trim):
     return rows
 
 
+def form_badges(src, poke):
+    """和交換清單一樣，依實際圖檔區分性別、異色和特殊型態。"""
+    config = src / "special_forms.json"
+    badges = {}
+    if not config.is_file():
+        return badges
+    for spec in json.loads(config.read_text(encoding="utf-8"))["forms"]:
+        evo = spec.get("badge_evo")
+        if not (evo or spec.get("badge_zoom")):
+            continue
+        for v in poke.get(str(spec["dex"]), {}).get("variants", []):
+            if v.get("form") != spec.get("form"):
+                continue
+            img = stem(v["url"])
+            name = f"badge_zoom_{img}.png"
+            if evo:
+                target = next((x for x in poke.get(str(evo["dex"]), {}).get("variants", [])
+                               if x.get("form") == evo.get("form") and not x.get("gender")
+                               and bool(x.get("shiny")) == bool(v.get("shiny"))), None)
+                if not target:
+                    continue
+                name = "badge_evo_" + stem(target["url"]) + ".png"
+            if (src.parent / "assets" / name).is_file():
+                badges[img] = name
+    return badges
+
+
 def build(src):
     load = lambda name: json.loads((src / name).read_text(encoding="utf-8"))
     poke, out = load("pokemon.local.json"), {}
     out["catalog"] = {"rows": rows_of(poke, load("trim.json")), "legend": sorted(p["id"] for p in poke.values() if p.get("legendary"))}
+    out["catalog"]["badges"] = form_badges(src, poke)
     out["backgrounds"] = [[stem(b["image_url"]), b.get("name") or "", b.get("zh") or "", b.get("aka") or "", b.get("date") or "", sorted({m["dex"] for m in b["pokemon"]})]
                           for b in load("backgrounds.local.json") if b.get("image_url")]
     for lang in LANGS:
